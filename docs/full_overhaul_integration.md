@@ -266,3 +266,21 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 2. **4-Stage Hub Gates:** Verify Verdanturf Arena is open at Stage 1, Slateport Rookie Cup/Sparring require Stage 2, Slateport Lineage Cup and Fallarbor Arena require Stage 3, and Champion's Bracket requires Stage 4 (while Leaderboard stays always accessible).
 3. **Gym Trial Readiness:** Test talking to Roxanne (`<5` caught), Flannery (`0` eggs), Winona (`<Stage 3`), and Juan (`<35` caught) to confirm `TRIAL ENTRY LOCKED` prints the exact missing requirement and never blocks post-badge rematches.
 4. **Trainer Card & Birch Intro:** Start a New Game (check updated Birch speech) and inspect Trainer Card back (`STG X/4 · TARGET (No.XX)`).
+
+## PR #27 — Early-Game Balance Tune-Up (Route 117 Scaling & Verdanturf Stage 1 Cap)
+
+- **Early-Game Wild Encounters (`src/data/wild_encounters.json`, `src/data/wild_encounters.h`):**
+  - `MAP_ROUTE117` land grass rescaled from `Lv. 16–20` → **`Lv. 7–11`** (preserving all 12 slots/species).
+  - `MAP_RUSTURF_TUNNEL` (`Lv. 6–9`) and `MAP_ROUTE116` (`Lv. 6–9`) aligned cleanly into the `Lv. 5–9` band.
+  - **45 unique land species** available across `Route 101–104`, `Petalburg Woods`, `Route 116`, `Rusturf Tunnel`, and `Route 117` (easily supporting 5 / 10 / 15 caught milestones on foot).
+- **Route 117 Trainers (`src/data/trainer_parties.h`):**
+  - Rescaled `Dylan1`, `Maria1`, `Melina`, `Brandi` (`Lv. 17` → `Lv. 13`), `Derek` (`Lv. 16` → `Lv. 12`), `AnnaAndMeg1` (`Lv. 15/17` → `Lv. 12/14`), and `Aisha` (`Lv. 17` → `Lv. 14`), keeping `Isaac1` & `Lydia1` at `Lv. 11` (all `<= Lv. 14`).
+- **Verdanturf Stage 1 & Slateport Stage 2 Alignment (`src/data/trainer_parties.h`, `data/maps/*BattleTentLobby/scripts.inc`):**
+  - `sParty_StadiumVerdanturf1`: `Lv. 12–15` (`Taillow 12`, `Ralts 13`, `Slakoth 15`)
+  - `sParty_StadiumVerdanturf2`: `Lv. 16–19` (`Wingull 16`, `Slowpoke 17`, `Grovyle 19`)
+  - `sParty_StadiumSparring` (Slateport Stage 2): `Lv. 24–28` (`Electrike 24`, `Breloom 26`, `Numel 28`)
+
+### PR #27 Emulator Checks
+1. **Route 116 → Rusturf → Route 117 Wild Curve:** Walk from Route 116 (`Lv. 6–9`) through Rusturf Tunnel (`Lv. 6–9`) into Route 117 (`Lv. 7–11`) and confirm smooth level progression with zero Lv. 16–20 spikes.
+2. **Route 117 Trainers & Verdanturf Arena:** Battle Route 117 trainers (`Lv. 11–14`) and clear Verdanturf Arena (`Lv. 12–19`) at Stage 1 before leaving for Brawly/Slateport.
+3. **Slateport Quick Sparring:** Unlock Stage 2 and battle `TRAINER_STADIUM_SPARRING` (`Lv. 24–28`).

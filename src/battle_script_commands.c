@@ -5168,6 +5168,10 @@ static void Cmd_switchinanim(void)
             PlaySE(SE_PIN);
             gBattleStruct->stadiumLastMonSound = TRUE;
             StartStadiumCameraShake(8, 2);
+            StartStadiumLetterbox(24, 18);
+            StartStadiumWhipPan(1, 24, 14);
+            StartStadiumSpriteZoom(gActiveBattler, 118, 20);
+            StartStadiumScanlineAccent(1, 28);
             if (!gPaletteFade.active)
                 BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(4, 4, 8));
             if (IsStadiumBossBattle() && !gBattleStruct->stadiumPinchBgmPlayed)
@@ -5180,6 +5184,8 @@ static void Cmd_switchinanim(void)
         {
             PlaySE(SE_SHINY);
             StartStadiumConfettiBurst(6);
+            StartStadiumLetterbox(18, 16);
+            StartStadiumSpriteZoom(gActiveBattler, 115, 18);
             if (!gPaletteFade.active)
                 BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(28, 31, 22));
         }
@@ -5191,6 +5197,8 @@ static void Cmd_switchinanim(void)
         {
             PlaySE(SE_SHINY);
             StartStadiumConfettiBurst(6);
+            StartStadiumLetterbox(18, 16);
+            StartStadiumSpriteZoom(gActiveBattler, 115, 18);
             if (!gPaletteFade.active)
                 BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(28, 31, 22));
         }
@@ -6145,6 +6153,12 @@ static void Cmd_hitanimation(void)
             if (critical && !effective)
                 PlaySE(SE_EFFECTIVE);
             StartStadiumCameraShake(heavy || critical ? 8 : 5, heavy && critical ? 3 : 2);
+            StartStadiumWhipPan((GetBattlerSide(gActiveBattler) == B_SIDE_OPPONENT) ? 1 : -1, 14, 10);
+            if (critical)
+            {
+                StartStadiumSpriteZoom(gActiveBattler, 116, 14);
+                StartStadiumScanlineAccent(0, 12);
+            }
             return;
         }
     }
@@ -10411,6 +10425,8 @@ static void Cmd_pickup(void)
             PlaySE(SE_APPLAUSE);
             StartStadiumConfettiBurst(10);
             StartStadiumCameraShake(6, 2);
+            StartStadiumLetterbox(28, 20);
+            StartStadiumScanlineAccent(0, 18);
             if (!gPaletteFade.active)
                 BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(31, 30, 20));
             if (doHeal)

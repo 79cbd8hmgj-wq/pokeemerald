@@ -374,3 +374,26 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 2. **Draft Controls & Cancel:** Test DPAD navigation across all 9 picks (verifying role/type footer updates), cancel with `B`, re-open, and draft a Kanto/Prospect pick (`CHARMANDER`, `EEVEE`, `LARVITAR`, or `BELDUM`).
 3. **Registration & Rewards:** Confirm Lv. 5 mon arrives with `FLAG_SYS_POKEMON_GET`, Pokédex entry (Seen & Caught), Pokédex + 5x Poké Balls, and Running Shoes outside the Lab.
 4. **Route 101 → Oldale → Route 103:** Confirm Route 101 grass encounters work immediately with zero Zigzagoon cutscene, Oldale opens cleanly, Route 103 rival battle launches correctly, and re-entering Birch's Lab afterwards does NOT replay the Pokédex cutscene.
+
+## PR #32 — Broadcast Camera Pass: Letterboxing, Whip-Pans, Affine Zoom, Intro Sweep & H-Blank Effects (`codex/broadcast-camera-fx`)
+- **All 5 GBA Hardware Camera Effects (`include/battle_anim.h`, `src/battle_anim.c`):**
+  1. **Cinematic Letterboxing (`StartStadiumLetterbox`):** Uses `WIN0` (`REG_WIN0H/V`, `WININ_WIN0_ALL`, `WINOUT_WIN01_BG0`, `DISPCNT_WIN0_ON`) to smoothly slide top/bottom black cinema bars (`8–24px`) while keeping BG0 textboxes readable; saves and restores prior `WIN0/WIN1/WININ/WINOUT/DISPCNT` registers on exit.
+  2. **Whip-Pans (`StartStadiumWhipPan`):** Smooth ease-in/ease-out horizontal scroll on `sStadiumWhipPanX`, layered additively with PR #29's `gBattle_BG3_X` shake inside `VBlankCB_Battle` (`gBattle_BG3_X - GetStadiumImpactShake() + GetStadiumCameraOffsetX()`).
+  3. **Affine Sprite Zoom (`StartStadiumSpriteZoom`):** Safely allocates a matrix via `AllocOamMatrix()` (no-ops if busy or sprite already affine), scales smoothly up to `105%–125%` (`0x100 -> inv Q8.8 -> 0x100`), restores `ST_OAM_AFFINE_OFF`, and frees the matrix via `FreeOamMatrix()`.
+  4. **Broadcast Intro Sweep (`src/battle_main.c` `BattleIntroRecordMonsToDex`):** Runs once before Turn 1 on official boss/Cup/Rival/E4 battles (`StartStadiumLetterbox(28, 16)`, `StartStadiumWhipPan(1, 34, 18)`, `StartStadiumScanlineAccent(1, 34)`); never runs on wild grass battles.
+  5. **H-Blank Scanline Accent (`StartStadiumScanlineAccent`):** Guards against `gScanlineEffect.state != 0` and duplicate tasks; Mode `0` applies subtle alternating `±2px` speed-line warp on crit/KO impacts, Mode `1` applies gentle lower-arena perspective drift (`vcount >= 80`) during Intro Sweep / Final Ace spotlight. Restores `SetHBlankCallback(NULL)` and `DisableInterrupts(INTR_FLAG_HBLANK)`.
+- **Guaranteed Hardware Cleanup (`ResetStadiumCameraFX`):**
+  - Destroys all 4 camera tasks, restores saved `WIN*` / `DISPCNT` registers, frees any active affine zoom matrix, clears `SetHBlankCallback(NULL)` + `DisableInterrupts(INTR_FLAG_HBLANK)`, zeroes `sStadiumWhipPanX`, `gBattle_BG3_X`, `gBattle_BG3_Y`, `REG_OFFSET_BG3HOFS/VOFS`, and clears `stadiumImpactFrames`/`stadiumImpactDarken`/`stadiumArenaMoodFrames`.
+  - Called in both `CB2_QuitRecordedBattle` and `ReturnFromBattleToOverworld`.
+- **Triggers Wired (`src/battle_script_commands.c`):**
+  - **Final Ace Send-Out:** Letterbox (`24f, 18px`), Whip-Pan, Affine Zoom (`118%`), Mode `1` floor drift.
+  - **Lineage Variant Debut:** Letterbox (`18f, 16px`), Affine Zoom (`115%`) paired with PR #30 confetti burst.
+  - **Heavy / Critical Hits:** Whip-Pan toward target; criticals also add Affine Zoom (`116%`) and Mode `0` speed-line warp.
+  - **Boss/Cup Finishing KO:** Letterbox (`28f, 20px`) + Mode `0` speed-line warp paired with applause/confetti.
+
+### PR #32 Emulator Checks
+1. **Broadcast Intro Sweep:** Enter a Gym, Rival, or Cup bout and verify the smooth pan + slim letterbox bars + gentle lower-floor drift ease cleanly to center before Turn 1. Confirm wild grass battles skip the sweep.
+2. **Letterbox Readability:** During an Ace reveal or Variant debut, confirm dialogue on BG0 remains legible inside the black bars and bars slide fully out afterward.
+3. **Affine Zoom & Matrix Safety:** Trigger critical hits and Variant debuts in Single and Double Battles (e.g., Tate & Liza); confirm sprites scale crisply (`115–118%`) and return cleanly to `100%` with no stuck stretched sprites.
+4. **Whip-Pan + Shake Layering:** Confirm whip-pan and camera shake feel smooth together without fighting or leaving a permanent horizontal offset.
+5. **Whiteout / Forfeit / Battle End Cleanup:** Exit battles via win, loss, forfeit, and whiteout; verify zero residual letterboxing, BG3 drift, H-Blank flicker, or corrupted windows in the overworld.

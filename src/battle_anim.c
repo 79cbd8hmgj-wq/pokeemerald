@@ -7,6 +7,7 @@
 #include "contest.h"
 #include "decompress.h"
 #include "dma3.h"
+#include "event_data.h"
 #include "gpu_regs.h"
 #include "graphics.h"
 #include "scanline_effect.h"
@@ -785,9 +786,19 @@ void ResetStadiumCameraFX(void)
 u8 AddStadiumHype(u8 amount, u8 battlerId)
 {
     u16 next;
+    u8 bracket = 0;
 
     if (gBattleStruct == NULL || !(gBattleTypeFlags & BATTLE_TYPE_TRAINER) || !StadiumPresentationEnabled())
         return 0xFF;
+
+    if (IsOfficialDromeTournamentBattle())
+    {
+        bracket = VarGet(VAR_STADIUM_TOURNAMENT_BRACKET);
+        if (bracket == 1)
+            amount = (amount * 3) / 2;
+        else if (bracket == 4)
+            amount = (amount * 5) / 4;
+    }
 
     next = (u16)gBattleStruct->stadiumHype + amount;
     if (next > 100)
@@ -811,6 +822,8 @@ u8 AddStadiumHype(u8 amount, u8 battlerId)
                 gBattleMons[battlerId].statStages[STAT_ATK]++;
             if (gBattleMons[battlerId].statStages[STAT_SPATK] < 12)
                 gBattleMons[battlerId].statStages[STAT_SPATK]++;
+            if (bracket == 4 && gBattleMons[battlerId].statStages[STAT_SPEED] < 12)
+                gBattleMons[battlerId].statStages[STAT_SPEED]++;
         }
         return STADIUM_ANNOUNCER_HYPE_FEVER;
     }

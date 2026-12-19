@@ -348,11 +348,21 @@ SlateportCity_BattleTentLobby_EventScript_Sparring::
 SlateportCity_BattleTentLobby_EventScript_MidtierCup::
 	specialvar VAR_RESULT, CheckStadiumCircuitGate
 	goto_if_lt VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_StageLocked
+	special HasEnoughMonsForDoubleBattle
+	goto_if_ne VAR_RESULT, PLAYER_HAS_TWO_USABLE_MONS, SlateportCity_BattleTentLobby_EventScript_NeedTwoMons
 	setvar VAR_STADIUM_TOURNAMENT_BRACKET, 2
 	warp MAP_SLATEPORT_CITY_BATTLE_TENT_BATTLE_ROOM, 4, 8
 	waitstate
 	release
 	end
+
+SlateportCity_BattleTentLobby_EventScript_NeedTwoMons::
+	msgbox SlateportCity_BattleTentLobby_Text_NeedTwoMons, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_Text_NeedTwoMons:
+	.string "DOUBLES BRACKET: Bring 2+ partners!$"
 
 SlateportCity_BattleTentLobby_EventScript_RookieCup::
 	specialvar VAR_RESULT, CheckStadiumCircuitGate

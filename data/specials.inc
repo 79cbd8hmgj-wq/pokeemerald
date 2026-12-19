@@ -547,3 +547,4 @@ gSpecials::
 	def_special CheckStadiumGymReadiness
 	def_special BufferStadiumArcBroadcast
 	def_special CheckStadiumChampionStatus
+	def_special ShowStadiumBracketViewer

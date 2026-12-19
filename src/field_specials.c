@@ -4449,3 +4449,113 @@ u16 CheckStadiumChampionStatus(void)
         return 1;
     return 0;
 }
+
+static const struct WindowTemplate sWindowTemplate_StadiumBracket =
+{
+    .bg = 0,
+    .tilemapLeft = 2,
+    .tilemapTop = 1,
+    .width = 26,
+    .height = 17,
+    .paletteNum = 15,
+    .baseBlock = 0x194,
+};
+
+static void Task_StadiumBracketViewer(u8 taskId)
+{
+    u8 windowId = gTasks[taskId].data[0];
+
+    if (JOY_NEW(A_BUTTON | B_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+        DestroyTask(taskId);
+        ScriptContext_Enable();
+    }
+}
+
+void ShowStadiumBracketViewer(void)
+{
+    static const u8 sHeader[]       = _("STADIUM CIRCUIT BRACKET");
+    static const u8 sArcRankFmt[]   = _("ARC {STR_VAR_1} · No.{STR_VAR_2} · {STR_VAR_3}");
+    static const u8 sLineV[]        = _("1. VERDANTURF ARENA");
+    static const u8 sLineR[]        = _("2. ROOKIE CUP (S2)");
+    static const u8 sLineL[]        = _("3. LINEAGE CUP (S3)");
+    static const u8 sLineF[]        = _("4. FALLARBOR TRIALS");
+    static const u8 sLineC[]        = _("5. CHAMPION CUP (S4)");
+    static const u8 sTagClear[]     = _("OK");
+    static const u8 sTagOpen[]      = _("OPEN");
+    static const u8 sTagLock[]      = _("LOCK");
+    static const u8 sNextFmt[]      = _("NEXT: {STR_VAR_1} (No.{STR_VAR_2})");
+    static const u8 sTops[]         = _("UNDISPUTED No.1 CHAMPION!");
+    static const u8 sCloseHint[]    = _("PRESS A/B TO CLOSE");
+
+    u8 windowId;
+    u8 taskId;
+    u8 stage = GetStadiumCircuitStage();
+    u8 rank = GetStadiumPlayerRank();
+    u8 tier = GetStadiumPlayerRankTier();
+    u8 targetRank = 1;
+    const u8 *targetName = GetStadiumNextRankedTarget(&targetRank);
+
+    windowId = AddWindow(&sWindowTemplate_StadiumBracket);
+    if (windowId == WINDOW_NONE)
+        return;
+
+    LoadStdWindowFrameGfx();
+    DrawStdWindowFrame(windowId, FALSE);
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+
+    AddTextPrinterParameterized(windowId, FONT_NORMAL, sHeader, 16, 2, TEXT_SKIP_DRAW, NULL);
+
+    ConvertIntToDecimalStringN(gStringVar1, stage, STR_CONV_MODE_LEFT_ALIGN, 1);
+    ConvertIntToDecimalStringN(gStringVar2, rank, STR_CONV_MODE_LEFT_ALIGN, 3);
+    StringCopy(gStringVar3, GetStadiumRankTierName(tier));
+    StringExpandPlaceholders(gStringVar4, sArcRankFmt);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, gStringVar4, 8, 20, TEXT_SKIP_DRAW, NULL);
+
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sLineV, 8, 36, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED) ? sTagClear : sTagOpen, 152, 36, TEXT_SKIP_DRAW, NULL);
+
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sLineR, 8, 50, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED) ? sTagClear : (stage >= 2 ? sTagOpen : sTagLock), 152, 50, TEXT_SKIP_DRAW, NULL);
+
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sLineL, 8, 64, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED) ? sTagClear : (stage >= 3 ? sTagOpen : sTagLock), 152, 64, TEXT_SKIP_DRAW, NULL);
+
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sLineF, 8, 78, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED) ? sTagClear : (stage >= 3 ? sTagOpen : sTagLock), 152, 78, TEXT_SKIP_DRAW, NULL);
+
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sLineC, 8, 92, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED) ? sTagClear : (stage >= 4 ? sTagOpen : sTagLock), 152, 92, TEXT_SKIP_DRAW, NULL);
+
+    if (rank == 1)
+    {
+        StringCopy(gStringVar4, sTops);
+    }
+    else
+    {
+        StringCopy(gStringVar1, targetName);
+        ConvertIntToDecimalStringN(gStringVar2, targetRank, STR_CONV_MODE_LEFT_ALIGN, 2);
+        StringExpandPlaceholders(gStringVar4, sNextFmt);
+    }
+    AddTextPrinterParameterized(windowId, FONT_SMALL, gStringVar4, 8, 108, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sCloseHint, 52, 122, TEXT_SKIP_DRAW, NULL);
+
+    PutWindowTilemap(windowId);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+    PlaySE(SE_SELECT);
+
+    taskId = CreateTask(Task_StadiumBracketViewer, 80);
+    if (taskId != TASK_NONE)
+    {
+        gTasks[taskId].data[0] = windowId;
+        LockPlayerFieldControls();
+    }
+    else
+    {
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+    }
+}

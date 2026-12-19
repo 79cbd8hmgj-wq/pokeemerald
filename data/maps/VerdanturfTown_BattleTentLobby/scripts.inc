@@ -309,8 +309,9 @@ VerdanturfTown_BattleTentLobby_Text_ArenaDecline:
 
 VerdanturfTown_BattleTentLobby_EventScript_RulesBoard::
 	lockall
-	msgbox VerdanturfTown_BattleTentLobby_Text_RulesAreListed, MSGBOX_DEFAULT
-	goto VerdanturfTown_BattleTentLobby_EventScript_ReadRulesBoard
+	special ShowStadiumBracketViewer
+	waitstate
+	releaseall
 	end
 
 VerdanturfTown_BattleTentLobby_EventScript_ReadRulesBoard::

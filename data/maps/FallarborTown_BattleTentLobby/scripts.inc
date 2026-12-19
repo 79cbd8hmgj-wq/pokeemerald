@@ -329,8 +329,9 @@ FallarborTown_BattleTentLobby_EventScript_ScottAlreadySpokenTo::
 
 FallarborTown_BattleTentLobby_EventScript_RulesBoard::
 	lockall
-	msgbox BattleFrontier_BattleArenaLobby_Text_RulesAreListed, MSGBOX_DEFAULT
-	goto FallarborTown_BattleTentLobby_EventScript_ReadRulesBoard
+	special ShowStadiumBracketViewer
+	waitstate
+	releaseall
 	end
 
 FallarborTown_BattleTentLobby_EventScript_ReadRulesBoard::

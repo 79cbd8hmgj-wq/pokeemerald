@@ -53,6 +53,7 @@ extern u8 gAnimCustomPanning;
 
 s16 GetStadiumImpactShake(void);
 void StartStadiumCameraShake(u8 frames, u8 strength);
+void StartStadiumConfettiBurst(u8 count);
 void ApplyStadiumImpactPalette(void);
 
 void ClearBattleAnimationVars(void);

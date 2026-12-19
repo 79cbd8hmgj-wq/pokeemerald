@@ -5179,6 +5179,7 @@ static void Cmd_switchinanim(void)
         else if (IsLineageVariantSpecies(gBattleMons[gActiveBattler].species))
         {
             PlaySE(SE_SHINY);
+            StartStadiumConfettiBurst(6);
             if (!gPaletteFade.active)
                 BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(28, 31, 22));
         }
@@ -5189,6 +5190,7 @@ static void Cmd_switchinanim(void)
         if (IsLineageVariantSpecies(gBattleMons[gActiveBattler].species))
         {
             PlaySE(SE_SHINY);
+            StartStadiumConfettiBurst(6);
             if (!gPaletteFade.active)
                 BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(28, 31, 22));
         }
@@ -10407,6 +10409,7 @@ static void Cmd_pickup(void)
 
             gBattleStruct->stadiumPostBattleHealed = TRUE;
             PlaySE(SE_APPLAUSE);
+            StartStadiumConfettiBurst(10);
             StartStadiumCameraShake(6, 2);
             if (!gPaletteFade.active)
                 BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(31, 30, 20));

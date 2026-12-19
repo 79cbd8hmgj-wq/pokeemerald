@@ -327,3 +327,30 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 2. **Camera Shake, Ace Spotlight & Cleanup:** Trigger a critical/heavy hit, send out a Lineage Variant, drop a boss to their final Ace, and win the match—confirm BG3 shakes without moving healthboxes, flashes reset smoothly, and overworld scrolling has zero residual offset after battle exit / whiteout.
 3. **Announcer Callouts & Trainer Card Back:** Verify punchy announcer lines fit cleanly on one line and Trainer Card back `NEXT` target line (`TATE & LIZA`, `CHAMPION CUP`) has zero right-edge clipping.
 4. **Title Screen Blink:** Confirm Press Start blinks crisply (20 frames on / 12 off) with zero sprite artifacts.
+
+## PR #30 — Grand Stadium Showcase: Internal Battle Dome, Frontier & Contest Asset Overhaul (`codex/grand-stadium-showcase`)
+- **Battle Frontier Transitions & Per-Hub Arena Staging (`src/battle_setup.c`, `src/battle_bg.c`):**
+  - Repurposed vanilla Frontier battle transitions in `GetTrainerBattleTransition()`:
+    - `Verdanturf Challenger`: `B_TRANSITION_FRONTIER_CIRCLES_MEET`
+    - `Slateport Sparring / Rookie Cup`: `B_TRANSITION_FRONTIER_LOGO_WIGGLE`
+    - `Slateport Lineage Cup`: `B_TRANSITION_FRONTIER_SQUARES_SPIRAL`
+    - `Fallarbor Master Trials`: `B_TRANSITION_FRONTIER_CIRCLES_SYMMETRIC_SPIRAL`
+    - `Champion's Bracket`: `B_TRANSITION_FRONTIER_LOGO_WAVE`
+  - Added distinct per-hub arena palette contrast tints in `ApplyStadiumArenaPaletteTint()` (`Verdanturf` emerald-teal, `Slateport Rookie/Sparring` coastal cyan, `Slateport Lineage` royal indigo-gold, `Fallarbor` ember-gold, `Champion's Bracket` championship spotlight).
+- **Visual Stadium Circuit Bracket Viewer (`src/field_specials.c`, `data/specials.inc`, `data/maps/*BattleTentLobby/scripts.inc`):**
+  - Added standalone read-only `ShowStadiumBracketViewer` (`AddWindow` / `DrawStdWindowFrame` / `PutWindowTilemap` / `CopyWindowToVram`, closed cleanly via `A`/`B` with full `ClearStdWindowAndFrameToTransparent` + `RemoveWindow` + `DestroyTask` + `ScriptContext_Enable()`).
+  - Displays current `ARC`, `Rank No.XX`, `Tier`, all 5 Cups/Arenas with live `OK` / `OPEN` / `LOCK` tags, and next ranked target.
+  - Wired onto the existing `RulesBoard` `bg_event` at `(4, 5)` in `Verdanturf`, `Slateport`, and `Fallarbor` Battle Tent Lobbies (zero warp/collision changes).
+- **Contest Hall / Hall of Fame Celebration FX & Fanfare (`src/battle_anim.c`, `include/battle_anim.h`, `src/battle_script_commands.c`, `data/battle_scripts_1.s`):**
+  - Repurposed internal `gConfetti_Gfx` / `gConfetti_Pal` (`graphics/misc/confetti.png`) in self-cleaning `Task_StadiumConfettiBurst` / `StartStadiumConfettiBurst(count)` (destroys all sprites, frees tiles/palette under `TAG_STADIUM_CONFETTI = 0xD240`, and destroys task cleanly after 64 frames).
+  - Triggered 6-piece confetti sparkles on Lineage Variant debuts and 10-piece celebration bursts on boss/Cup match finishes.
+  - Upgraded `BattleScript_StadiumRankUp` fanfare to `MUS_CONTEST_WINNER`.
+- **Hub Lobby Atmosphere (`data/maps/*BattleTentLobby/map.json`):**
+  - `VerdanturfTown_BattleTentLobby`: `MUS_B_ARENA`
+  - `SlateportCity_BattleTentLobby`: `MUS_B_DOME_LOBBY`
+  - `FallarborTown_BattleTentLobby`: `MUS_B_DOME`
+
+### PR #30 Emulator Checks
+1. **Lobby BGM & Bracket Viewer:** Enter Verdanturf (`MUS_B_ARENA`), Slateport (`MUS_B_DOME_LOBBY`), and Fallarbor (`MUS_B_DOME`) Battle Tent Lobbies; interact with the Rules Board at `(4, 5)` to verify the live Bracket Viewer opens cleanly, shows accurate `OK/OPEN/LOCK` statuses, and closes on A/B with zero VRAM/tile leaks.
+2. **Frontier Transitions & Arena Tints:** Start each Cup/Arena tier and verify its unique Frontier intro transition and per-hub arena tint.
+3. **Confetti FX & `MUS_CONTEST_WINNER`:** Send out a Lineage Variant (6-piece burst) and win a boss/Cup match (10-piece burst + `SE_APPLAUSE` + `MUS_CONTEST_WINNER` on `RANK UP!`), confirming all confetti sprites disappear cleanly before returning to the overworld.

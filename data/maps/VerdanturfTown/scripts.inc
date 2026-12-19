@@ -87,7 +87,7 @@ VerdanturfTown_Text_AirCleanHere:
 VerdanturfTown_Text_MakeBattleTentDebut:
 	.string "My POKéMON and I, we've been riding\n"
 	.string "a hot winning streak.\p"
-	.string "So I decided to make my BATTLE TENT\n"
+	.string "So I decided to make my DROME ARENA\n"
 	.string "debut in this town.$"
 
 VerdanturfTown_Text_GuyTryingToBustThroughCave:
@@ -114,7 +114,7 @@ VerdanturfTown_Text_WandasHouse:
 	.string "WANDA'S HOUSE$"
 
 VerdanturfTown_Text_BattleTentSign:
-	.string "BATTLE TENT VERDANTURF SITE\n"
+	.string "VERDANTURF ARENA - DROME CIRCUIT\n"
 	.string "“Feast Your Eyes on Battles!”$"
 
 VerdanturfTown_Text_RusturfTunnelSign:

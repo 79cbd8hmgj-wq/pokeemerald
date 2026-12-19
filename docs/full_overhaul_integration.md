@@ -417,3 +417,11 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 2. **Tier 0 / 1 / 2 Scaling:** Compare a routine move (`< 80 BP`), a heavy/SE move (`80–109 BP`), and a `>= 110 BP` / crit / KO move; confirm hitstop stays snappy (`<= 8f`) and never stalls HP drain.
 3. **16 Flagship Wind-Ups:** Spot-check `HYPER BEAM`, `FIRE BLAST`, `EARTHQUAKE`, `SHADOW BALL`, `DRAGON CLAW`, and `OVERHEAT` to confirm crisp Wind-Up beats with zero hung animations or audio clipping.
 4. **Boss KO & Cleanup:** Finish a Gym/Cup bout with a Tier 2 move; confirm confetti + applause + speed-line warp + letterbox all clean up completely on return to the overworld.
+
+## PR #34 — Progression & Narrative Cohesion Polish (`codex/narrative-cohesion-polish`)
+- **5 Surgical Story & Signposting Fixes:**
+  1. **`GetStadiumNextRankedTarget()` (`src/battle_util.c`):** Added `FLAG_STADIUM_ARENA_VERDANTURF_CLEARED` (`VERDANTURF`, `Rank 52`) right after `FLAG_BADGE01_GET`, and moved `!hasLineageOrFallarbor` (`LINEAGE CUP`, `Rank 12`) **above** `FLAG_BADGE07_GET` (`TATE & LIZA`) so the Trainer Card and Bracket Viewer always match `CheckStadiumGymReadiness()`.
+  2. **Wanda's Rusturf Tunnel Dialogue (`data/maps/RusturfTunnel/scripts.inc`):** Replaced `RusturfTunnel_Text_BoyfriendOnOtherSideOfRock` so Wanda celebrates the open `QUALIFIER SHORTCUT` straight east to `VERDANTURF ARENA` and the `ROUTE 117 DAY CARE`.
+  3. **Day Care Sign (`data/maps/Route117/scripts.inc`):** Added `"Hatch 1 Egg to qualify for\nFLANNERY, NORMAN & STAGE 3!"` so players aren't surprised later in Lavaridge.
+  4. **May/Brendan `ChampionsRoom` Cameo (`data/maps/EverGrandeCity_ChampionsRoom/scripts.inc`):** Rewrote `MayAdvice`, `MayItsAlreadyOver`, `BrendanAdvice`, and `BrendanYouveWon` to react to the live Stadium broadcast and echo Wallace's handoff to Slateport's `CHAMPION'S BRACKET` for `Rank No.1`.
+  5. **Unused Birch-Rescue Line (`data/maps/LittlerootTown/scripts.inc`):** Rewrote `LittlerootTown_Text_YouSavedBirch` to `"Good luck on the Stadium Circuit!\nClimb to Rank No.1!"`.

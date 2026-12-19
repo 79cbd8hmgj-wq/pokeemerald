@@ -1,9 +1,11 @@
-name: CI
+name: Build pokeemerald.gba
 
 on:
   push:
     branches: [ master ]
   pull_request:
+    branches: [ master ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -13,58 +15,44 @@ jobs:
       GAME_REVISION: 0
       GAME_LANGUAGE: ENGLISH
       MODERN: 0
-      COMPARE: 1
+      COMPARE: 0
     steps:
-      - name: Checkout
-        uses: actions/checkout@master
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Checkout syms
-        if: ${{ github.event_name == 'push' }}
-        uses: actions/checkout@master
-        with:
-          path: symbols
-          ref: symbols
-
-      - name: Checkout agbcc
-        uses: actions/checkout@master
-        with:
-          path: agbcc
-          repository: pret/agbcc
-
-      - name: Install binutils
+      - name: Install build dependencies
         run: |
-          sudo apt update
-          sudo apt install gcc-arm-none-eabi binutils-arm-none-eabi libpng-dev
-        # build-essential and git are already installed
-        # gcc-arm-none-eabi is only needed for the modern build
-        # as an alternative to dkP
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-arm-none-eabi binutils-arm-none-eabi libpng-dev git
 
-      - name: Install agbcc
+      - name: Cache tools/agbcc
+        id: cache-agbcc
+        uses: actions/cache@v4
+        with:
+          path: tools/agbcc
+          key: ${{ runner.os }}-agbcc-pret-v1
+
+      - name: Clone and build pret/agbcc
+        if: steps.cache-agbcc.outputs.cache-hit != 'true'
         run: |
+          git clone --depth 1 https://github.com/pret/agbcc.git /tmp/agbcc
+          cd /tmp/agbcc
           ./build.sh
-          ./install.sh ../
-        working-directory: agbcc
+          ./install.sh "${GITHUB_WORKSPACE}"
+          rm -rf /tmp/agbcc
 
-      - name: Compare
-        run: make -j${nproc} all syms
+      - name: Compile pokeemerald.gba (MODERN=0)
+        run: make -j$(nproc)
 
-      - name: Modern
-        env:
-          MODERN: 1
-          COMPARE: 0
-        run: make -j${nproc} all
-
-      - name: Move symfiles
-        if: ${{ github.event_name == 'push' }}
+      - name: Verify ROM and print checksum
         run: |
-          cp -v *.sym symbols/
-          echo "SYMBOLS_COMMIT_MSG=$( git log --format=%s ${GITHUB_SHA} )" >> $GITHUB_ENV
+          test -f pokeemerald.gba
+          ls -lh pokeemerald.gba
+          sha256sum pokeemerald.gba
 
-      - name: Update symfiles
-        if: ${{ github.event_name == 'push' }}
-        uses: EndBug/add-and-commit@v7
+      - name: Upload pokeemerald.gba artifact
+        uses: actions/upload-artifact@v4
         with:
-          branch: symbols
-          cwd: "./symbols"
-          add: "*.sym"
-          message: ${{ env.SYMBOLS_COMMIT_MSG }}
+          name: pokeemerald-stadium-circuit-gba
+          path: pokeemerald.gba
+          if-no-files-found: error

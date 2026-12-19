@@ -741,6 +741,8 @@ Common_EventScript_StadiumLobbyHubMenu::
 	goto_if_eq VAR_RESULT, YES, Common_EventScript_StadiumCharterDesk
 	msgbox StadiumLobby_Text_OpenPrizeShopPrompt, MSGBOX_YESNO
 	call_if_eq VAR_RESULT, YES, Common_EventScript_StadiumPrizeShop
+	msgbox StadiumLobby_Text_OpenBountiesPrompt, MSGBOX_YESNO
+	call_if_eq VAR_RESULT, YES, Common_EventScript_PerimBounties
 	msgbox StadiumLobby_Text_ViewTickerPrompt, MSGBOX_YESNO
 	call_if_eq VAR_RESULT, YES, Common_EventScript_StadiumCircuitTicker
 	return
@@ -1087,7 +1089,6 @@ StadiumPrizeShop_Stage3:
 	.2byte ITEM_CALCIUM
 	.2byte ITEM_ZINC
 	.2byte ITEM_CARBOS
-	.2byte ITEM_RARE_CANDY
 	.2byte ITEM_LEFTOVERS
 	.2byte ITEM_CHOICE_BAND
 	.2byte ITEM_KINGS_ROCK
@@ -1260,3 +1261,221 @@ SlateportCity_BattleTentLobby_Text_NiceIfMoreSelection:
 	.string "Wouldn't it be nice if they had more of\n"
 	.string "a selection?$"
 
+Common_EventScript_QuickReturnToDrome::
+	lockall
+	msgbox StadiumLobby_Text_PortingToDrome, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_WEATHER_CHANGE_CYCLE, 0
+	warp MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6
+	waitstate
+	releaseall
+	end
+
+Common_EventScript_QuickReturnBlocked::
+	lockall
+	msgbox StadiumLobby_Text_QuickReturnBlocked, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Common_EventScript_PerimBounties::
+	setvar VAR_TEMP_2, 0
+	call_if_set FLAG_PERIM_BOUNTY_ROXANNE, Common_EventScript_IncBountyCount
+	call_if_set FLAG_PERIM_BOUNTY_BRAWLY, Common_EventScript_IncBountyCount
+	call_if_set FLAG_PERIM_BOUNTY_WATTSON, Common_EventScript_IncBountyCount
+	call_if_set FLAG_PERIM_BOUNTY_FLANNERY, Common_EventScript_IncBountyCount
+	call_if_set FLAG_PERIM_BOUNTY_NORMAN, Common_EventScript_IncBountyCount
+	call_if_set FLAG_PERIM_BOUNTY_WINONA, Common_EventScript_IncBountyCount
+	call_if_set FLAG_PERIM_BOUNTY_TATE_LIZA, Common_EventScript_IncBountyCount
+	call_if_set FLAG_PERIM_BOUNTY_JUAN, Common_EventScript_IncBountyCount
+	buffernumberstring STR_VAR_1, VAR_TEMP_2
+	msgbox StadiumLobby_Text_PerimBountyHeader, MSGBOX_DEFAULT
+	setvar VAR_TEMP_3, 0
+	call Common_EventScript_TryBountyRoxanne
+	call Common_EventScript_TryBountyBrawly
+	call Common_EventScript_TryBountyWattson
+	call Common_EventScript_TryBountyFlannery
+	call Common_EventScript_TryBountyNorman
+	call Common_EventScript_TryBountyWinona
+	call Common_EventScript_TryBountyTateLiza
+	call Common_EventScript_TryBountyJuan
+	call Common_EventScript_TryBountySweep
+	goto_if_eq VAR_TEMP_3, 0, Common_EventScript_NoNewBounties
+	return
+
+Common_EventScript_IncBountyCount::
+	addvar VAR_TEMP_2, 1
+	return
+
+Common_EventScript_NoNewBounties::
+	msgbox StadiumLobby_Text_NoNewBounties, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_TryBountyRoxanne::
+	goto_if_unset FLAG_BADGE01_GET, Common_EventScript_DromeCancel
+	goto_if_set FLAG_PERIM_BOUNTY_ROXANNE, Common_EventScript_DromeCancel
+	setvar VAR_TEMP_3, 1
+	checkitemspace ITEM_HARD_STONE, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	setflag FLAG_PERIM_BOUNTY_ROXANNE
+	addvar VAR_TEMP_2, 1
+	addmoney 3000
+	giveitem ITEM_HARD_STONE, 1
+	msgbox StadiumLobby_Text_BountyRoxanne, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_TryBountyBrawly::
+	goto_if_unset FLAG_BADGE02_GET, Common_EventScript_DromeCancel
+	goto_if_set FLAG_PERIM_BOUNTY_BRAWLY, Common_EventScript_DromeCancel
+	setvar VAR_TEMP_3, 1
+	checkitemspace ITEM_BLACK_BELT, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	setflag FLAG_PERIM_BOUNTY_BRAWLY
+	addvar VAR_TEMP_2, 1
+	addmoney 4000
+	giveitem ITEM_BLACK_BELT, 1
+	msgbox StadiumLobby_Text_BountyBrawly, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_TryBountyWattson::
+	goto_if_unset FLAG_BADGE03_GET, Common_EventScript_DromeCancel
+	goto_if_set FLAG_PERIM_BOUNTY_WATTSON, Common_EventScript_DromeCancel
+	setvar VAR_TEMP_3, 1
+	checkitemspace ITEM_MAGNET, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	setflag FLAG_PERIM_BOUNTY_WATTSON
+	addvar VAR_TEMP_2, 1
+	addmoney 5000
+	giveitem ITEM_MAGNET, 1
+	msgbox StadiumLobby_Text_BountyWattson, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_TryBountyFlannery::
+	goto_if_unset FLAG_BADGE04_GET, Common_EventScript_DromeCancel
+	goto_if_set FLAG_PERIM_BOUNTY_FLANNERY, Common_EventScript_DromeCancel
+	setvar VAR_TEMP_3, 1
+	checkitemspace ITEM_CHARCOAL, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	setflag FLAG_PERIM_BOUNTY_FLANNERY
+	addvar VAR_TEMP_2, 1
+	addmoney 6000
+	giveitem ITEM_CHARCOAL, 1
+	msgbox StadiumLobby_Text_BountyFlannery, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_TryBountyNorman::
+	goto_if_unset FLAG_BADGE05_GET, Common_EventScript_DromeCancel
+	goto_if_set FLAG_PERIM_BOUNTY_NORMAN, Common_EventScript_DromeCancel
+	setvar VAR_TEMP_3, 1
+	checkitemspace ITEM_SILK_SCARF, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	checkitemspace ITEM_RARE_CANDY, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	setflag FLAG_PERIM_BOUNTY_NORMAN
+	addvar VAR_TEMP_2, 1
+	addmoney 7500
+	giveitem ITEM_SILK_SCARF, 1
+	giveitem ITEM_RARE_CANDY, 1
+	msgbox StadiumLobby_Text_BountyNorman, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_TryBountyWinona::
+	goto_if_unset FLAG_BADGE06_GET, Common_EventScript_DromeCancel
+	goto_if_set FLAG_PERIM_BOUNTY_WINONA, Common_EventScript_DromeCancel
+	setvar VAR_TEMP_3, 1
+	checkitemspace ITEM_SHARP_BEAK, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	setflag FLAG_PERIM_BOUNTY_WINONA
+	addvar VAR_TEMP_2, 1
+	addmoney 9000
+	giveitem ITEM_SHARP_BEAK, 1
+	msgbox StadiumLobby_Text_BountyWinona, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_TryBountyTateLiza::
+	goto_if_unset FLAG_BADGE07_GET, Common_EventScript_DromeCancel
+	goto_if_set FLAG_PERIM_BOUNTY_TATE_LIZA, Common_EventScript_DromeCancel
+	setvar VAR_TEMP_3, 1
+	checkitemspace ITEM_TWISTED_SPOON, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	checkitemspace ITEM_SCOPE_LENS, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	setflag FLAG_PERIM_BOUNTY_TATE_LIZA
+	addvar VAR_TEMP_2, 1
+	addmoney 10000
+	giveitem ITEM_TWISTED_SPOON, 1
+	giveitem ITEM_SCOPE_LENS, 1
+	msgbox StadiumLobby_Text_BountyTateLiza, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_TryBountyJuan::
+	goto_if_unset FLAG_BADGE08_GET, Common_EventScript_DromeCancel
+	goto_if_set FLAG_PERIM_BOUNTY_JUAN, Common_EventScript_DromeCancel
+	setvar VAR_TEMP_3, 1
+	checkitemspace ITEM_MYSTIC_WATER, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	checkitemspace ITEM_RARE_CANDY, 2
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	setflag FLAG_PERIM_BOUNTY_JUAN
+	addvar VAR_TEMP_2, 1
+	addmoney 12000
+	giveitem ITEM_MYSTIC_WATER, 1
+	giveitem ITEM_RARE_CANDY, 2
+	msgbox StadiumLobby_Text_BountyJuan, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_TryBountySweep::
+	goto_if_lt VAR_TEMP_2, 8, Common_EventScript_DromeCancel
+	goto_if_set FLAG_PERIM_BOUNTY_SWEEP, Common_EventScript_DromeCancel
+	setvar VAR_TEMP_3, 1
+	checkitemspace ITEM_PP_MAX, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	setflag FLAG_PERIM_BOUNTY_SWEEP
+	addmoney 20000
+	giveitem ITEM_PP_MAX, 1
+	playfanfare MUS_CONTEST_WINNER
+	waitfanfare
+	msgbox StadiumLobby_Text_BountySweep, MSGBOX_DEFAULT
+	return
+
+StadiumLobby_Text_PortingToDrome:
+	.string "Porting to SLATEPORT DROME...$"
+
+StadiumLobby_Text_QuickReturnBlocked:
+	.string "Cannot port to the Drome right now.$"
+
+StadiumLobby_Text_OpenBountiesPrompt:
+	.string "Check optional PERIM BOUNTIES?$"
+
+StadiumLobby_Text_PerimBountyHeader:
+	.string "PERIM BOUNTIES: {STR_VAR_1}/8 CLAIMED.\n"
+	.string "Optional Hoenn Gym bonus payouts!$"
+
+StadiumLobby_Text_NoNewBounties:
+	.string "No new bounties ready yet.$"
+
+StadiumLobby_Text_BountyRoxanne:
+	.string "ROXANNE Bounty: 3000 + HARD STONE!$"
+
+StadiumLobby_Text_BountyBrawly:
+	.string "BRAWLY Bounty: 4000 + BLACK BELT!$"
+
+StadiumLobby_Text_BountyWattson:
+	.string "WATTSON Bounty: 5000 + MAGNET!$"
+
+StadiumLobby_Text_BountyFlannery:
+	.string "FLANNERY Bounty: 6000 + CHARCOAL!$"
+
+StadiumLobby_Text_BountyNorman:
+	.string "NORMAN Bounty: 7500 + Gear!$"
+
+StadiumLobby_Text_BountyWinona:
+	.string "WINONA Bounty: 9000 + SHARP BEAK!$"
+
+StadiumLobby_Text_BountyTateLiza:
+	.string "TATE & LIZA Bounty: 10000 + Gear!$"
+
+StadiumLobby_Text_BountyJuan:
+	.string "JUAN Bounty: 12000 + Gear!$"
+
+StadiumLobby_Text_BountySweep:
+	.string "ALL 8 SWEEP! 20000 + PP MAX!$"

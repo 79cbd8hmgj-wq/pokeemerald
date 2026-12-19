@@ -327,7 +327,7 @@ SlateportCity_EventScript_Woman2::
 	end
 
 SlateportCity_EventScript_Sailor1::
-	msgbox SlateportCity_Text_SeaIsSoWet, MSGBOX_NPC
+	goto Common_EventScript_StadiumRankChatter
 	end
 
 SlateportCity_EventScript_Sailor2::

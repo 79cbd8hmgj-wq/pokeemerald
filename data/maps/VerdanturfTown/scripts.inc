@@ -29,7 +29,7 @@ VerdanturfTown_EventScript_Man::
 	end
 
 VerdanturfTown_EventScript_Camper::
-	msgbox VerdanturfTown_Text_MakeBattleTentDebut, MSGBOX_NPC
+	goto Common_EventScript_StadiumRankChatter
 	end
 
 VerdanturfTown_EventScript_Boy::

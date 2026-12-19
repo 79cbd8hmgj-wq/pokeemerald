@@ -26,7 +26,7 @@ FallarborTown_EventScript_Girl::
 	end
 
 FallarborTown_EventScript_Gentleman::
-	msgbox FallarborTown_Text_HaveYouChallengedFlannery, MSGBOX_NPC
+	goto Common_EventScript_StadiumRankChatter
 	end
 
 FallarborTown_EventScript_Azurill::

@@ -68,7 +68,7 @@ LilycoveCity_EventScript_GirlAquaGone::
 	end
 
 LilycoveCity_EventScript_RichBoy::
-	msgbox LilycoveCity_Text_ImFromKanto, MSGBOX_NPC
+	goto Common_EventScript_StadiumRankChatter
 	end
 
 LilycoveCity_EventScript_Sailor2::

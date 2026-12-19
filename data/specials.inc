@@ -542,3 +542,4 @@ gSpecials::
 	def_special TrySetBattleTowerLinkType
 	def_special GetStadiumHubStatus
 	def_special BufferStadiumLeaderboard
+	def_special BufferStadiumRankChatter

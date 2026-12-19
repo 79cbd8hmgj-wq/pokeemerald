@@ -33,7 +33,7 @@ FortreeCity_EventScript_Girl::
 	end
 
 FortreeCity_EventScript_OldMan::
-	msgbox FortreeCity_Text_EveryoneHealthyAndLively, MSGBOX_NPC
+	goto Common_EventScript_StadiumRankChatter
 	end
 
 FortreeCity_EventScript_Boy::

@@ -263,9 +263,47 @@ VerdanturfTown_BattleTentLobby_EventScript_ScottAlreadySpokenTo::
 
 VerdanturfTown_BattleTentLobby_EventScript_LittleBoy::
 	lock
-	msgbox VerdanturfTown_BattleTentLobby_Text_GentleMonsScaryIfAngry, MSGBOX_DEFAULT
+	faceplayer
+	special BufferStadiumLeaderboard
+	msgbox VerdanturfTown_BattleTentLobby_Text_ArenaStatus, MSGBOX_DEFAULT
+	msgbox VerdanturfTown_BattleTentLobby_Text_AskArena, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, VerdanturfTown_BattleTentLobby_EventScript_DeclineArena
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_VERDANTURF_1, VerdanturfTown_BattleTentLobby_Text_ArenaRoundWin
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_VERDANTURF_2, VerdanturfTown_BattleTentLobby_Text_ArenaRoundWin
+	special HealPlayerParty
+	setflag FLAG_STADIUM_ARENA_VERDANTURF_CLEARED
+	msgbox VerdanturfTown_BattleTentLobby_Text_ArenaCleared, MSGBOX_DEFAULT
+	giveitem ITEM_HEART_SCALE, 1
+	giveitem ITEM_SITRUS_BERRY, 1
+	giveitem ITEM_GREAT_BALL, 2
 	release
 	end
+
+VerdanturfTown_BattleTentLobby_EventScript_DeclineArena::
+	msgbox VerdanturfTown_BattleTentLobby_Text_ArenaDecline, MSGBOX_DEFAULT
+	release
+	end
+
+VerdanturfTown_BattleTentLobby_Text_ArenaStatus:
+	.string "VERDANTURF CHALLENGER ARENA!\n"
+	.string "Your Rank: No.{STR_VAR_1} ({STR_VAR_2})\l"
+	.string "Next Target: {STR_VAR_3}$"
+
+VerdanturfTown_BattleTentLobby_Text_AskArena:
+	.string "Enter the 3v3 Style Arena?\n"
+	.string "(Lv. 24-33 · No items · Prizes)$"
+
+VerdanturfTown_BattleTentLobby_Text_ArenaRoundWin:
+	.string "Sharp style in the arena!$"
+
+VerdanturfTown_BattleTentLobby_Text_ArenaCleared:
+	.string "Arena cleared! Take these prizes!$"
+
+VerdanturfTown_BattleTentLobby_Text_ArenaDecline:
+	.string "Come back anytime for ranked\n"
+	.string "3v3 arena bouts!$"
 
 VerdanturfTown_BattleTentLobby_EventScript_RulesBoard::
 	lockall

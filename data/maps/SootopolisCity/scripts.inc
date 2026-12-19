@@ -673,7 +673,8 @@ SootopolisCity_EventScript_ExpertLeadToCave::
 	end
 
 SootopolisCity_EventScript_ExpertPostLegendaries::
-	msgbox SootopolisCity_Text_CaveOfOriginSleepsToo, MSGBOX_DEFAULT
+	special BufferStadiumRankChatter
+	msgbox Common_Text_StadiumRankChatter, MSGBOX_DEFAULT
 	release
 	end
 

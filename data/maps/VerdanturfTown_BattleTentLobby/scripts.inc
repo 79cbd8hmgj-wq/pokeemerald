@@ -293,7 +293,7 @@ VerdanturfTown_BattleTentLobby_Text_ArenaStatus:
 
 VerdanturfTown_BattleTentLobby_Text_AskArena:
 	.string "Enter the 3v3 Style Arena?\n"
-	.string "(Lv. 24-33 · No items · Prizes)$"
+	.string "(Lv. 12-19 · No items · Prizes)$"
 
 VerdanturfTown_BattleTentLobby_Text_ArenaRoundWin:
 	.string "Sharp style in the arena!$"

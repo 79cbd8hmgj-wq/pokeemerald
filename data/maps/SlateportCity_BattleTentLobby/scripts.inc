@@ -315,7 +315,7 @@ SlateportCity_BattleTentLobby_Text_AskChampionCup:
 
 SlateportCity_BattleTentLobby_Text_AskSparring:
 	.string "Quick Ranked Sparring?\n"
-	.string "(3v3 · Lv. 32 · HEART SCALE)$"
+	.string "(3v3 · Lv. 24-28 · HEART SCALE)$"
 
 SlateportCity_BattleTentLobby_Text_CupDecline:
 	.string "Come back anytime to test your\n"

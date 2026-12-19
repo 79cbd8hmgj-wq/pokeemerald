@@ -265,26 +265,22 @@ EverGrandeCity_ChampionsRoom_Text_WallaceCrownUndisputed:
 	.string "and Rank No.1!$"
 
 EverGrandeCity_ChampionsRoom_Text_MayAdvice:
-	.string "MAY: {PLAYER}{KUN}!\p"
-	.string "Here's some advice before you challenge\n"
-	.string "the CHAMPION…$"
+	.string "MAY: {PLAYER}{KUN}! The live\n"
+	.string "broadcast is going wild right now!$"
 
 EverGrandeCity_ChampionsRoom_Text_MayItsAlreadyOver:
-	.string "MAY: Huh?\n"
-	.string "What, what, what?\p"
-	.string "{PLAYER}{KUN}…\n"
-	.string "Could it be that…\l"
-	.string "It's already over?$"
+	.string "MAY: Wait, you already won?!\p"
+	.string "That's huge! Hit SLATEPORT's\n"
+	.string "CHAMPION'S BRACKET for Rank No.1!$"
 
 EverGrandeCity_ChampionsRoom_Text_BrendanAdvice:
-	.string "BRENDAN: {PLAYER}!\p"
-	.string "How would you like some advice before\n"
-	.string "you challenge the CHAMPION?…$"
+	.string "BRENDAN: {PLAYER}! The whole\n"
+	.string "region is watching this broadcast!$"
 
 EverGrandeCity_ChampionsRoom_Text_BrendanYouveWon:
-	.string "BRENDAN: {PLAYER}…\p"
-	.string "Are you trying to tell me…\n"
-	.string "You've beaten the CHAMPION?$"
+	.string "BRENDAN: You already won it?!\p"
+	.string "Awesome! Clear SLATEPORT's\n"
+	.string "CHAMPION'S BRACKET for Rank No.1!$"
 
 EverGrandeCity_ChampionsRoom_Text_BirchArriveRatePokedex:
 	.string "PROF. BIRCH: See?\n"

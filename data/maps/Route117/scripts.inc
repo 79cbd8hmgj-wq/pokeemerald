@@ -208,5 +208,7 @@ Route117_Text_DayCareSign:
 	.string "20% of wild POKéMON carry biome\n"
 	.string "sparks; 5% rare cameos roam too!\p"
 	.string "Match a spark in breeding to\n"
-	.string "unlock Tier 1 & Tier 2 variants.$"
+	.string "unlock Tier 1 & Tier 2 variants.\p"
+	.string "Hatch 1 Egg to qualify for\n"
+	.string "FLANNERY, NORMAN & STAGE 3!$"
 

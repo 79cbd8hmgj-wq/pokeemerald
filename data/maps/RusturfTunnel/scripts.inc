@@ -498,12 +498,9 @@ RusturfTunnel_Text_WandaReunion:
 	.string "Please, take some rest at my home.$"
 
 RusturfTunnel_Text_BoyfriendOnOtherSideOfRock:
-	.string "On the other side of this rock…\n"
-	.string "My boyfriend is there.\p"
-	.string "He… He's not just digging the tunnel\n"
-	.string "to come see me.\p"
-	.string "He works his hands raw and rough\n"
-	.string "for the benefit of everyone.$"
+	.string "The QUALIFIER SHORTCUT is open!\p"
+	.string "Walk straight east to VERDANTURF\n"
+	.string "ARENA and the ROUTE 117 DAY CARE.$"
 
 RusturfTunnel_Text_MikeIntro:
 	.string "What do you call a wild man up in the\n"

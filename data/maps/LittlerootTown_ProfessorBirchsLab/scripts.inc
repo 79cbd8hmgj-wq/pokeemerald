@@ -716,8 +716,15 @@ LittlerootTown_ProfessorBirchsLab_Movement_RivalApproachPlayer:
 	step_end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_Machine::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine, MSGBOX_SIGN
+	special BufferStadiumCircuitTicker
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_StudioMonitor, MSGBOX_SIGN
 	end
+
+LittlerootTown_ProfessorBirchsLab_Text_StudioMonitor:
+	.string "CIRCUIT QUALIFIER STUDIO LIVE\n"
+	.string "RIVAL: {STR_VAR_1}\l"
+	.string "WALLY: {STR_VAR_2}\l"
+	.string "No.1: {STR_VAR_3}$"
 
 LittlerootTown_ProfessorBirchsLab_EventScript_Rival::
 	lock
@@ -785,8 +792,14 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BrendanTakeBreakFromFieldwork::
 	return
 
 LittlerootTown_ProfessorBirchsLab_EventScript_PC::
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_PCUsedForResearch, MSGBOX_SIGN
+	special BufferStadiumLeaderboard
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_StudioPC, MSGBOX_SIGN
 	end
+
+LittlerootTown_ProfessorBirchsLab_Text_StudioPC:
+	.string "BROADCAST DESK - RANK No.{STR_VAR_1}\n"
+	.string "Next: {STR_VAR_3}\l"
+	.string "Sponsor drops at 5, 10, 15 caught.$"
 
 LittlerootTown_ProfessorBirchsLab_EventScript_Bookshelf::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_CrammedWithBooksOnPokemon, MSGBOX_SIGN

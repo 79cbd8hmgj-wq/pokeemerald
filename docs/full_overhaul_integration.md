@@ -462,3 +462,49 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 2. **Lab Exhibition Scrimmage:** Confirm both win and loss paths heal the player, return cleanly to Birch's Lab without whiteout, award the right Balls/Potion, and set `FLAG_STADIUM_LAB_SCRIMMAGE_DONE` so it runs once.
 3. **Sponsor Drops:** Talk to Birch after reaching `5`, `10`, and `15` caught species and verify each reward triggers exactly once.
 4. **Early Routes & Battle Juice:** Walk Route 101 -> 102 -> 103 confirming BGM shifts (`MUS_ROUTE101`, `MUS_ROUTE104`, `MUS_ROUTE110`), wild sparks trigger zoom+flash intros, and Billy/Allen/Tiana/Rick field their upgraded mini-squads.
+
+## PR #38 — Broadcast Visual Shell, Live Hype Battle Loop & Living Tournament World (`codex/broadcast-shell-hype-loop`)
+- **Broadcast Visual Shell & Studio Lab (`src/battle_bg.c`, `src/fieldmap.c`, `data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`):**
+  - Added `ApplyStadiumBroadcastUIPalette()` reskinning battle textbox slot `BG_PLTT_ID(0)` to deep slate-navy (`RGB(3,6,12)`), electric cyan (`RGB(6,24,31)`), and broadcast gold (`RGB(31,25,6)`) with crisp white text (`RGB(31,31,31)`), plus subtle navy tint on `BG_PLTT_ID(1)` menu frames.
+  - Added `ApplyStadiumMapBroadcastGrade()` in `LoadMapTilesetPalettes()` applying subtle `BlendPalette` color grades (slots `0..12` only, UI/text untouched) to `LittlerootTown`, `Birch's Lab`, `Routes 101-103`, and all 3 `BattleTentLobby` maps.
+  - Turned Birch's Lab `Machine` and `PC` into live Qualifier Studio monitors pulling from `BufferStadiumCircuitTicker` and `BufferStadiumLeaderboard`.
+- **Signature Live Hype Meter & Broadcast Matchup Card (`include/battle.h`, `include/battle_anim.h`, `include/battle_message.h`, `src/battle_anim.c`, `src/battle_script_commands.c`, `src/battle_message.c`):**
+  - Added battle-only `BattleStruct` fields (`stadiumHype`, `stadiumHypePeak`, `stadiumHypeTier`, `stadiumHypeFeverUsed`, `stadiumRecapShown`, `stadiumHypeBonus`) — zero save struct changes — all reset inside `ResetStadiumCameraFX()`.
+  - Hype builds on **Super-Effective (`+15`)**, **Critical Hit (`+20`)**, **KO (`+25`)**, and **clean switch-in (`+10`)** in trainer battles.
+  - **Tiered Payoffs:** `50` (`HEATED`: electric stage flash + callout), `75` (`ELECTRIC`: `SE_APPLAUSE` + 2× post-match bonus multiplier), `100` (`FEVER`, once per match: slim letterbox + Mode 0 scanlines + `SE_EXP_MAX` + `+1 Atk/Sp.Atk` to active player mon, spends down to `40`).
+  - Upgraded `sText_StadiumSquadBannerRanked` to the live Broadcast Matchup Card (`LIVE: No.X vs No.Y (format) / Official Match - No Bag Items!`).
+- **Living Tournament World (`include/constants/battle_string_ids.h`, `include/battle_scripts.h`, `data/battle_scripts_1.s`, `src/field_specials.c`, `data/specials.inc`, 3 Battle Tent lobby scripts):**
+  - Added post-match **Broadcast Recap** (`BattleScript_StadiumRecap` / `STRINGID_STADIUM_RECAP`) awarding `stadiumHypeBonus` (`peak * 10`, or `peak * 20` if `>= 75`) via `AddMoney` and displaying peak Hype, bonus, and next ranked target.
+  - Added shared `Common_EventScript_StadiumLobbyHubMenu` hooked into all 3 Battle Tent Lobby Rules Boards (`Verdanturf`, `Slateport`, `Fallarbor`) offering: **Bracket Viewer**, **Live Circuit Ticker** (May/Brendan, Wally, Wallace driven off existing flags), and **Rank-Gated Circuit Prize Shop** (`Stage 1`, `Stage 2`, `Stage 3-4` `pokemart` lists).
+
+### PR #38 Emulator Checks
+1. **Visual Shell:** Confirm dark slate-navy battle textbox with white text, cyan/gold border, and zero palette leak when exiting to menus or overworld. Check subtle color grading in Littleroot, Birch's Lab, Routes 101-103, and all 3 Battle Tent lobbies.
+2. **Hype Meter:** Trigger SE (`+15`), Crit (`+20`), KO (`+25`), and switch-in (`+10`) in a trainer bout; verify `50` flash, `75` applause, and `100` Fever (`+1 Atk/Sp.Atk`, letterbox, scanline pulse, reset to `40`).
+3. **Post-Match Recap:** Win a Gym/Arena/Cup bout and verify peak Hype, bonus money award, and next target display cleanly, then reset to `0` on the next battle.
+4. **Lobby Hub:** Interact with the Rules Board in Verdanturf, Slateport, and Fallarbor to verify Bracket Viewer, Circuit Ticker, and stage-gated Prize Shop inventory.
+
+## PR #39 — Wild-Card Origin, Arena Hub Spawn, Hub-and-Spoke Charter Desk, Arc Mutators & Broadcast Title Screen (`codex/wildcard-arena-hub`)
+- **First-Frame Broadcast Identity (`src/title_screen.c`, `src/text_window.c`, `data/text/birch_speech.inc`):**
+  - Applied slate-navy / electric cyan / gold palette grading in `CB2_InitTitleScreen()` (`BG_PLTT_ID(0..14)` + `OBJ_PLTT_ID(0)`) right after palette load without altering Press Start or save-check flow.
+  - Extended unified slate-navy Broadcast border tinting to `LoadMessageBoxGfx()` and `LoadWindowGfx()` in `src/text_window.c`.
+  - Rewrote `birch_speech.inc` around the **Wild-Card Origin** (Lineage Boom, Wallace's **No. 1 Charter**, arriving straight at the **Broadcast Hub** as **Unseeded No. 100**).
+- **Arena Hub Spawn & Opening Arrival Cutscene (`src/new_game.c`, `include/constants/flags.h`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Rewired `WarpToTruck()` to spawn New Game directly inside `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY` at `(6, 8)` facing north, initializing `FLAG_RECEIVED_RUNNING_SHOES`, `FLAG_SYS_B_DASH`, `FLAG_SET_WALL_CLOCK`, `FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE`, and clearing `FLAG_HIDE_MAP_NAME_POPUP`.
+  - Added one-time arrival cutscene guarded by `FLAG_STADIUM_HUB_OPENING_DONE` (`0x30`): introduces the player as Unseeded No. 100, opens the **36-Pick Draft Desk** immediately, sets opening progression flags, and offers the optional lose-safe 1v1 exhibition scrimmage (`TRAINER_STADIUM_LAB_AIDE`).
+  - Littleroot Town and Birch's Lab remain 100% playable and directly reachable via the Charter Desk.
+- **Hub-and-Spoke Charter / Warp Desk (`src/field_specials.c`, `data/specials.inc`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Added non-blocking task-based `ShowStadiumCharterMenu` (`CreateTask` + `ScriptContext_Enable`) accessible from all 3 Battle Tent lobbies (`Common_EventScript_StadiumLobbyHubMenu`), featuring **15 sectors** across 2 pages (`L/R` flip, `A` deploy, `B` exit):
+    - Always open: `QUALIFIER GROUNDS` (`MAP_ROUTE101`, `10,18`), `DAY CARE SECTOR` (`MAP_ROUTE117`, `51,6`), `BIRCH STUDIO` (`MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB`, `6,11`), `RUSTBORO ARENA` (`MAP_RUSTBORO_CITY`, `27,20`), `VERDANTURF HUB` (`6,8`), `SLATEPORT HUB` (`6,8`).
+    - Stage/Badge-gated: `DEWFORD` (`B1`, `3,4`), `MAUVILLE` (`B2`, `8,6`), `FALLARBOR HUB` (`S2`, `6,8`), `LAVARIDGE` (`S2`, `12,16`), `PETALBURG` (`B4`, `10,20`), `FORTREE` (`B5`, `5,7`), `MOSSDEEP` (`S3`, `28,10`), `SOOTOPOLIS` (`B7`, `43,32`), `EVER GRANDE` (`B8`, `18,6`).
+- **4 Arc Mutators (`include/battle.h`, `src/battle_anim.c`, `src/battle_script_commands.c`, `src/battle_message.c`):**
+  - **Arc 1 (`FAST 3v3`):** `+5` extra Hype on player SE/Crit hits.
+  - **Arc 2 (`LINEAGE SURGE`):** `+20` bonus Hype once per battle (`stadiumArcMutatorUsed`) on sending out a Lineage Spark or Variant mon.
+  - **Arc 3 (`GAUNTLET PACE`):** `+25%` Hype Bonus payout at post-match Recap.
+  - **Arc 4 (`NO. 1 CHARTER`):** Full broadcast presentation + `+25%` Hype Bonus payout at Recap.
+  - `ResetStadiumCameraFX()` clears `stadiumArcMutatorUsed` and all Hype state cleanly between battles.
+
+### PR #39 Emulator Checks
+1. **Title & New Game:** Confirm slate-navy/cyan/gold Title Screen, Wild-Card Origin Birch intro, and direct spawn inside `SlateportCity_BattleTentLobby` with Running Shoes working immediately.
+2. **Hub Arrival Cutscene:** Confirm Draft Desk opens, `B`-cancel can be retried from the Rules Board, and the optional 1v1 scrimmage heals on win/loss.
+3. **Charter Desk:** Open Charter Desk in all 3 lobbies, flip pages with `L/R`, confirm locked arenas buzz (`SE_BOO`), and deploy to `QUALIFIER GROUNDS`, `DAY CARE SECTOR`, and `BIRCH STUDIO`.
+4. **Arc Mutators:** Confirm `+5` SE/Crit Hype in Stage 1, `+20` Spark/Variant Hype in Stage 2, and `+25%` Recap payout in Stage 3-4.

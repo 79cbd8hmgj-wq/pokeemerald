@@ -2529,6 +2529,13 @@ static void Cmd_printstring(void)
 
             if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
             {
+                u8 hypeEvent;
+                u8 hypeBattler = (GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER) ? gBattlerAttacker : GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+
+                hypeEvent = AddStadiumHype(25, hypeBattler);
+                if (hypeEvent != 0xFF && TryQueueStadiumAnnouncer(hypeEvent))
+                    return;
+
                 if (!gBattleStruct->stadiumFirstKoAnnounced)
                 {
                     gBattleStruct->stadiumFirstKoAnnounced = TRUE;
@@ -5160,6 +5167,26 @@ static void Cmd_switchinanim(void)
     gAbsentBattlerFlags &= ~(gBitTable[gActiveBattler]);
     gBattleStruct->stadiumArenaMoodFrames = 0;
 
+    if (GetBattlerSide(gActiveBattler) == B_SIDE_PLAYER
+     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+     && StadiumPresentationEnabled())
+    {
+        if (GetStadiumCircuitStage() >= 2 && !gBattleStruct->stadiumArcMutatorUsed)
+        {
+            u8 partyIdx = gBattlerPartyIndexes[gActiveBattler];
+            u16 species = gBattleMons[gActiveBattler].species;
+
+            if (IsLineageVariantSpecies(species) || GetMonLineageType(&gPlayerParty[partyIdx]) != TYPE_NONE)
+            {
+                gBattleStruct->stadiumArcMutatorUsed = TRUE;
+                AddStadiumHype(20, gActiveBattler);
+                PlaySE(SE_SHINY);
+            }
+        }
+        if (gBattleResults.battleTurnCounter > 0)
+            AddStadiumHype(10, gActiveBattler);
+    }
+
     if (GetBattlerSide(gActiveBattler) == B_SIDE_OPPONENT
      && (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled())
     {
@@ -6161,6 +6188,21 @@ static void Cmd_hitanimation(void)
         {
             if (gBattleControllerExecFlags != 0)
                 return;
+
+            if ((gBattleTypeFlags & BATTLE_TYPE_TRAINER) && GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER)
+            {
+                u8 hypeAdd = 0;
+                if (effective)
+                    hypeAdd += 15;
+                if (critical)
+                    hypeAdd += 20;
+                if (hypeAdd != 0)
+                {
+                    if (GetStadiumCircuitStage() == 1)
+                        hypeAdd += 5;
+                    AddStadiumHype(hypeAdd, gBattlerAttacker);
+                }
+            }
 
             gBattleStruct->stadiumImpactStrength = (movePower >= 110 || (heavy && critical)) ? 4 : (heavy || effective ? 3 : 2);
             gBattleStruct->stadiumImpactDarken = (movePower >= 110 || critical || willKo);
@@ -10428,6 +10470,18 @@ static void Cmd_pickup(void)
             bool8 doHeal = IsStadiumGymLeaderOrRivalTrainer(gTrainerBattleOpponent_A);
 
             gBattleStruct->stadiumPostBattleHealed = TRUE;
+            if (!gBattleStruct->stadiumRecapShown)
+            {
+                u16 peak = gBattleStruct->stadiumHypePeak;
+                u16 mult = (peak >= 75) ? 20 : 10;
+
+                gBattleStruct->stadiumRecapShown = TRUE;
+                gBattleStruct->stadiumHypeBonus = peak * mult;
+                if (GetStadiumCircuitStage() >= 3)
+                    gBattleStruct->stadiumHypeBonus = (gBattleStruct->stadiumHypeBonus * 5) / 4;
+                if (gBattleStruct->stadiumHypeBonus != 0)
+                    AddMoney(&gSaveBlock1Ptr->money, gBattleStruct->stadiumHypeBonus);
+            }
             PlaySE(SE_APPLAUSE);
             StartStadiumConfettiBurst(10);
             StartStadiumCameraShake(6, 2);
@@ -10439,6 +10493,7 @@ static void Cmd_pickup(void)
                 HealPlayerParty();
 
             BattleScriptPushCursor();
+            BattleScriptPush(BattleScript_StadiumRecap);
             if (doRankUp)
                 BattleScriptPush(BattleScript_StadiumRankUp);
 
@@ -10457,6 +10512,7 @@ static void Cmd_pickup(void)
             else
             {
                 gBattleResources->battleScriptsStack->size--;
+                gBattlescriptCurrInstr = BattleScript_StadiumRecap;
             }
         }
         else if (doRankUp)

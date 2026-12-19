@@ -550,3 +550,6 @@ gSpecials::
 	def_special ShowStadiumBracketViewer
 	def_special ShowStadiumDraftBoard
 	def_special CheckStadiumSponsorDrop
+	def_special GetStadiumCircuitStageSpecial
+	def_special BufferStadiumCircuitTicker
+	def_special ShowStadiumCharterMenu

@@ -393,8 +393,9 @@
 #define STRINGID_STADIUM_FIELD_EFFECT            392
 #define STRINGID_STADIUM_LEAD_BOND               393
 #define STRINGID_STADIUM_RANK_UP                 394
+#define STRINGID_STADIUM_RECAP                   395
 
-#define BATTLESTRINGS_COUNT                      395
+#define BATTLESTRINGS_COUNT                      396
 
 // This is the string id that gBattleStringsTable starts with.
 // String ids before this (e.g. STRINGID_INTROMSG) are not in the table,

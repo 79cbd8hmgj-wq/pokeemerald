@@ -49,6 +49,7 @@ extern const u8 BattleScript_StadiumHeroicCatch[];
 extern const u8 BattleScript_StadiumAnnouncer[];
 extern const u8 BattleScript_StadiumFieldEffect[];
 extern const u8 BattleScript_StadiumRankUp[];
+extern const u8 BattleScript_StadiumRecap[];
 extern const u8 BattleScript_ActionSelectionItemsProhibited[];
 extern const u8 BattleScript_StadiumPostBattleHeal[];
 extern const u8 BattleScript_Pausex20[];

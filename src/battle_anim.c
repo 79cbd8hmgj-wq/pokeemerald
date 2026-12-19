@@ -43,6 +43,45 @@ s16 GetStadiumImpactShake(void)
     return (frames & 2) ? strength : -strength;
 }
 
+#define tShakeFrames data[0]
+#define tShakeStrength data[1]
+static void Task_StadiumCameraShake(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+
+    if (tShakeFrames <= 0)
+    {
+        gBattle_BG3_X = 0;
+        gBattle_BG3_Y = 0;
+        DestroyTask(taskId);
+        return;
+    }
+
+    tShakeFrames--;
+    {
+        s16 mag = (tShakeFrames > 2) ? tShakeStrength : (tShakeStrength > 1 ? 1 : 0);
+        gBattle_BG3_X = (tShakeFrames & 1) ? mag : -mag;
+        gBattle_BG3_Y = (tShakeFrames & 2) ? (mag >> 1) : -(mag >> 1);
+    }
+}
+
+void StartStadiumCameraShake(u8 frames, u8 strength)
+{
+    u8 taskId;
+
+    if (FuncIsActiveTask(Task_StadiumCameraShake))
+        return;
+
+    taskId = CreateTask(Task_StadiumCameraShake, 80);
+    if (taskId != TASK_NONE)
+    {
+        gTasks[taskId].tShakeFrames = frames;
+        gTasks[taskId].tShakeStrength = strength;
+    }
+}
+#undef tShakeFrames
+#undef tShakeStrength
+
 // BG3 terrain uses palette slots 2-4. Darken the *displayed* colors only,
 // after the normal palette transfer, so the next transfer restores them.
 void ApplyStadiumImpactPalette(void)

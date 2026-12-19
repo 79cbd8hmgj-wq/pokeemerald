@@ -5161,15 +5161,40 @@ static void Cmd_switchinanim(void)
     gBattleStruct->stadiumArenaMoodFrames = 0;
 
     if (GetBattlerSide(gActiveBattler) == B_SIDE_OPPONENT
-     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled()
-     && !gBattleStruct->stadiumLastMonSound && StadiumCountOpponentMons() == 1)
+     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled())
     {
-        PlaySE(SE_PIN);
-        gBattleStruct->stadiumLastMonSound = TRUE;
-        if (IsStadiumBossBattle() && !gBattleStruct->stadiumPinchBgmPlayed)
+        if (!gBattleStruct->stadiumLastMonSound && StadiumCountOpponentMons() == 1)
         {
-            gBattleStruct->stadiumPinchBgmPlayed = TRUE;
-            PlayBGM(GetStadiumPinchBGM(gTrainerBattleOpponent_A));
+            PlaySE(SE_PIN);
+            gBattleStruct->stadiumLastMonSound = TRUE;
+            StartStadiumCameraShake(8, 2);
+            if (!gPaletteFade.active)
+                BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(4, 4, 8));
+            if (IsStadiumBossBattle() && !gBattleStruct->stadiumPinchBgmPlayed)
+            {
+                gBattleStruct->stadiumPinchBgmPlayed = TRUE;
+                PlayBGM(GetStadiumPinchBGM(gTrainerBattleOpponent_A));
+            }
+        }
+        else if (IsLineageVariantSpecies(gBattleMons[gActiveBattler].species))
+        {
+            PlaySE(SE_SHINY);
+            if (!gPaletteFade.active)
+                BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(28, 31, 22));
+        }
+    }
+    else if (GetBattlerSide(gActiveBattler) == B_SIDE_PLAYER
+          && (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled())
+    {
+        if (IsLineageVariantSpecies(gBattleMons[gActiveBattler].species))
+        {
+            PlaySE(SE_SHINY);
+            if (!gPaletteFade.active)
+                BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(28, 31, 22));
+        }
+        else if (IsStadiumBossBattle() && StadiumCountPlayerMons() == 1)
+        {
+            PlaySE(SE_PIN);
         }
     }
 
@@ -6113,8 +6138,11 @@ static void Cmd_hitanimation(void)
                 return;
 
             gBattleStruct->stadiumImpactFrames = heavy || critical ? 6 : 4;
-            gBattleStruct->stadiumImpactStrength = heavy || effective ? 3 : 2;
+            gBattleStruct->stadiumImpactStrength = (heavy && critical) ? 4 : (heavy || effective ? 3 : 2);
             gBattleStruct->stadiumImpactDarken = heavy;
+            if (critical && !effective)
+                PlaySE(SE_EFFECTIVE);
+            StartStadiumCameraShake(heavy || critical ? 8 : 5, heavy && critical ? 3 : 2);
             return;
         }
     }
@@ -10378,6 +10406,10 @@ static void Cmd_pickup(void)
             bool8 doHeal = IsStadiumGymLeaderOrRivalTrainer(gTrainerBattleOpponent_A);
 
             gBattleStruct->stadiumPostBattleHealed = TRUE;
+            PlaySE(SE_APPLAUSE);
+            StartStadiumCameraShake(6, 2);
+            if (!gPaletteFade.active)
+                BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(31, 30, 20));
             if (doHeal)
                 HealPlayerParty();
 

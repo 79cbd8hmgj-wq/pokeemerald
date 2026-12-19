@@ -304,3 +304,26 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 2. **Scott & Rival/Wally Ladder Dialogue:** Talk to Scott across Verdanturf/Slateport/Fallarbor/League 1F and fight May/Brendan (`Route 103`, `110`, `119`, `Lilycove`) and Wally (`Mauville`, `Victory Road`) to confirm clean wrapping and accurate rank references.
 3. **Trainer Card & Broadcast Chatter:** Check the Trainer Card back (`ARC X · TARGET (XX)`) and talk to town Rank Chatter NPCs across Arc transitions.
 4. **Gym / E4 / Wallace Post-Match Beats:** Defeat a Gym Leader, Elite Four member, and Wallace (both before and after clearing the Champion's Bracket) to verify branching post-match dialogue.
+
+## PR #29 — Stadium Cinema Pass: Battle Camera Juice, Broadcast Audio, UI Polish & Ace Staging (`codex/stadium-cinema-pass`)
+- **Broadcast Audio & Cup/Arena BGM Escalation (`src/pokemon.c`, `src/battle_script_commands.c`, `data/battle_scripts_1.s`):**
+  - Assigned distinct high-energy vanilla battle BGM in `GetBattleBGM()`:
+    - `Verdanturf Challenger` (`TRAINER_STADIUM_VERDANTURF_1/2`): `MUS_VS_GYM_LEADER`
+    - `Slateport Sparring & Rookie Cup` (`TRAINER_STADIUM_SPARRING`, `ROOKIE_1/2`): `MUS_VS_RIVAL`
+    - `Slateport Lineage Cup & Fallarbor Master Trials` (`LINEAGE_1/2`, `FALLARBOR_1/2`): `MUS_VS_FRONTIER_BRAIN`
+    - `Champion's Bracket` (`CHAMPION_1/2`): `MUS_VS_CHAMPION`
+  - Added non-blocking SFX cues: `SE_SHINY` on Lineage Variant send-outs, `SE_PIN` tension sting on opponent/player last-Pokémon send-outs in boss bouts, `SE_EFFECTIVE` accent on non-SE critical hits, `SE_APPLAUSE` on boss match finishes, and `MUS_LEVEL_UP` fanfare inside `BattleScript_StadiumRankUp`.
+- **Battle Camera Shake & Dynamic Lighting (`src/battle_anim.c`, `include/battle_anim.h`, `src/battle_main.c`, `src/battle_script_commands.c`):**
+  - Added self-destroying `Task_StadiumCameraShake` / `StartStadiumCameraShake(frames, strength)` using decaying `gBattle_BG3_X` / `gBattle_BG3_Y` terrain offsets (keeping BG0/BG1 textboxes and healthboxes rock-solid) plus vertical jitter (`shake >> 1`) in `VBlankCB_Battle`.
+  - Added brief `BeginNormalPaletteFade(PALETTES_BG, ...)` stage lighting accents for Final Ace Spotlight (`RGB(4, 4, 8)`), Lineage Variant Reveals (`RGB(28, 31, 22)`), and Match Finish KOs (`RGB(31, 30, 20)`).
+  - Guaranteed cleanup of `gBattle_BG3_X`, `gBattle_BG3_Y`, `REG_OFFSET_BG3HOFS/VOFS`, and stadium impact/mood flags in both `CB2_QuitRecordedBattle` and `ReturnFromBattleToOverworld`.
+- **Broadcast Callouts & Frontend Polish (`src/battle_message.c`, `src/trainer_card.c`, `src/title_screen.c`):**
+  - Punchier broadcast lines (all `<= 38` chars): `"FIRST BLOOD ON THE BOARD!"`, `"MAJOR MOMENTUM SWING!"`, `"DOWN TO THE FINAL POKéMON!"`, `"THE BATTLEFIELD JUST SHIFTED!"`, `"HANGING ON BY A THREAD!"`, `"DOWN GOES THE ACE!"`.
+  - Compacted Trainer Card back target format (`"NEXT"` + `"A{STR_VAR_1} · {STR_VAR_2} ({STR_VAR_3})"`) so worst-case `TATE & LIZA` / `CHAMPION CUP` lines never clip.
+  - Updated `SpriteCB_PressStartCopyrightBanner` in `src/title_screen.c` to a sharper 20-on / 12-off blink cadence.
+
+### PR #29 Emulator Checks
+1. **Cup/Arena BGM & RankUp Fanfare:** Enter Verdanturf Arena (`MUS_VS_GYM_LEADER`), Slateport Rookie (`MUS_VS_RIVAL`), Lineage/Fallarbor (`MUS_VS_FRONTIER_BRAIN`), and Champion's Bracket (`MUS_VS_CHAMPION`), then confirm `MUS_LEVEL_UP` fanfare fires on `RANK UP!`.
+2. **Camera Shake, Ace Spotlight & Cleanup:** Trigger a critical/heavy hit, send out a Lineage Variant, drop a boss to their final Ace, and win the match—confirm BG3 shakes without moving healthboxes, flashes reset smoothly, and overworld scrolling has zero residual offset after battle exit / whiteout.
+3. **Announcer Callouts & Trainer Card Back:** Verify punchy announcer lines fit cleanly on one line and Trainer Card back `NEXT` target line (`TATE & LIZA`, `CHAMPION CUP`) has zero right-edge clipping.
+4. **Title Screen Blink:** Confirm Press Start blinks crisply (20 frames on / 12 off) with zero sprite artifacts.

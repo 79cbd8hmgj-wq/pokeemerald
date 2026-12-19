@@ -49,6 +49,11 @@ MossdeepCity_Gym_EventScript_SetSwitch4Metatiles::
 	end
 
 MossdeepCity_Gym_EventScript_TateAndLiza::
+	goto_if_set FLAG_BADGE07_GET, MossdeepCity_Gym_EventScript_TateAndLizaFight
+	setvar VAR_0x8004, 7
+	specialvar VAR_RESULT, CheckStadiumGymReadiness
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_GymTrialLocked
+MossdeepCity_Gym_EventScript_TateAndLizaFight::
 	trainerbattle_double TRAINER_TATE_AND_LIZA_1, MossdeepCity_Gym_Text_TateAndLizaIntro, MossdeepCity_Gym_Text_TateAndLizaDefeat, MossdeepCity_Gym_Text_TateAndLizaNeedTwoMons, MossdeepCity_Gym_EventScript_TateAndLizaDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, MossdeepCity_Gym_EventScript_TateAndLizaRematch
@@ -370,10 +375,10 @@ MossdeepCity_Gym_EventScript_RedFloorSwitch::
 	end
 
 MossdeepCity_Gym_Text_GymGuideAdvice:
-	.string "Yo, how's it going, CHAMP-to-be?\p"
-	.string "Rank No.22 TATE & LIZA use PSYCHIC.\n"
-	.string "Official match rules apply:\l"
-	.string "No Bag items, and Lv. 42 soft cap!$"
+	.string "ASTRAL DOUBLE-STAGE!\p"
+	.string "Rank No.22 TATE & LIZA · 5v5 Doubles\n"
+	.string "Lv. 42 cap · Official rules:\l"
+	.string "No Bag items!$"
 
 MossdeepCity_Gym_Text_GymGuidePostVictory:
 	.string "Wow, you're astounding!\n"

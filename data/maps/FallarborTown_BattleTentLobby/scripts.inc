@@ -226,6 +226,8 @@ FallarborTown_BattleTentLobby_Movement_PlayerEnterDoor:
 FallarborTown_BattleTentLobby_EventScript_Hiker::
 	lock
 	faceplayer
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_lt VAR_RESULT, 3, FallarborTown_BattleTentLobby_EventScript_StageLocked
 	msgbox FallarborTown_BattleTentLobby_Text_TrialWelcome, MSGBOX_DEFAULT
 	msgbox FallarborTown_BattleTentLobby_Text_AskLineageTrial, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, FallarborTown_BattleTentLobby_EventScript_LineageTrial
@@ -234,6 +236,15 @@ FallarborTown_BattleTentLobby_EventScript_Hiker::
 	msgbox FallarborTown_BattleTentLobby_Text_TrialDecline, MSGBOX_DEFAULT
 	release
 	end
+
+FallarborTown_BattleTentLobby_EventScript_StageLocked::
+	msgbox FallarborTown_BattleTentLobby_Text_StageLocked, MSGBOX_DEFAULT
+	release
+	end
+
+FallarborTown_BattleTentLobby_Text_StageLocked:
+	.string "Stage 3 required for this Arena!\n"
+	.string "Need: {STR_VAR_1}.$"
 
 FallarborTown_BattleTentLobby_EventScript_LineageTrial::
 	special HealPlayerParty

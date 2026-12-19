@@ -44,6 +44,11 @@ LavaridgeTown_Gym_1F_EventScript_EndCheckBuryTrainers::
 	return
 
 LavaridgeTown_Gym_1F_EventScript_Flannery::
+	goto_if_set FLAG_BADGE04_GET, LavaridgeTown_Gym_1F_EventScript_FlanneryFight
+	setvar VAR_0x8004, 4
+	specialvar VAR_RESULT, CheckStadiumGymReadiness
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_GymTrialLocked
+LavaridgeTown_Gym_1F_EventScript_FlanneryFight::
 	trainerbattle_single TRAINER_FLANNERY_1, LavaridgeTown_Gym_1F_Text_FlanneryIntro, LavaridgeTown_Gym_1F_Text_FlanneryDefeat, LavaridgeTown_Gym_1F_EventScript_FlanneryDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, LavaridgeTown_Gym_1F_EventScript_FlanneryRematch
@@ -184,10 +189,10 @@ LavaridgeTown_Gym_1F_EventScript_GymStatue::
 	end
 
 LavaridgeTown_Gym_1F_Text_GymGuideAdvice:
-	.string "Hey, how's it going, CHAMP-to-be?\p"
-	.string "Rank No.48 FLANNERY uses FIRE POKéMON.\n"
-	.string "Official match rules apply:\l"
-	.string "No Bag items, and Lv. 29 soft cap!$"
+	.string "MAGMA COLOSSEUM!\p"
+	.string "Rank No.48 FLANNERY · 4v4 · Lv. 29 cap\n"
+	.string "Clear the Preliminary Round trainers\l"
+	.string "and follow no-Bag-item rules!$"
 
 LavaridgeTown_Gym_1F_Text_GymGuidePostVictory:
 	.string "Yow! That was a scorching-hot battle!$"

@@ -237,3 +237,32 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 1. **3-Hub Circuit:** Clear Verdanturf Arena (`0x2A`), Fallarbor Lineage/Master Trials (`0x2B`), and Slateport Quick Sparring; verify healing, prizes, and rank climbs.
 2. **Living World Chatter:** Talk to the rank-aware NPCs in Oldale, Petalburg, Rustboro, Slateport, Mauville, Verdanturf, Fallarbor, Fortree, Lilycove, Mossdeep, Sootopolis, and the Pokemon League lobby across different Tiers.
 3. **Upgraded Route Trainers & Ranked Bouts:** Battle `Takao`, `Jennifer`, `Dianne`, `Quincy`, `Halle` and verify `RANKED BOUT!` intro, 3–4 mon squads, smart AI, and lineage variants.
+
+## PR #26 — Walkable 4-Stage Circuit Progression & Stadium Trial Gyms
+
+- **4-Stage Circuit Gate API (`include/battle_util.h`, `src/battle_util.c`, `src/field_specials.c`, `data/specials.inc`):**
+  - `GetStadiumCircuitStage()` returns `1..4` using `GetNationalPokedexCount(FLAG_GET_CAUGHT)` (so cameos/variants count cleanly), `GetGameStat(GAME_STAT_EGGS_HATCHED)`, and flags `0x2A`, `0x27`, `0x28`, `0x2B`.
+
+| Stage | Unlock Requirements | Unlocks |
+| :--- | :--- | :--- |
+| **Stage 1** | Default | **Verdanturf Challenger Arena** (`0x2A`), Route 117 Day Care, Gyms 1–3 |
+| **Stage 2** | Verdanturf Arena (`0x2A`) + `>= 10` caught | **Slateport Rookie Cup** (`0x27`) & **Quick Sparring** |
+| **Stage 3** | Rookie Cup (`0x27`) + `>= 1` Egg hatched + `>= 20` caught | **Slateport Lineage Cup** (`0x28`), **Fallarbor Arena** (`0x2B`), Winona Trial |
+| **Stage 4** | Lineage Cup (`0x28`) + Fallarbor Arena (`0x2B`) + `>= 35` caught | **Slateport Champion's Bracket** (`0x29`) |
+
+- **Walkable Early-Game Access (`data/maps/RusturfTunnel/map.json`, `data/maps/RusturfTunnel/scripts.inc`):**
+  - Hid `FLAG_HIDE_RUSTURF_TUNNEL_ROCK_2` in `RusturfTunnel_OnTransition` and moved `LOCALID_RUSTURF_TUNNEL_WANDA` to `(25, 5)` (`movement_range = 0`) so players walk straight from **Route 116 → Rusturf Tunnel (`y=4`) → Verdanturf Arena → Route 117 Day Care** on foot (no shuttle warps). Rock 1 at `(24, 5)` remains intact so `HM04 Strength` and Wanda's reunion scene still trigger without softlocks.
+- **Stadium Trial Gyms (`data/maps/*_Gym*/scripts.inc`, `data/event_scripts.s`):**
+  - Rebranded all 8 Gym Guides as Match Registrars and enforced `CheckStadiumGymReadiness` on each Leader's pre-battle script (bypassed once the badge is earned):
+    - Gyms 1–3 (Roxanne/Brawly/Wattson): `5 / 10 / 15` caught
+    - Gyms 4–5 (Flannery/Norman): Verdanturf Arena (`0x2A`) + `>= 1` Egg hatched
+    - Gym 6 (Winona): Stage 3 (`Rookie Cup` + `1 Egg` + `20` caught)
+    - Gyms 7–8 (Tate & Liza/Juan): Lineage Cup (`0x28`) or Fallarbor Arena (`0x2B`) + `25 / 35` caught
+- **Signposting (`data/text/birch_speech.inc`, `src/trainer_card.c`):**
+  - Updated Birch's intro to outline the full walkable loop and folded `STG X/4` into the Trainer Card back's `NEXT TARGET` line.
+
+### PR #26 Emulator Checks
+1. **Rusturf Tunnel Walk-Through:** Walk from Route 116 through Rusturf Tunnel (`y=4`) to Verdanturf Town and Route 117 Day Care before obtaining Rock Smash; later smash Rock 1 `(24, 5)` to confirm `HM04 Strength` still triggers cleanly.
+2. **4-Stage Hub Gates:** Verify Verdanturf Arena is open at Stage 1, Slateport Rookie Cup/Sparring require Stage 2, Slateport Lineage Cup and Fallarbor Arena require Stage 3, and Champion's Bracket requires Stage 4 (while Leaderboard stays always accessible).
+3. **Gym Trial Readiness:** Test talking to Roxanne (`<5` caught), Flannery (`0` eggs), Winona (`<Stage 3`), and Juan (`<35` caught) to confirm `TRIAL ENTRY LOCKED` prints the exact missing requirement and never blocks post-badge rematches.
+4. **Trainer Card & Birch Intro:** Start a New Game (check updated Birch speech) and inspect Trainer Card back (`STG X/4 · TARGET (No.XX)`).

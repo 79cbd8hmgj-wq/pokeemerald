@@ -9,6 +9,7 @@ RusturfTunnel_OnFrame:
 	.2byte 0
 
 RusturfTunnel_OnTransition:
+	setflag FLAG_HIDE_RUSTURF_TUNNEL_ROCK_2
 	call_if_eq VAR_RUSTURF_TUNNEL_STATE, 2, RusturfTunnel_EventScript_SetAquaGruntAndPeekoPos
 	end
 
@@ -30,22 +31,17 @@ RusturfTunnel_EventScript_Wanda::
 RusturfTunnel_EventScript_WandasBoyfriend::
 	lock
 	faceplayer
-	goto_if_set FLAG_TEMP_1, RusturfTunnel_EventScript_AlreadySpokenTo
-	setflag FLAG_TEMP_1
-	msgbox RusturfTunnel_Text_WhyCantTheyKeepDigging, MSGBOX_DEFAULT
+	msgbox RusturfTunnel_Text_VerdanturfAndDayCareEast, MSGBOX_DEFAULT
 	closemessage
 	applymovement VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	release
 	end
 
-RusturfTunnel_EventScript_AlreadySpokenTo::
-	msgbox RusturfTunnel_Text_ToGetToVerdanturf, MSGBOX_DEFAULT
-	closemessage
-	applymovement VAR_LAST_TALKED, Common_Movement_FaceOriginalDirection
-	waitmovement 0
-	release
-	end
+RusturfTunnel_Text_VerdanturfAndDayCareEast:
+	.string "The north lane is clear! Walk east\n"
+	.string "to VERDANTURF ARENA and the\l"
+	.string "ROUTE 117 DAY CARE!$"
 
 RusturfTunnel_EventScript_ClearTunnelScene::
 	lockall

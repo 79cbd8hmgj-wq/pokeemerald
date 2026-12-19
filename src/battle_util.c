@@ -25,6 +25,7 @@
 #include "event_data.h"
 #include "link.h"
 #include "overworld.h"
+#include "pokedex.h"
 #include "field_weather.h"
 #include "constants/abilities.h"
 #include "constants/battle_anim.h"
@@ -1461,6 +1462,19 @@ u8 GetStadiumPostWinRank(u16 trainerId)
     if (rank < 2)
         rank = 2;
     return rank;
+}
+
+u8 GetStadiumCircuitStage(void)
+{
+    u16 caught = GetNationalPokedexCount(FLAG_GET_CAUGHT);
+
+    if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED) || caught < 10)
+        return 1;
+    if (!FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED) || GetGameStat(GAME_STAT_HATCHED_EGGS) < 1 || caught < 20)
+        return 2;
+    if (!FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED) || !FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED) || caught < 35)
+        return 3;
+    return 4;
 }
 
 void BattleScriptPush(const u8 *bsPtr)

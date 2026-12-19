@@ -28,6 +28,7 @@
 #include "menu.h"
 #include "overworld.h"
 #include "party_menu.h"
+#include "pokedex.h"
 #include "pokeblock.h"
 #include "pokemon.h"
 #include "pokemon_storage_system.h"
@@ -4347,4 +4348,68 @@ void BufferStadiumRankChatter(void)
     default:                           fmt = sChatterChallenger; break;
     }
     StringExpandPlaceholders(gStringVar1, fmt);
+}
+
+u16 CheckStadiumCircuitGate(void)
+{
+    static const u8 sNeedStage2[] = _("Clear VERDANTURF ARENA & catch 10 POKéMON");
+    static const u8 sNeedStage3[] = _("Clear ROOKIE CUP, hatch 1 Egg & catch 20");
+    static const u8 sNeedStage4[] = _("Clear LINEAGE CUP, FALLARBOR & catch 35");
+    static const u8 sStage4Max[]  = _("All 4 Stadium Stages unlocked!");
+    u8 stage = GetStadiumCircuitStage();
+
+    switch (stage)
+    {
+    case 1:  StringCopy(gStringVar1, sNeedStage2); break;
+    case 2:  StringCopy(gStringVar1, sNeedStage3); break;
+    case 3:  StringCopy(gStringVar1, sNeedStage4); break;
+    default: StringCopy(gStringVar1, sStage4Max);  break;
+    }
+    return stage;
+}
+
+u16 CheckStadiumGymReadiness(void)
+{
+    static const u8 sNeed5[]       = _("Catch 5 POKéMON to enter this Trial!");
+    static const u8 sNeed10[]      = _("Catch 10 POKéMON to enter this Trial!");
+    static const u8 sNeed15[]      = _("Catch 15 POKéMON to enter this Trial!");
+    static const u8 sNeedMid[]     = _("Clear VERDANTURF ARENA & hatch 1 Egg!");
+    static const u8 sNeedStage3[]  = _("Reach Stage 3 (ROOKIE CUP, 1 Egg, 20)!");
+    static const u8 sNeedLate7[]   = _("Clear LINEAGE/FALLARBOR & catch 25!");
+    static const u8 sNeedLate8[]   = _("Clear LINEAGE/FALLARBOR & catch 35!");
+    u16 caught = GetNationalPokedexCount(FLAG_GET_CAUGHT);
+    bool8 hasEgg = (GetGameStat(GAME_STAT_HATCHED_EGGS) >= 1);
+    bool8 hasLineageOrFallarbor = (FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED) || FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED));
+
+    switch (gSpecialVar_0x8004)
+    {
+    case 1:
+        if (caught < 5) { StringCopy(gStringVar1, sNeed5); return FALSE; }
+        return TRUE;
+    case 2:
+        if (caught < 10) { StringCopy(gStringVar1, sNeed10); return FALSE; }
+        return TRUE;
+    case 3:
+        if (caught < 15) { StringCopy(gStringVar1, sNeed15); return FALSE; }
+        return TRUE;
+    case 4:
+    case 5:
+        if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED) || !hasEgg)
+        {
+            StringCopy(gStringVar1, sNeedMid);
+            return FALSE;
+        }
+        return TRUE;
+    case 6:
+        if (GetStadiumCircuitStage() < 3) { StringCopy(gStringVar1, sNeedStage3); return FALSE; }
+        return TRUE;
+    case 7:
+        if (!hasLineageOrFallarbor || caught < 25) { StringCopy(gStringVar1, sNeedLate7); return FALSE; }
+        return TRUE;
+    case 8:
+        if (!hasLineageOrFallarbor || caught < 35) { StringCopy(gStringVar1, sNeedLate8); return FALSE; }
+        return TRUE;
+    default:
+        return TRUE;
+    }
 }

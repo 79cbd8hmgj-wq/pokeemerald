@@ -299,7 +299,8 @@ VerdanturfTown_BattleTentLobby_Text_ArenaRoundWin:
 	.string "Sharp style in the arena!$"
 
 VerdanturfTown_BattleTentLobby_Text_ArenaCleared:
-	.string "Arena cleared! Take these prizes!$"
+	.string "Arena cleared! Catch 10 POKéMON\n"
+	.string "total to unlock SLATEPORT's Cups!$"
 
 VerdanturfTown_BattleTentLobby_Text_ArenaDecline:
 	.string "Come back anytime for ranked\n"

@@ -38,6 +38,7 @@
 #include "rtc.h"
 #include "script.h"
 #include "script_menu.h"
+#include "script_pokemon_util.h"
 #include "sound.h"
 #include "starter_choose.h"
 #include "string_util.h"
@@ -4555,6 +4556,179 @@ void ShowStadiumBracketViewer(void)
     }
     else
     {
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+    }
+}
+
+static const struct WindowTemplate sWindowTemplate_StadiumDraft =
+{
+    .bg = 0,
+    .tilemapLeft = 1,
+    .tilemapTop = 2,
+    .width = 28,
+    .height = 16,
+    .paletteNum = 15,
+    .baseBlock = 0x194,
+};
+
+static const u8 sDraftHeader[]    = _("STADIUM 9-PICK DRAFT DESK");
+static const u8 sDraftTier0[]     = _("HOENN ICONS");
+static const u8 sDraftTier1[]     = _("KANTO ICONS");
+static const u8 sDraftTier2[]     = _("LINEAGE PROSPECTS");
+static const u8 sDraftCursor[]    = _(">");
+static const u8 sDraftHint[]      = _("DPAD: PICK  A: DRAFT  B: BACK");
+
+static const u8 sDraftInfo0[]     = _("GRASS · SPEEDY BALANCED ACE");
+static const u8 sDraftInfo1[]     = _("FIRE · AGGRESSIVE STRIKER");
+static const u8 sDraftInfo2[]     = _("WATER · STEADY ALL-ROUNDER");
+static const u8 sDraftInfo3[]     = _("GRASS/POISON · CONTROL");
+static const u8 sDraftInfo4[]     = _("FIRE · FAST SPECIAL SWEEPER");
+static const u8 sDraftInfo5[]     = _("WATER · STURDY DEFENDER");
+static const u8 sDraftInfo6[]     = _("NORMAL · FLEXIBLE MULTI-EVO");
+static const u8 sDraftInfo7[]     = _("ROCK/GROUND · HEAVY POWER");
+static const u8 sDraftInfo8[]     = _("STEEL/PSYCHIC · BULLET PUNCH");
+
+static const u8 *const sDraftInfoText[STADIUM_DRAFT_COUNT] =
+{
+    sDraftInfo0,
+    sDraftInfo1,
+    sDraftInfo2,
+    sDraftInfo3,
+    sDraftInfo4,
+    sDraftInfo5,
+    sDraftInfo6,
+    sDraftInfo7,
+    sDraftInfo8,
+};
+
+static void DrawStadiumDraftBoard(u8 windowId, u8 cursor)
+{
+    static const u8 sColX[3] = {12, 82, 152};
+    static const u8 sRowY[3] = {30, 56, 82};
+    u8 row, col;
+
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+    AddTextPrinterParameterized(windowId, FONT_NORMAL, sDraftHeader, 24, 2, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTier0, 8, 18, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTier1, 8, 44, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTier2, 8, 70, TEXT_SKIP_DRAW, NULL);
+
+    for (row = 0; row < 3; row++)
+    {
+        for (col = 0; col < 3; col++)
+        {
+            u8 idx = row * 3 + col;
+            u16 species = GetStadiumDraftSpecies(idx);
+
+            if (idx == cursor)
+                AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftCursor, sColX[col] - 8, sRowY[row], TEXT_SKIP_DRAW, NULL);
+            AddTextPrinterParameterized(windowId, FONT_SMALL, gSpeciesNames[species], sColX[col], sRowY[row], TEXT_SKIP_DRAW, NULL);
+        }
+    }
+
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftInfoText[cursor], 8, 100, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftHint, 18, 114, TEXT_SKIP_DRAW, NULL);
+    CopyWindowToVram(windowId, COPYWIN_GFX);
+}
+
+static void Task_StadiumDraftBoard(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    u8 windowId = data[0];
+    u8 cursor = data[1];
+    u8 row = cursor / 3;
+    u8 col = cursor % 3;
+    bool8 changed = FALSE;
+
+    if (JOY_NEW(DPAD_RIGHT))
+    {
+        col = (col + 1) % 3;
+        changed = TRUE;
+    }
+    else if (JOY_NEW(DPAD_LEFT))
+    {
+        col = (col + 2) % 3;
+        changed = TRUE;
+    }
+    else if (JOY_NEW(DPAD_DOWN))
+    {
+        row = (row + 1) % 3;
+        changed = TRUE;
+    }
+    else if (JOY_NEW(DPAD_UP))
+    {
+        row = (row + 2) % 3;
+        changed = TRUE;
+    }
+
+    if (changed)
+    {
+        cursor = row * 3 + col;
+        data[1] = cursor;
+        PlaySE(SE_SELECT);
+        DrawStadiumDraftBoard(windowId, cursor);
+        return;
+    }
+
+    if (JOY_NEW(A_BUTTON))
+    {
+        u16 species = GetStadiumDraftSpecies(cursor);
+
+        PlaySE(SE_SHINY);
+        ScriptGiveMon(species, 5, ITEM_NONE, 0, 0, 0);
+        FlagSet(FLAG_SYS_POKEMON_GET);
+        *GetVarPointer(VAR_STARTER_MON) = cursor % 3;
+        StringCopy(gStringVar1, gSpeciesNames[species]);
+        gSpecialVar_Result = cursor;
+
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+        DestroyTask(taskId);
+        ScriptContext_Enable();
+        return;
+    }
+
+    if (JOY_NEW(B_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        gSpecialVar_Result = STADIUM_DRAFT_COUNT;
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+        DestroyTask(taskId);
+        ScriptContext_Enable();
+    }
+}
+
+void ShowStadiumDraftBoard(void)
+{
+    u8 windowId;
+    u8 taskId;
+
+    windowId = AddWindow(&sWindowTemplate_StadiumDraft);
+    if (windowId == WINDOW_NONE)
+    {
+        gSpecialVar_Result = STADIUM_DRAFT_COUNT;
+        return;
+    }
+
+    LoadStdWindowFrameGfx();
+    DrawStdWindowFrame(windowId, FALSE);
+    DrawStadiumDraftBoard(windowId, 0);
+    PutWindowTilemap(windowId);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+    PlaySE(SE_SELECT);
+
+    taskId = CreateTask(Task_StadiumDraftBoard, 80);
+    if (taskId != TASK_NONE)
+    {
+        gTasks[taskId].data[0] = windowId;
+        gTasks[taskId].data[1] = 0;
+        LockPlayerFieldControls();
+    }
+    else
+    {
+        gSpecialVar_Result = STADIUM_DRAFT_COUNT;
         ClearStdWindowAndFrameToTransparent(windowId, TRUE);
         RemoveWindow(windowId);
     }

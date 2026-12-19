@@ -354,3 +354,23 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 1. **Lobby BGM & Bracket Viewer:** Enter Verdanturf (`MUS_B_ARENA`), Slateport (`MUS_B_DOME_LOBBY`), and Fallarbor (`MUS_B_DOME`) Battle Tent Lobbies; interact with the Rules Board at `(4, 5)` to verify the live Bracket Viewer opens cleanly, shows accurate `OK/OPEN/LOCK` statuses, and closes on A/B with zero VRAM/tile leaks.
 2. **Frontier Transitions & Arena Tints:** Start each Cup/Arena tier and verify its unique Frontier intro transition and per-hub arena tint.
 3. **Confetti FX & `MUS_CONTEST_WINNER`:** Send out a Lineage Variant (6-piece burst) and win a boss/Cup match (10-piece burst + `SE_APPLAUSE` + `MUS_CONTEST_WINNER` on `RANK UP!`), confirming all confetti sprites disappear cleanly before returning to the overworld.
+
+## PR #31 — Open Circuit Draft Desk: 9-Choice Starter Board & Lab Registration (`codex/draft-desk-starter-board`)
+- **9-Choice Expanded Draft Board (`include/starter_choose.h`, `src/starter_choose.c`, `src/field_specials.c`, `data/specials.inc`):**
+  - Added `STADIUM_DRAFT_COUNT = 9` and `GetStadiumDraftSpecies(u8 index)` keeping `sStarterMon[3]` / `GetStarterPokemon(0..2)` untouched for `credits.c` and `IsStarterInParty()`.
+  - Built standalone 3x3 window UI `ShowStadiumDraftBoard` (`AddWindow` / `DrawStdWindowFrame` / `CopyWindowToVram`, DPAD selection, `A` draft, `B` cancel returning `9`, full cleanup on exit):
+    - **Hoenn Icons:** `SPECIES_TREECKO` (0), `SPECIES_TORCHIC` (1), `SPECIES_MUDKIP` (2)
+    - **Kanto Icons:** `SPECIES_BULBASAUR` (3), `SPECIES_CHARMANDER` (4), `SPECIES_SQUIRTLE` (5)
+    - **Lineage Prospects:** `SPECIES_EEVEE` (6), `SPECIES_LARVITAR` (7), `SPECIES_BELDUM` (8 — already has `TAKE DOWN`, `FLASH CANNON`, `BULLET PUNCH`, `AUTOTOMIZE` at Lv. 1)
+  - Grants selected prospect at **Lv. 5** via `ScriptGiveMon(species, 5, ITEM_NONE, 0, 0, 0)` (handles party placement + Pokédex Seen/Caught), sets `FLAG_SYS_POKEMON_GET`, maps `VAR_STARTER_MON = cursor % 3` (strictly `0..2` for Brendan/May Route 103/110/119/Lilycove teams), buffers species name in `gStringVar1`, and plays `SE_SHINY`.
+- **Route 101 Chase Bypass & Birch's Lab Registration Desk (`data/scripts/new_game.inc`, `data/maps/Route101/scripts.inc`, `data/maps/LittlerootTown/scripts.inc`, `data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`, `data/maps/Route103/scripts.inc`):**
+  - Keeps Birch visible in the Lab from the start and hides Route 101's Zigzagoon/Birch/bag rescue scene (`FLAG_RESCUED_BIRCH`, `FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE`, `FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG`, `FLAG_HIDE_ROUTE_101_ZIGZAGOON`, `VAR_ROUTE101_STATE = 3`).
+  - Littleroot Town's north exit nudges starterless players gently into the Lab Draft Desk without teleporting the Twin sprite.
+  - Drafting in Birch's Lab immediately plays `MUS_OBTAIN_ITEM` (*"DRAFTED! {STR_VAR_1} registered to Rank No.100!"*), offers nickname, grants **Pokédex** + **5x Poké Balls**, sets `FLAG_ADVENTURE_STARTED`, `VAR_BIRCH_LAB_STATE = 5`, `VAR_LITTLEROOT_TOWN_STATE = 3`, `VAR_OLDALE_TOWN_STATE = 1`, `VAR_LITTLEROOT_RIVAL_STATE = 4`, and hides the rival in their bedroom.
+  - Guarded `Route103_EventScript_RivalEnd` (`call_if_lt VAR_BIRCH_LAB_STATE, 5`) so beating the rival on Route 103 never rewinds `VAR_BIRCH_LAB_STATE` back to `4` or re-triggers the Lab Pokédex cutscene.
+
+### PR #31 Emulator Checks
+1. **New Game → Birch's Lab:** Walk straight into Prof. Birch's Lab (no Route 101 chase), confirm north exit nudges you back before drafting, and talk to Birch to open the 3x3 9-Pick Draft Desk.
+2. **Draft Controls & Cancel:** Test DPAD navigation across all 9 picks (verifying role/type footer updates), cancel with `B`, re-open, and draft a Kanto/Prospect pick (`CHARMANDER`, `EEVEE`, `LARVITAR`, or `BELDUM`).
+3. **Registration & Rewards:** Confirm Lv. 5 mon arrives with `FLAG_SYS_POKEMON_GET`, Pokédex entry (Seen & Caught), Pokédex + 5x Poké Balls, and Running Shoes outside the Lab.
+4. **Route 101 → Oldale → Route 103:** Confirm Route 101 grass encounters work immediately with zero Zigzagoon cutscene, Oldale opens cleanly, Route 103 rival battle launches correctly, and re-entering Birch's Lab afterwards does NOT replay the Pokédex cutscene.

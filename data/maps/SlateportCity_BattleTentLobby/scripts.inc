@@ -212,8 +212,94 @@ SlateportCity_BattleTentLobby_EventScript_ReceivedTorment::
 	end
 
 SlateportCity_BattleTentLobby_EventScript_Man::
-	msgbox SlateportCity_BattleTentLobby_Text_IllTryUsingBugMons, MSGBOX_NPC
+	lock
+	faceplayer
+	msgbox SlateportCity_BattleTentLobby_Text_CupWelcome, MSGBOX_DEFAULT
+	msgbox SlateportCity_BattleTentLobby_Text_AskRookieCup, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_RookieCup
+	msgbox SlateportCity_BattleTentLobby_Text_AskLineageCup, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_LineageCup
+	msgbox SlateportCity_BattleTentLobby_Text_AskChampionCup, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_ChampionCup
+	msgbox SlateportCity_BattleTentLobby_Text_CupDecline, MSGBOX_DEFAULT
+	release
 	end
+
+SlateportCity_BattleTentLobby_EventScript_RookieCup::
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
+	giveitem ITEM_HEART_SCALE, 1
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_LineageCup::
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
+	giveitem ITEM_RARE_CANDY, 1
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_ChampionCup::
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
+	giveitem ITEM_NUGGET, 1
+	giveitem ITEM_LEFTOVERS, 1
+	release
+	end
+
+SlateportCity_BattleTentLobby_Text_CupWelcome:
+	.string "Welcome to the HOENN STADIUM CUP!\n"
+	.string "Pick a bracket for official\l"
+	.string "no-item tournament bouts!$"
+
+SlateportCity_BattleTentLobby_Text_AskRookieCup:
+	.string "Enter ROOKIE CUP?\n"
+	.string "(3v3 · Lv. 24 cap · HEART SCALE)$"
+
+SlateportCity_BattleTentLobby_Text_AskLineageCup:
+	.string "Enter LINEAGE CUP?\n"
+	.string "(4v4 · Lv. 42 cap · RARE CANDY)$"
+
+SlateportCity_BattleTentLobby_Text_AskChampionCup:
+	.string "Enter CHAMPION'S BRACKET?\n"
+	.string "(6v6 · Lv. 58 cap · NUGGET/LEFTOVERS)$"
+
+SlateportCity_BattleTentLobby_Text_CupDecline:
+	.string "Come back anytime to test your\n"
+	.string "squad in the Stadium Cup!$"
+
+SlateportCity_BattleTentLobby_Text_CupRound1:
+	.string "Semifinal match-ready!\n"
+	.string "Step onto the Stadium stage!$"
+
+SlateportCity_BattleTentLobby_Text_CupFinal:
+	.string "Your party is healed!\n"
+	.string "Now for the Championship Final!$"
+
+SlateportCity_BattleTentLobby_Text_CupRoundWin:
+	.string "What a commanding Stadium bout!$"
+
+SlateportCity_BattleTentLobby_Text_CupChampion:
+	.string "Bracket cleared! Here is your\n"
+	.string "Stadium Cup prize!$"
 
 SlateportCity_BattleTentLobby_EventScript_Girl::
 	msgbox SlateportCity_BattleTentLobby_Text_BattleEvenWithoutToughMons, MSGBOX_NPC

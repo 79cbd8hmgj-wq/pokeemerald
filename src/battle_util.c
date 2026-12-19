@@ -1081,6 +1081,12 @@ bool8 IsStadiumBossTrainer(u16 trainerId)
     case TRAINER_MAXIE_MAGMA_HIDEOUT:
     case TRAINER_MAXIE_MT_CHIMNEY:
     case TRAINER_MAXIE_MOSSDEEP:
+    case TRAINER_STADIUM_ROOKIE_1:
+    case TRAINER_STADIUM_ROOKIE_2:
+    case TRAINER_STADIUM_LINEAGE_1:
+    case TRAINER_STADIUM_LINEAGE_2:
+    case TRAINER_STADIUM_CHAMPION_1:
+    case TRAINER_STADIUM_CHAMPION_2:
         return TRUE;
     default:
         return FALSE;

@@ -156,3 +156,27 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 3. **Move-Select Type Hint:** In Single Battles, cycle damaging moves against a foe and confirm `2x/`, `WK/`, `0x/`, and `TYPE/` never clip long type names (`ELECTRIC`, `FIGHTING`) or PP counters.
 4. **Title, Birch Intro & Gym Exhibitions:** Boot to title screen (gold fade), start a New Game (Stadium/Lineage Birch intro), and talk to a defeated Gym Leader to accept/decline an exhibition rematch.
 5. **Partner Ace & Choreography:** Check a `>= 220` friendship mon on the Summary Screen (`[ACE] PARTNER`), send it out in battle, and trigger a `+2`/`-2` stat move or `<= 25%` HP switch-in.
+
+## PR #23 — Stadium AI, Match-Size Parity, Arena Palette Staging & Stadium Cup Hub
+
+- **Stadium-Style Battle AI (`src/battle_ai_switch_items.c`, `src/battle_ai_script_commands.c`):**
+  - Added a `<= 10%` HP switch guard in `ShouldSwitch()` so the AI does not pointlessly swap into a guaranteed KO, plus smarter Single-Battle counter switching when `AI_SCRIPT_CHECK_VIABILITY` is enabled (preserving conservative Double-Battle switching for Tate & Liza).
+  - Added `ApplyStadiumTacticalAIScoring()` in `ChooseMoveOrAction_Singles()` and `ChooseMoveOrAction_Doubles()` (against opposing targets only) to prioritize guaranteed KOs, penalize immunities/4× resists, boost Sun/Rain weather synergy (`SolarBeam`, Fire, Water, `Thunder`), encourage turn-1 healthy setup (`Dragon Dance`, `Bulk Up`, `Calm Mind`, `Swords Dance`), and discourage setup below `40%` HP.
+- **Real Match-Size Parity (`src/battle_setup.c`):**
+  - Added EWRAM-backed `TryApplyStadiumMatchParity()` in `DoTrainerBattle()` and `RestoreStadiumMatchParity()` in `CB2_EndTrainerBattle()` / `CB2_EndRematchBattle()`.
+  - Official boss/Cup fights trim `gPlayerParty` to the boss's `partySize` (`3`, `4`, `5`, or `6`, with `>= 2` enforced for Double Battles) and restore the full party order plus all EXP/EV/HP/PP updates on battle exit (including whiteout).
+- **Arena Palette Staging & Variant Choreography (`src/battle_bg.c`, `src/battle_main.c`, `src/battle_script_commands.c`):**
+  - Added `ApplyStadiumArenaPaletteTint()` in `LoadBattleTextboxAndBackground()` blending `BG_PLTT_ID(2)`..`BG_PLTT_ID(4)` (terrain only, never UI or sprites) per Gym Leader, Elite Four/Champion, `FieryPath`/`JaggedPass`, `MtPyre`, and `ShoalCave`.
+  - Added brief non-blocking `BeginNormalPaletteFade(PALETTES_BG, ...)` accent flashes on lineage variant reveals and apex signature finishers.
+- **Hoenn Stadium Cup Hub (`include/constants/opponents.h`, `src/data/trainers.h`, `src/data/trainer_parties.h`, `src/battle_util.c`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Repurposed the Slateport Battle Tent lobby host (`SlateportCity_BattleTentLobby_EventScript_Man`) into a 3-bracket replayable Stadium Cup Hub using 6 new boss-flagged Cup trainers (`855..860`, within `MAX_TRAINERS_COUNT = 864`):
+    1. **Rookie Cup** (3v3, Lv. 22–24, awards `ITEM_HEART_SCALE`)
+    2. **Lineage Cup** (4v4, Lv. 40–42, features custom lineage variants, awards `ITEM_RARE_CANDY`)
+    3. **Champion's Bracket** (6v6, Lv. 55–58, held items & smart AI, awards `ITEM_NUGGET` + `ITEM_LEFTOVERS`)
+
+### PR #23 Emulator Checks
+1. **AI Switching & Scoring:** Face a Gym Leader or Cup trainer with a 4× weakness or immunity; verify they switch out when healthy (`> 50%` HP), avoid swapping at `<= 10%` HP, use Sun/Rain synergy, and avoid setup moves below `40%` HP.
+2. **Match-Size Parity Safety:** Enter a 3v3 or 4v4 Gym/Cup fight with a 6-Pokémon party; verify only the first `N` healthy Pokémon appear in battle and all 6 Pokémon (plus earned EXP/EVs) restore intact afterward—including on whiteout.
+3. **Arena Palette Tints & Restores:** Enter Roxanne, Flannery, Juan, Tate & Liza, E4/Champion, `FieryPath`, `MtPyre`, and `ShoalCave` battles; confirm terrain palettes tint cleanly without affecting UI/sprites and overworld palettes restore on exit.
+4. **Variant Choreography:** Send out a custom lineage variant (`IDs 440–482`) and use `Sludge Bomb` / signature finishers to confirm the brief BG accent flash.
+5. **Stadium Cup Hub:** Speak to the Cup Host in `SlateportCity_BattleTentLobby`, clear each of the 3 brackets, and confirm healing between rounds and repeatable item rewards.

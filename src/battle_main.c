@@ -3594,6 +3594,84 @@ static void BattleIntroPrintTrainerWantsToBattle(void)
     }
 }
 
+static u8 GetStadiumArenaFieldEffect(void)
+{
+    u16 mapId = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+    {
+        switch (gTrainerBattleOpponent_A)
+        {
+        case TRAINER_FLANNERY_1:
+        case TRAINER_FLANNERY_2:
+        case TRAINER_FLANNERY_3:
+        case TRAINER_FLANNERY_4:
+        case TRAINER_FLANNERY_5:
+            return STADIUM_FIELD_FLANNERY_SUN;
+        case TRAINER_WINONA_1:
+        case TRAINER_WINONA_2:
+        case TRAINER_WINONA_3:
+        case TRAINER_WINONA_4:
+        case TRAINER_WINONA_5:
+            return STADIUM_FIELD_WINONA_WIND;
+        case TRAINER_JUAN_1:
+        case TRAINER_JUAN_2:
+        case TRAINER_JUAN_3:
+        case TRAINER_JUAN_4:
+        case TRAINER_JUAN_5:
+            return STADIUM_FIELD_JUAN_RAIN;
+        case TRAINER_TATE_AND_LIZA_1:
+        case TRAINER_TATE_AND_LIZA_2:
+        case TRAINER_TATE_AND_LIZA_3:
+        case TRAINER_TATE_AND_LIZA_4:
+        case TRAINER_TATE_AND_LIZA_5:
+            return STADIUM_FIELD_TATE_LIZA_MYSTIC;
+        case TRAINER_WATTSON_1:
+        case TRAINER_WATTSON_2:
+        case TRAINER_WATTSON_3:
+        case TRAINER_WATTSON_4:
+        case TRAINER_WATTSON_5:
+            return STADIUM_FIELD_WATTSON_CHARGED;
+        }
+    }
+
+    switch (mapId)
+    {
+    case MAP_FIERY_PATH:
+    case MAP_JAGGED_PASS:
+        return STADIUM_FIELD_BIOME_EMBERS;
+    case MAP_SHOAL_CAVE_LOW_TIDE_ICE_ROOM:
+        return STADIUM_FIELD_BIOME_ICE;
+    case MAP_MT_PYRE_4F:
+    case MAP_MT_PYRE_5F:
+    case MAP_MT_PYRE_6F:
+        return STADIUM_FIELD_BIOME_MIST;
+    }
+    return STADIUM_FIELD_NONE;
+}
+
+static void ApplyStadiumArenaFieldEffect(u8 fieldEffect)
+{
+    if (gBattleWeather == 0)
+    {
+        if (fieldEffect == STADIUM_FIELD_FLANNERY_SUN || fieldEffect == STADIUM_FIELD_BIOME_EMBERS)
+        {
+            gBattleWeather = B_WEATHER_SUN_TEMPORARY;
+            gWishFutureKnock.weatherDuration = 5;
+        }
+        else if (fieldEffect == STADIUM_FIELD_JUAN_RAIN)
+        {
+            gBattleWeather = B_WEATHER_RAIN_TEMPORARY;
+            gWishFutureKnock.weatherDuration = 5;
+        }
+        else if (fieldEffect == STADIUM_FIELD_BIOME_ICE)
+        {
+            gBattleWeather = B_WEATHER_HAIL_TEMPORARY;
+            gWishFutureKnock.weatherDuration = 5;
+        }
+    }
+}
+
 static void BattleIntroPrintWildMonAttacked(void)
 {
     if (gBattleControllerExecFlags == 0)
@@ -3602,6 +3680,13 @@ static void BattleIntroPrintWildMonAttacked(void)
         {
             u16 species = GetMonData(&gEnemyParty[0], MON_DATA_SPECIES);
             u16 mapId = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+            u8 fieldEffect = GetStadiumArenaFieldEffect();
+
+            if (fieldEffect != STADIUM_FIELD_NONE && !gBattleStruct->stadiumFieldEffectShown)
+            {
+                gBattleStruct->stadiumFieldEffectShown = TRUE;
+                ApplyStadiumArenaFieldEffect(fieldEffect);
+            }
 
             if (IsLineageVariantSpecies(species))
             {
@@ -3669,6 +3754,43 @@ static void BattleIntroPrintOpponentSendsOut(void)
     else
     {
         position = B_POSITION_OPPONENT_LEFT;
+    }
+
+    if (StadiumPresentationEnabled() && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+     && !(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_FRONTIER))
+     && !gBattleStruct->stadiumSquadBannerShown)
+    {
+        u8 i;
+        u8 foeCount = 0;
+
+        gBattleStruct->stadiumSquadBannerShown = TRUE;
+        for (i = 0; i < PARTY_SIZE; i++)
+        {
+            u16 fSpecies = GetMonData(&gEnemyParty[i], MON_DATA_SPECIES_OR_EGG);
+            if (fSpecies != SPECIES_NONE && fSpecies != SPECIES_EGG)
+                foeCount++;
+        }
+        if (IsStadiumBossBattle() || foeCount >= 2)
+        {
+            PrepareStringBattle(STRINGID_STADIUM_SQUAD_BANNER, GetBattlerAtPosition(position));
+            gBattleStruct->stadiumIntroDelay = STADIUM_REACTION_HOLD_FRAMES;
+            return;
+        }
+    }
+
+    if (StadiumPresentationEnabled() && !gBattleStruct->stadiumFieldEffectShown)
+    {
+        u8 fieldEffect = GetStadiumArenaFieldEffect();
+
+        gBattleStruct->stadiumFieldEffectShown = TRUE;
+        if (fieldEffect != STADIUM_FIELD_NONE)
+        {
+            ApplyStadiumArenaFieldEffect(fieldEffect);
+            gBattleStruct->stadiumAnnouncerId = fieldEffect;
+            PrepareStringBattle(STRINGID_STADIUM_FIELD_EFFECT, GetBattlerAtPosition(position));
+            gBattleStruct->stadiumIntroDelay = STADIUM_REACTION_HOLD_FRAMES;
+            return;
+        }
     }
 
     if (TryStadiumTrainerReaction(STADIUM_REACTION_INTRO))
@@ -3825,6 +3947,19 @@ static void BattleIntroPrintPlayerSendsOut(void)
                 PrepareStringBattle(STRINGID_STADIUM_REACTION, GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
                 gBattleStruct->stadiumIntroDelay = STADIUM_REACTION_HOLD_FRAMES;
                 return;
+            }
+            if (StadiumPresentationEnabled() && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+             && !gBattleStruct->stadiumLeadBondShown)
+            {
+                gBattleStruct->stadiumLeadBondShown = TRUE;
+                if (gBattleMons[playerBattler].friendship >= 220
+                 || IsLineageVariantSpecies(gBattleMons[playerBattler].species))
+                {
+                    gBattleScripting.battler = playerBattler;
+                    PrepareStringBattle(STRINGID_STADIUM_LEAD_BOND, playerBattler);
+                    gBattleStruct->stadiumIntroDelay = STADIUM_REACTION_HOLD_FRAMES;
+                    return;
+                }
             }
             if (gBattleStruct->stadiumIntroDelay != 0)
             {

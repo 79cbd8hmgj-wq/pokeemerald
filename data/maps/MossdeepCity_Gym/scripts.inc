@@ -54,6 +54,11 @@ MossdeepCity_Gym_EventScript_TateAndLiza::
 	goto_if_eq VAR_RESULT, TRUE, MossdeepCity_Gym_EventScript_TateAndLizaRematch
 	goto_if_unset FLAG_RECEIVED_TM_CALM_MIND, MossdeepCity_Gym_EventScript_GiveCalmMind2
 	msgbox MossdeepCity_Gym_Text_TateAndLizaPostBattle, MSGBOX_DEFAULT
+	specialvar VAR_RESULT, HasEnoughMonsForDoubleBattle
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_GymExhibitionDecline
+	msgbox Common_Text_GymExhibitionPrompt, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Common_EventScript_GymExhibitionDecline
+	trainerbattle_no_intro TRAINER_TATE_AND_LIZA_2, Common_Text_GymExhibitionDefeat
 	release
 	end
 

@@ -697,6 +697,22 @@ Common_EventScript_ShowBagIsFull::
 	release
 	end
 
+Common_EventScript_GymExhibitionDecline::
+	msgbox Common_Text_GymExhibitionDecline, MSGBOX_DEFAULT
+	release
+	end
+
+Common_Text_GymExhibitionPrompt::
+	.string "Want an exhibition match under\n"
+	.string "Stadium League rules?$"
+
+Common_Text_GymExhibitionDecline::
+	.string "Come back whenever you're ready\n"
+	.string "for another bout!$"
+
+Common_Text_GymExhibitionDefeat::
+	.string "What a sharp exhibition bout!$"
+
 Common_EventScript_BagIsFull::
 	msgbox gText_TooBadBagIsFull, MSGBOX_DEFAULT
 	return

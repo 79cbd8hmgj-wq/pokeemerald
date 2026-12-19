@@ -134,3 +134,25 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 2. **Summary Screen & Battle HUD:** Inspect a sparked mon (`[S] Spark: <TYPE>`) and a Tier 1/Tier 2 variant (`[V] VARIANT` in highlighted color) on the Summary Screen; enter battle with a 10-character variant name and confirm the healthbox nickname does not clip.
 3. **Expanded Stingers:** Trigger boss finishers (`Overheat`, `Water Spout`, `Thunderbolt`, `Sky Uppercut`, `Earthquake`, `Dragon Claw`, `Psychic`, `Shadow Ball`, `Ice Beam`) and confirm crisp native SFX with no animation stalls.
 4. **Overworld Atmosphere Transitions:** Enter and exit `JaggedPass` (volcanic ash), `FieryPath` / `MeteorFalls_1F_1R` / `VictoryRoad_1F` (shade), `MtPyre_4F`–`6F` (fog), and `ShoalCave_LowTideIceRoom` (snow), confirming weather clears cleanly on warp-out and `VictoryRoad_B1F`/`B2F` Flash darkness remains intact.
+
+## PR #22 — Stadium Format, Live Announcer, Arena Field Effects, League Rebrand & Partner Identity
+
+- **True Stadium Format & Live Announcer (`src/battle_main.c`, `src/battle_message.c`, `src/battle_script_commands.c`, `data/battle_scripts_1.s`):**
+  - Pre-match squad banner (`STRINGID_STADIUM_SQUAD_BANNER`): `"OFFICIAL MATCH: {P} vs. {F}! Items are prohibited!"` for boss fights, and `"MATCH: {F} POKéMON!"` for 2+ mon regular trainers.
+  - Narrator-voiced live announcer (`TryQueueStadiumAnnouncer`) with per-turn cooldown (`stadiumAnnouncerTurn` + `stadiumReactionTurn` guard) firing in **regular trainer and boss battles** (plus weather shifts in wild battles) for First KO, 2+ KO Momentum Streak, Comeback/Last-Mon Stand, and Weather/Field Shift.
+- **Arena Field Effects & Stadium HUD (`src/battle_main.c`, `src/battle_message.c`, `src/battle_controller_player.c`):**
+  - Opening field effects (`STRINGID_STADIUM_FIELD_EFFECT`, 5-turn temporary weather where applicable): Flannery (Harsh Sun), Winona (Wind cue), Juan (Rain), Tate & Liza (Mystic aura cue), Wattson (Charged arena cue), `FieryPath`/`JaggedPass` (Ember Sun), `ShoalCave_LowTideIceRoom` (Hail), and `MtPyre_4F`–`6F` (Mist cue).
+  - Updated `gText_WhatWillPkmnDo` to `"Your move, {B_ACTIVE_NAME_WITH_PREFIX}!"` and added compact Single-Battle type-effectiveness prefixes (`2x/`, `WK/`, `0x/`) in `MoveSelectionDisplayMoveType()` without clipping move names or PP.
+- **League Rebrand & Exhibition Rematches (`src/title_screen.c`, `data/text/birch_speech.inc`, `data/event_scripts.s`, `data/maps/*_Gym*/scripts.inc`):**
+  - Warm Stadium gold title fade-in (`RGB(31, 28, 16)`) and Birch intro speech introducing Hoenn's Stadium League, no-item rules, soft level caps, and biome sparks.
+  - Post-badge exhibition rematch prompt (`Common_Text_GymExhibitionPrompt`) across all 8 Gym Leaders using their `_2` rematch teams (with `HasEnoughMonsForDoubleBattle` check for Tate & Liza).
+- **Partner Ace & Combat Choreography (`src/pokemon_summary_screen.c`, `src/battle_main.c`, `src/battle_script_commands.c`):**
+  - Added dynamic `[ACE] PARTNER` badge on the Summary Screen for high-friendship (`>= 220`) Pokémon, plus a once-per-battle send-out bond accent (`STRINGID_STADIUM_LEAD_BOND`) in regular trainer and boss battles.
+  - Added `SE_PIN` choreography cues on `+2`/`-2` stat stage changes (`Cmd_statbuffchange`) and low-HP (`<= 25%`) switch-ins (`STRINGID_SWITCHINMON`).
+
+### PR #22 Emulator Checks
+1. **Regular Trainer & Boss Announcer:** Fight a 2+ Pokémon route trainer and a Gym Leader; verify squad banners, First KO, 2+ KO Momentum Streak, and Comeback lines fire cleanly without colliding with boss reactions.
+2. **Gym & Biome Field Effects:** Enter Flannery (5-turn Sun), Juan (5-turn Rain), Winona/Wattson/Tate & Liza cues, `FieryPath`/`JaggedPass` (Ember Sun), and `ShoalCave_LowTideIceRoom` (Hail).
+3. **Move-Select Type Hint:** In Single Battles, cycle damaging moves against a foe and confirm `2x/`, `WK/`, `0x/`, and `TYPE/` never clip long type names (`ELECTRIC`, `FIGHTING`) or PP counters.
+4. **Title, Birch Intro & Gym Exhibitions:** Boot to title screen (gold fade), start a New Game (Stadium/Lineage Birch intro), and talk to a defeated Gym Leader to accept/decline an exhibition rematch.
+5. **Partner Ace & Choreography:** Check a `>= 220` friendship mon on the Summary Screen (`[ACE] PARTNER`), send it out in battle, and trigger a `+2`/`-2` stat move or `<= 25%` HP switch-in.

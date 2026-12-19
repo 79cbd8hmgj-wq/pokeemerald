@@ -464,6 +464,13 @@ struct BattleStruct
     bool8 stadiumCritCapture;
     u8 stadiumHeroicCatch;
     bool8 stadiumWildDefianceShown;
+    u16 stadiumAnnouncerTurn;
+    u8 stadiumAnnouncerId;
+    u8 stadiumPlayerKoStreak;
+    bool8 stadiumFirstKoAnnounced;
+    bool8 stadiumSquadBannerShown;
+    bool8 stadiumFieldEffectShown;
+    bool8 stadiumLeadBondShown;
 };
 
 // The palaceFlags member of struct BattleStruct contains 1 flag per move to indicate which moves the AI should consider,

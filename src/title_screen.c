@@ -19,6 +19,7 @@
 #include "scanline_effect.h"
 #include "gpu_regs.h"
 #include "trig.h"
+#include "util.h"
 #include "graphics.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
@@ -615,6 +616,11 @@ void CB2_InitTitleScreen(void)
         LoadCompressedSpriteSheet(&sPokemonLogoShineSpriteSheet[0]);
         LoadPalette(gTitleScreenEmeraldVersionPal, OBJ_PLTT_ID(0), PLTT_SIZE_4BPP);
         LoadSpritePalette(&sSpritePalette_PressStart[0]);
+        /* Broadcast Title Screen color grade (slate-navy, electric cyan, gold). */
+        BlendPalette(BG_PLTT_ID(0), 15 * 16, 4, RGB(4, 9, 18));
+        BlendPalette(OBJ_PLTT_ID(0), 16, 2, RGB(31, 24, 6));
+        CpuCopy16(&gPlttBufferFaded[BG_PLTT_ID(0)], &gPlttBufferUnfaded[BG_PLTT_ID(0)], 15 * PLTT_SIZE_4BPP);
+        CpuCopy16(&gPlttBufferFaded[OBJ_PLTT_ID(0)], &gPlttBufferUnfaded[OBJ_PLTT_ID(0)], PLTT_SIZE_4BPP);
         gMain.state = 2;
         break;
     case 2:

@@ -59,7 +59,7 @@
 #define FLAG_STADIUM_SPONSOR_DROP_5           0x2D
 #define FLAG_STADIUM_SPONSOR_DROP_10          0x2E
 #define FLAG_STADIUM_SPONSOR_DROP_15          0x2F
-#define FLAG_UNUSED_0x030    0x30 // Unused Flag
+#define FLAG_STADIUM_HUB_OPENING_DONE         0x30
 #define FLAG_UNUSED_0x031    0x31 // Unused Flag
 #define FLAG_UNUSED_0x032    0x32 // Unused Flag
 #define FLAG_UNUSED_0x033    0x33 // Unused Flag

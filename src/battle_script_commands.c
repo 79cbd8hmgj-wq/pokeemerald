@@ -5169,10 +5169,22 @@ static void Cmd_switchinanim(void)
 
     if (GetBattlerSide(gActiveBattler) == B_SIDE_PLAYER
      && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
-     && StadiumPresentationEnabled()
-     && gBattleResults.battleTurnCounter > 0)
+     && StadiumPresentationEnabled())
     {
-        AddStadiumHype(10, gActiveBattler);
+        if (GetStadiumCircuitStage() >= 2 && !gBattleStruct->stadiumArcMutatorUsed)
+        {
+            u8 partyIdx = gBattlerPartyIndexes[gActiveBattler];
+            u16 species = gBattleMons[gActiveBattler].species;
+
+            if (IsLineageVariantSpecies(species) || GetMonLineageType(&gPlayerParty[partyIdx]) != TYPE_NONE)
+            {
+                gBattleStruct->stadiumArcMutatorUsed = TRUE;
+                AddStadiumHype(20, gActiveBattler);
+                PlaySE(SE_SHINY);
+            }
+        }
+        if (gBattleResults.battleTurnCounter > 0)
+            AddStadiumHype(10, gActiveBattler);
     }
 
     if (GetBattlerSide(gActiveBattler) == B_SIDE_OPPONENT
@@ -6185,7 +6197,11 @@ static void Cmd_hitanimation(void)
                 if (critical)
                     hypeAdd += 20;
                 if (hypeAdd != 0)
+                {
+                    if (GetStadiumCircuitStage() == 1)
+                        hypeAdd += 5;
                     AddStadiumHype(hypeAdd, gBattlerAttacker);
+                }
             }
 
             gBattleStruct->stadiumImpactStrength = (movePower >= 110 || (heavy && critical)) ? 4 : (heavy || effective ? 3 : 2);
@@ -10461,6 +10477,8 @@ static void Cmd_pickup(void)
 
                 gBattleStruct->stadiumRecapShown = TRUE;
                 gBattleStruct->stadiumHypeBonus = peak * mult;
+                if (GetStadiumCircuitStage() >= 3)
+                    gBattleStruct->stadiumHypeBonus = (gBattleStruct->stadiumHypeBonus * 5) / 4;
                 if (gBattleStruct->stadiumHypeBonus != 0)
                     AddMoney(&gSaveBlock1Ptr->money, gBattleStruct->stadiumHypeBonus);
             }

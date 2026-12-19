@@ -126,7 +126,8 @@ static void ClearFrontierRecord(void)
 
 static void WarpToTruck(void)
 {
-    SetWarpDestination(MAP_GROUP(MAP_INSIDE_OF_TRUCK), MAP_NUM(MAP_INSIDE_OF_TRUCK), WARP_ID_NONE, -1, -1);
+    /* Spawn directly inside the Slateport Broadcast Hub as Unseeded No.100. */
+    SetWarpDestination(MAP_GROUP(MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY), MAP_NUM(MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY), WARP_ID_NONE, 6, 8);
     WarpIntoMap();
 }
 
@@ -194,6 +195,11 @@ void NewGameInitData(void)
     ResetLotteryCorner();
     WarpToTruck();
     RunScriptImmediately(EventScript_ResetAllMapFlags);
+    FlagSet(FLAG_RECEIVED_RUNNING_SHOES);
+    FlagSet(FLAG_SYS_B_DASH);
+    FlagSet(FLAG_SET_WALL_CLOCK);
+    FlagSet(FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE);
+    FlagClear(FLAG_HIDE_MAP_NAME_POPUP);
     ResetMiniGamesRecords();
     InitUnionRoomChatRegisteredTexts();
     InitLilycoveLady();

@@ -5,6 +5,8 @@
 #include "palette.h"
 #include "bg.h"
 #include "graphics.h"
+#include "util.h"
+#include "constants/rgb.h"
 
 const u8 gTextWindowFrame1_Gfx[] = INCGFX_U8("graphics/text_window/1.png", ".4bpp");
 static const u8 sTextWindowFrame2_Gfx[] = INCGFX_U8("graphics/text_window/2.png", ".4bpp");
@@ -94,6 +96,9 @@ void LoadMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset)
 {
     LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), gMessageBox_Gfx, 0x1C0, destOffset);
     LoadPalette(GetOverworldTextboxPalettePtr(), palOffset, PLTT_SIZE_4BPP);
+    /* Unified Broadcast frame accent on overworld textbox palette. */
+    BlendPalette(palOffset, 16, 2, RGB(4, 10, 20));
+    CpuCopy16(&gPlttBufferFaded[palOffset], &gPlttBufferUnfaded[palOffset], PLTT_SIZE_4BPP);
 }
 
 void LoadUserWindowBorderGfx_(u8 windowId, u16 destOffset, u8 palOffset)
@@ -105,6 +110,9 @@ void LoadWindowGfx(u8 windowId, u8 frameId, u16 destOffset, u8 palOffset)
 {
     LoadBgTiles(GetWindowAttribute(windowId, WINDOW_BG), sWindowFrames[frameId].tiles, 0x120, destOffset);
     LoadPalette(sWindowFrames[frameId].pal, palOffset, PLTT_SIZE_4BPP);
+    /* Subtle slate-navy broadcast frame tint for Start Menu & dialog borders. */
+    BlendPalette(palOffset, 16, 3, RGB(4, 9, 18));
+    CpuCopy16(&gPlttBufferFaded[palOffset], &gPlttBufferUnfaded[palOffset], PLTT_SIZE_4BPP);
 }
 
 void LoadUserWindowBorderGfx(u8 windowId, u16 destOffset, u8 palOffset)

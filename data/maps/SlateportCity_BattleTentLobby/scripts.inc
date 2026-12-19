@@ -386,8 +386,9 @@ SlateportCity_BattleTentLobby_Text_LeaderboardTop10:
 
 SlateportCity_BattleTentLobby_EventScript_RulesBoard::
 	lockall
-	msgbox BattleFrontier_BattleFactoryLobby_Text_RulesAreListed, MSGBOX_DEFAULT
-	goto SlateportCity_BattleTentLobby_EventScript_ReadRulesBoard
+	special ShowStadiumBracketViewer
+	waitstate
+	releaseall
 	end
 
 SlateportCity_BattleTentLobby_EventScript_ReadRulesBoard::

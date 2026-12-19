@@ -3238,7 +3238,7 @@ BattleScript_StadiumFieldEffect::
 	return
 
 BattleScript_StadiumRankUp::
-	fanfare MUS_LEVEL_UP
+	fanfare MUS_CONTEST_WINNER
 	printstring STRINGID_STADIUM_RANK_UP
 	waitfanfare
 	waitmessage STADIUM_REACTION_HOLD_FRAMES

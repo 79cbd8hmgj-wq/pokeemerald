@@ -928,6 +928,32 @@ static void ApplyStadiumArenaPaletteTint(void)
             tintColor = RGB(10, 24, 30);
             coeff = 5;
             break;
+        case TRAINER_STADIUM_VERDANTURF_1:
+        case TRAINER_STADIUM_VERDANTURF_2:
+            tintColor = RGB(14, 28, 22);
+            coeff = 4;
+            break;
+        case TRAINER_STADIUM_SPARRING:
+        case TRAINER_STADIUM_ROOKIE_1:
+        case TRAINER_STADIUM_ROOKIE_2:
+            tintColor = RGB(12, 22, 31);
+            coeff = 4;
+            break;
+        case TRAINER_STADIUM_LINEAGE_1:
+        case TRAINER_STADIUM_LINEAGE_2:
+            tintColor = RGB(22, 16, 30);
+            coeff = 5;
+            break;
+        case TRAINER_STADIUM_FALLARBOR_1:
+        case TRAINER_STADIUM_FALLARBOR_2:
+            tintColor = RGB(30, 18, 12);
+            coeff = 5;
+            break;
+        case TRAINER_STADIUM_CHAMPION_1:
+        case TRAINER_STADIUM_CHAMPION_2:
+            tintColor = RGB(26, 26, 31);
+            coeff = 4;
+            break;
         default:
             if (trainerClass == TRAINER_CLASS_ELITE_FOUR || trainerClass == TRAINER_CLASS_CHAMPION)
             {

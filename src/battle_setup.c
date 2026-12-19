@@ -895,6 +895,26 @@ static u8 GetTrainerBattleTransition(void)
     if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE)
         return B_TRANSITION_CHAMPION;
 
+    switch (gTrainerBattleOpponent_A)
+    {
+    case TRAINER_STADIUM_VERDANTURF_1:
+    case TRAINER_STADIUM_VERDANTURF_2:
+        return B_TRANSITION_FRONTIER_CIRCLES_MEET;
+    case TRAINER_STADIUM_SPARRING:
+    case TRAINER_STADIUM_ROOKIE_1:
+    case TRAINER_STADIUM_ROOKIE_2:
+        return B_TRANSITION_FRONTIER_LOGO_WIGGLE;
+    case TRAINER_STADIUM_LINEAGE_1:
+    case TRAINER_STADIUM_LINEAGE_2:
+        return B_TRANSITION_FRONTIER_SQUARES_SPIRAL;
+    case TRAINER_STADIUM_FALLARBOR_1:
+    case TRAINER_STADIUM_FALLARBOR_2:
+        return B_TRANSITION_FRONTIER_CIRCLES_SYMMETRIC_SPIRAL;
+    case TRAINER_STADIUM_CHAMPION_1:
+    case TRAINER_STADIUM_CHAMPION_2:
+        return B_TRANSITION_FRONTIER_LOGO_WAVE;
+    }
+
     if (gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_ELITE_FOUR)
     {
         if (gTrainerBattleOpponent_A == TRAINER_SIDNEY)

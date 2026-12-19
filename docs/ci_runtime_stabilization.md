@@ -42,8 +42,26 @@ python3 tools/validate_rebalance.py; git diff --check.
 - Gym/rival victory with six party members and a smaller match; verify
   reserve health/status, EXP, party ordering and a level-triggered evolution,
   especially Nincada at full and non-full party sizes. Also check defeat.
-- Draft board all nine choices and B cancellation; bracket in all three
+- Draft board all 36 choices and B cancellation; bracket in all three
   hubs; open immediately after entering a map and confirm dialogue/frame
   and surrounding map tiles remain intact.
 - Camera/scanline effects across final KO, evolution, return to field,
   special battles and an immediate subsequent battle.
+
+## Reconciliation with master a1a6b611 (uploaded job 136483883619)
+
+The later opening/broadcast changes were merged without this PR, so the
+rank-up script still assembled an unsupported field instruction. Preserve the
+36-pick draft, lab bout, Hype, recap, ticker and prize shop while bringing
+forward every previous stabilization. Correct the draft's 36-choice cancellation
+sentinel, keep the new window below the dialogue tile allocation, and use
+zero-initialized preview ownership with an independent OBJ palette. Fix picture
+allocation failure cleanup and prevent draft progression without a party mon.
+Hype now counts damage at HP application (including Battle Scene Off) and awards
+KO points once even when the original print instruction resumes after a reaction.
+The broadcast UI tint excludes unsupported special battle modes.
+
+The draft board layout is compacted to stay within 396 allocated field tiles;
+verify all four pages, preview visibility, long species names and hints in an
+emulator. Verify Hype and recap across interrupted KO messages and with animations
+off. The Lab scrimmage is retained unchanged pending an actual playthrough.

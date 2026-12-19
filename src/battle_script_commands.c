@@ -2218,6 +2218,25 @@ static void Cmd_datahpupdate(void)
     }
     gBattlescriptCurrInstr += 2;
 
+    // Award gameplay Hype when damage is applied, regardless of whether
+    // battle animations are enabled. The HP instruction has already advanced.
+    if (directHit && gHpDealt > 0 && GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER)
+    {
+        u8 hypeAdd = 0;
+        u8 hypeEvent;
+
+        if (gMoveResultFlags & MOVE_RESULT_SUPER_EFFECTIVE)
+            hypeAdd += 15;
+        if (gCritMultiplier == 2)
+            hypeAdd += 20;
+        if (hypeAdd != 0)
+        {
+            hypeEvent = AddStadiumHype(hypeAdd, gBattlerAttacker);
+            if (hypeEvent != 0xFF && TryQueueStadiumAnnouncer(hypeEvent))
+                return;
+        }
+    }
+
     if (opponentDamaged && gBattleMons[gActiveBattler].hp != 0)
     {
         if (directHit && gCritMultiplier == 2 && (gMoveResultFlags & MOVE_RESULT_SUPER_EFFECTIVE)
@@ -2494,7 +2513,19 @@ static void Cmd_printstring(void)
         if ((var == STRINGID_ATTACKERFAINTED && GetBattlerSide(gBattlerAttacker) == B_SIDE_OPPONENT)
          || (var == STRINGID_TARGETFAINTED && GetBattlerSide(gBattlerTarget) == B_SIDE_OPPONENT))
         {
-            gBattleStruct->stadiumPlayerKoStreak++;
+            // Reactions and announcer scripts return to this same printstring.
+            // Attribute the KO and Hype exactly once, even if it is interrupted.
+            if (!gBattleStruct->stadiumKoPrintPending)
+            {
+                u8 hypeEvent;
+                u8 hypeBattler = (GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER) ? gBattlerAttacker : GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+
+                gBattleStruct->stadiumKoPrintPending = TRUE;
+                gBattleStruct->stadiumPlayerKoStreak++;
+                hypeEvent = AddStadiumHype(25, hypeBattler);
+                if (hypeEvent != 0xFF && TryQueueStadiumAnnouncer(hypeEvent))
+                    return;
+            }
 
             if (IsStadiumBossBattle())
             {
@@ -2562,6 +2593,8 @@ static void Cmd_printstring(void)
             }
         }
 
+        if (var == STRINGID_ATTACKERFAINTED || var == STRINGID_TARGETFAINTED)
+            gBattleStruct->stadiumKoPrintPending = FALSE;
         PrepareStringBattle(var, gBattlerAttacker);
         gBattlescriptCurrInstr += 3;
         gBattleCommunication[MSG_DISPLAY] = 1;
@@ -5160,6 +5193,14 @@ static void Cmd_switchinanim(void)
     gAbsentBattlerFlags &= ~(gBitTable[gActiveBattler]);
     gBattleStruct->stadiumArenaMoodFrames = 0;
 
+    if (GetBattlerSide(gActiveBattler) == B_SIDE_PLAYER
+     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+     && StadiumPresentationEnabled()
+     && gBattleResults.battleTurnCounter > 0)
+    {
+        AddStadiumHype(10, gActiveBattler);
+    }
+
     if (GetBattlerSide(gActiveBattler) == B_SIDE_OPPONENT
      && (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled())
     {
@@ -6160,7 +6201,7 @@ static void Cmd_hitanimation(void)
         if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
             choreoFlags |= STADIUM_MOVE_FLAG_WILD;
 
-        if (heavy || critical || effective || willKo)
+        if (heavy || critical || effective || willKo || movePower >= 40)
         {
             if (gBattleControllerExecFlags != 0)
                 return;
@@ -10435,6 +10476,16 @@ static void Cmd_pickup(void)
             bool8 doHeal = IsStadiumGymLeaderOrRivalTrainer(gTrainerBattleOpponent_A);
 
             gBattleStruct->stadiumPostBattleHealed = TRUE;
+            if (!gBattleStruct->stadiumRecapShown)
+            {
+                u16 peak = gBattleStruct->stadiumHypePeak;
+                u16 mult = (peak >= 75) ? 20 : 10;
+
+                gBattleStruct->stadiumRecapShown = TRUE;
+                gBattleStruct->stadiumHypeBonus = peak * mult;
+                if (gBattleStruct->stadiumHypeBonus != 0)
+                    AddMoney(&gSaveBlock1Ptr->money, gBattleStruct->stadiumHypeBonus);
+            }
             PlaySE(SE_APPLAUSE);
             StartStadiumConfettiBurst(10);
             StartStadiumCameraShake(6, 2);
@@ -10446,6 +10497,7 @@ static void Cmd_pickup(void)
                 HealPlayerParty();
 
             BattleScriptPushCursor();
+            BattleScriptPush(BattleScript_StadiumRecap);
             if (doRankUp)
                 BattleScriptPush(BattleScript_StadiumRankUp);
 
@@ -10464,6 +10516,7 @@ static void Cmd_pickup(void)
             else
             {
                 gBattleResources->battleScriptsStack->size--;
+                gBattlescriptCurrInstr = BattleScript_StadiumRecap;
             }
         }
         else if (doRankUp)
@@ -10868,6 +10921,16 @@ static void Cmd_givecaughtmon(void)
             catchType = 1;
         else if (GetMonData(caughtMon, MON_DATA_HP) * 4 <= GetMonData(caughtMon, MON_DATA_MAX_HP))
             catchType = 3;
+
+        if (catchType == 1 || catchType == 2)
+        {
+            StartStadiumSpriteZoom(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT), 110, 12);
+            PlaySE(SE_SHINY);
+        }
+        else if (catchType == 0 && GetNationalPokedexCount(FLAG_GET_CAUGHT) < 35)
+        {
+            catchType = 4;
+        }
 
         if (catchType != 0)
         {

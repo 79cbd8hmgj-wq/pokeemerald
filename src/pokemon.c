@@ -6631,6 +6631,8 @@ u16 GetBattleBGM(void)
         {
             switch (gTrainerBattleOpponent_A)
             {
+            case TRAINER_STADIUM_LAB_AIDE:
+                return MUS_B_ARENA;
             case TRAINER_STADIUM_VERDANTURF_1:
             case TRAINER_STADIUM_VERDANTURF_2:
                 return MUS_VS_GYM_LEADER;

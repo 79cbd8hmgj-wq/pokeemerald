@@ -71,6 +71,7 @@ void StartStadiumElementalFlash(u8 moveType, u16 holdFrames, u8 intensity);
 void StartStadiumHitstop(u8 frames);
 void TriggerStadiumMoveChoreography(u8 attacker, u8 target, u16 move, u8 moveType, u8 power, u8 flags);
 void ResetStadiumCameraFX(void);
+u8 AddStadiumHype(u8 amount, u8 battlerId);
 void ApplyStadiumImpactPalette(void);
 
 void ClearBattleAnimationVars(void);

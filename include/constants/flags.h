@@ -55,10 +55,10 @@
 #define FLAG_STADIUM_CUP_CHAMPION_CLEARED    0x29
 #define FLAG_STADIUM_ARENA_VERDANTURF_CLEARED 0x2A
 #define FLAG_STADIUM_ARENA_FALLARBOR_CLEARED  0x2B
-#define FLAG_UNUSED_0x02C    0x2C // Unused Flag
-#define FLAG_UNUSED_0x02D    0x2D // Unused Flag
-#define FLAG_UNUSED_0x02E    0x2E // Unused Flag
-#define FLAG_UNUSED_0x02F    0x2F // Unused Flag
+#define FLAG_STADIUM_LAB_SCRIMMAGE_DONE       0x2C
+#define FLAG_STADIUM_SPONSOR_DROP_5           0x2D
+#define FLAG_STADIUM_SPONSOR_DROP_10          0x2E
+#define FLAG_STADIUM_SPONSOR_DROP_15          0x2F
 #define FLAG_UNUSED_0x030    0x30 // Unused Flag
 #define FLAG_UNUSED_0x031    0x31 // Unused Flag
 #define FLAG_UNUSED_0x032    0x32 // Unused Flag

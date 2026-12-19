@@ -389,9 +389,107 @@ SlateportCity_BattleTentLobby_EventScript_RulesBoard::
 	special ShowStadiumBracketViewer
 	goto_if_eq VAR_RESULT, FALSE, SlateportCity_BattleTentLobby_EventScript_CloseStadiumBracket
 	waitstate
+	call Common_EventScript_StadiumLobbyHubMenu
 SlateportCity_BattleTentLobby_EventScript_CloseStadiumBracket:
 	releaseall
 	end
+
+Common_EventScript_StadiumLobbyHubMenu::
+	msgbox StadiumLobby_Text_ViewTickerPrompt, MSGBOX_YESNO
+	call_if_eq VAR_RESULT, YES, Common_EventScript_StadiumCircuitTicker
+	msgbox StadiumLobby_Text_OpenPrizeShopPrompt, MSGBOX_YESNO
+	call_if_eq VAR_RESULT, YES, Common_EventScript_StadiumPrizeShop
+	return
+
+Common_EventScript_StadiumCircuitTicker::
+	special BufferStadiumCircuitTicker
+	msgbox StadiumLobby_Text_CircuitTicker, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_StadiumPrizeShop::
+	specialvar VAR_RESULT, GetStadiumCircuitStageSpecial
+	goto_if_ge VAR_RESULT, 3, Common_EventScript_StadiumPrizeShopStage3
+	goto_if_eq VAR_RESULT, 2, Common_EventScript_StadiumPrizeShopStage2
+	pokemart StadiumPrizeShop_Stage1
+	return
+
+Common_EventScript_StadiumPrizeShopStage2::
+	pokemart StadiumPrizeShop_Stage2
+	return
+
+Common_EventScript_StadiumPrizeShopStage3::
+	pokemart StadiumPrizeShop_Stage3
+	return
+
+	.align 2
+StadiumPrizeShop_Stage1:
+	.2byte ITEM_POKE_BALL
+	.2byte ITEM_GREAT_BALL
+	.2byte ITEM_POTION
+	.2byte ITEM_SUPER_POTION
+	.2byte ITEM_ANTIDOTE
+	.2byte ITEM_PARALYZE_HEAL
+	.2byte ITEM_REPEL
+	.2byte ITEM_NONE
+	release
+	end
+
+	.align 2
+StadiumPrizeShop_Stage2:
+	.2byte ITEM_POKE_BALL
+	.2byte ITEM_GREAT_BALL
+	.2byte ITEM_ULTRA_BALL
+	.2byte ITEM_POTION
+	.2byte ITEM_SUPER_POTION
+	.2byte ITEM_HYPER_POTION
+	.2byte ITEM_REVIVE
+	.2byte ITEM_ETHER
+	.2byte ITEM_EVERSTONE
+	.2byte ITEM_MACHO_BRACE
+	.2byte ITEM_ANTIDOTE
+	.2byte ITEM_PARALYZE_HEAL
+	.2byte ITEM_REPEL
+	.2byte ITEM_NONE
+	release
+	end
+
+	.align 2
+StadiumPrizeShop_Stage3:
+	.2byte ITEM_POKE_BALL
+	.2byte ITEM_GREAT_BALL
+	.2byte ITEM_ULTRA_BALL
+	.2byte ITEM_POTION
+	.2byte ITEM_SUPER_POTION
+	.2byte ITEM_HYPER_POTION
+	.2byte ITEM_MAX_POTION
+	.2byte ITEM_FULL_RESTORE
+	.2byte ITEM_FULL_HEAL
+	.2byte ITEM_REVIVE
+	.2byte ITEM_ETHER
+	.2byte ITEM_EVERSTONE
+	.2byte ITEM_MACHO_BRACE
+	.2byte ITEM_PROTEIN
+	.2byte ITEM_IRON
+	.2byte ITEM_CARBOS
+	.2byte ITEM_CALCIUM
+	.2byte ITEM_ZINC
+	.2byte ITEM_HP_UP
+	.2byte ITEM_RARE_CANDY
+	.2byte ITEM_NONE
+	release
+	end
+
+StadiumLobby_Text_ViewTickerPrompt:
+	.string "Check live Circuit Ticker?$"
+
+StadiumLobby_Text_OpenPrizeShopPrompt:
+	.string "Open Circuit Prize Counter?$"
+
+StadiumLobby_Text_CircuitTicker:
+	.string "LIVE CIRCUIT TICKER\n"
+	.string "RIVAL: {STR_VAR_1}\l"
+	.string "WALLY: {STR_VAR_2}\l"
+	.string "WALLACE: {STR_VAR_3}$"
 
 SlateportCity_BattleTentLobby_EventScript_ReadRulesBoard::
 	message BattleFrontier_BattleFactoryLobby_Text_ReadWhichHeading

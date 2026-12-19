@@ -425,3 +425,60 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   3. **Day Care Sign (`data/maps/Route117/scripts.inc`):** Added `"Hatch 1 Egg to qualify for\nFLANNERY, NORMAN & STAGE 3!"` so players aren't surprised later in Lavaridge.
   4. **May/Brendan `ChampionsRoom` Cameo (`data/maps/EverGrandeCity_ChampionsRoom/scripts.inc`):** Rewrote `MayAdvice`, `MayItsAlreadyOver`, `BrendanAdvice`, and `BrendanYouveWon` to react to the live Stadium broadcast and echo Wallace's handoff to Slateport's `CHAMPION'S BRACKET` for `Rank No.1`.
   5. **Unused Birch-Rescue Line (`data/maps/LittlerootTown/scripts.inc`):** Rewrote `LittlerootTown_Text_YouSavedBirch` to `"Good luck on the Stadium Circuit!\nClimb to Rank No.1!"`.
+
+## PR #35 — Expanded 27-Pick Draft Desk & Early Wild Battle Juice (`codex/expanded-draft-wild-juice`)
+- **27-Pick Paged Draft Desk (`include/starter_choose.h`, `src/starter_choose.c`, `src/field_specials.c`, `data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`):**
+  - Expanded `STADIUM_DRAFT_COUNT` to `27` (`3` pages × `9` choices), navigated with `L`/`R` (`PAGE 1/3`..`3/3`, `SE_SELECT` on flip, `SE_SHINY` on draft, cancel returns `27`):
+    - **Page 1 — Starter Icons:** `TREECKO`, `TORCHIC`, `MUDKIP`, `BULBASAUR`, `CHARMANDER`, `SQUIRTLE`, `CHIKORITA`, `CYNDAQUIL`, `TOTODILE`
+    - **Page 2 — Stadium Classics:** `EEVEE`, `LARVITAR`, `BELDUM`, `RALTS`, `ARON`, `TRAPINCH`, `BAGON`, `SLAKOTH`, `DUSKULL`
+    - **Page 3 — Wildcards & Tactics:** `ABRA`, `GASTLY`, `GROWLITHE`, `MAGNEMITE`, `ELEKID`, `MAGBY`, `DRATINI`, `HERACROSS`, `SCYTHER`
+  - Maps `VAR_STARTER_MON = globalIdx % 3` (`0..2`) for full Brendan/May rival compatibility.
+  - Added `UpgradeStadiumDraftStarterLoadout()` so all 27 Lv. 5 starters leave Birch's Lab with a fun, authentic STAB/signature slot 0–1 loadout (e.g., `EEVEE`: `QUICK ATTACK` + `SAND ATTACK`, `ABRA`: `CONFUSION` + `QUICK ATTACK`, `BELDUM`: `BULLET PUNCH` + `METAL CLAW`).
+- **Early Wild Battle & Catching Juice (`src/battle_anim.c`, `src/battle_message.c`, `src/battle_script_commands.c`):**
+  - Upgraded Tier 0 (`< 80 BP`, neutral) in `TriggerStadiumMoveChoreography()` to a crisp micro-choreography beat: `4px` shake + `8f, 6px` whip-pan + `106%` attacker punch-in zoom + `2f` hitstop.
+  - Lowered subtle elemental flash threshold to `>= 40 BP` non-`NORMAL` (`intensity = 4`, `8f`) and `>= 50 BP` `NORMAL` (`intensity = 3`, `8f`).
+  - Added `StartStadiumSpriteZoom(opp, 110, 12)` + `SE_SHINY` chime on newly caught Spark/Variant wild Pokémon, and live `"Circuit Dex: X / {next_gate} caught!"` milestone feedback (`5, 10, 15, 20, 25, 35`) on standard catches below `35`.
+
+## PR #37 — Radical Non-Vanilla Opening: Visual 36-Pick Draft, Lab Exhibition Bout, Live Commentary & Route Overhaul (`codex/radical-stadium-opening`)
+- **Visual 36-Pick Draft Desk (`include/starter_choose.h`, `src/starter_choose.c`, `src/field_specials.c`):**
+  - Expanded `STADIUM_DRAFT_PAGES` to `4` (`STADIUM_DRAFT_COUNT = 36`), adding **Page 4 — Powerhouses & Niche:** `SHROOMISH`, `CARVANHA`, `HOUNDOUR`, `PHANPY`, `SWINUB`, `SKARMORY`, `SLOWPOKE`, `SNORUNT`, `AERODACTYL`.
+  - Added live front sprite preview (`CreateMonPicSprite_HandleDeoxys` / `FreeAndDestroyMonPicSprite`), species cry playback (`PlayCry_Normal`) on cursor moves and page flips, **`SELECT`** random pick, and live footer showing Type, 2 opening moves, and starter held item.
+  - Granted every drafted Lv. 5 starter a fitting held item via `SetMonData(mon, MON_DATA_HELD_ITEM, &held)` in `UpgradeStadiumDraftStarterLoadout()`, while keeping `VAR_STARTER_MON = globalIdx % 3` (`0..2`) and full VRAM/OAM cleanup on `A` confirm and `B` cancel.
+- **Immediate Lab Exhibition Scrimmage (`include/constants/opponents.h`, `include/constants/flags.h`, `src/data/trainers.h`, `src/data/trainer_parties.h`, `src/pokemon.c`, `src/battle_setup.c`, `src/battle_bg.c`, `src/battle_main.c`, `data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`):**
+  - Repurposed unused slot `853` (`TRAINER_BRENDAN_PLACEHOLDER`) as `TRAINER_STADIUM_LAB_AIDE` (`LAB AIDE`, Lv. 4 `SPECIES_EEVEE` replacing the vanilla Lv. 5 `GROUDON` placeholder), keeping `TRAINERS_COUNT <= 864`.
+  - Added one-time lose-safe opening 1v1 exhibition bout (`FLAG_STADIUM_LAB_SCRIMMAGE_DONE = 0x2C`) with `MUS_B_ARENA`, `B_TRANSITION_FRONTIER_LOGO_WIGGLE`, broadcast letterbox/whip-pan intro, blue arena tint, full post-bout heal, and win (`1x POTION + 5x POKE_BALL`) / consolation (`3x POKE_BALL`) rewards.
+  - Updated Birch's Aide greeting to reference the `36-Pick Draft Desk`.
+- **Early-Game Battle Feel & Live Commentary (`src/battle_message.c`, `src/battle_main.c`, `src/data/trainer_parties.h`):**
+  - Sharpened Stadium announcer lines (`"First strike! Momentum shifts!"`, `"Unstoppable momentum swing!"`, `"Final fighter! All on the line!"`, `"The battlefield just shifted!"`).
+  - Added `StartStadiumSpriteZoom` + `StartStadiumElementalFlash` on wild lineage sparks (`114%`, `16f`, `intensity 6`) and rare variant cameos (`116%`, `20f`, `intensity 8`) in `BattleIntroPrintWildMonAttacked`.
+  - Upgraded early-route trainer teams (`sParty_Billy`, `sParty_Allen`, `sParty_Tiana`, `sParty_Rick`) into thematic 2–3 mon mini-squads with zero Zigzagoon/double-Wurmple filler.
+- **Early Route Atmosphere, BGM & Sponsor Drop Loop (`src/data/wild_encounters.json`, `src/field_specials.c`, `data/specials.inc`, `data/maps/Route102/map.json`, `data/maps/Route103/map.json`):**
+  - Curated `MAP_ROUTE101..104` land pools (trimming Zigzagoon/Wurmple/Wingull bloat, adding early `MAREEP`, `NIDORAN_M/F`, `ABRA`, `PSYDUCK`, `SHELLDER`, `POLIWAG`, `SHROOMISH`, `HOPPIP`, and rare 5% `EEVEE` on Route 101 while keeping `RALTS` at 20% and PR #4's `EXPECTED_RATES` intact).
+  - Added `CheckStadiumSponsorDrop` (persistent flags `0x2D`–`0x2F`) paying out bonus gear at Birch's Lab for `5`, `10`, and `15` caught species (`5x POKE_BALL`, `3x GREAT_BALL`, `1x SUPER_POTION`).
+  - Updated `Route102` BGM to `MUS_ROUTE104` and `Route103` BGM to `MUS_ROUTE110` for immediate sonic variety leaving Littleroot Town.
+
+### PR #37 Emulator Checks
+1. **36-Pick Draft Desk:** Flip across Pages 1–4 (`L`/`R`), press `SELECT` for random pick, verify front sprite + cry update cleanly with zero VRAM/OAM leak on both `A` confirm and `B` cancel, and confirm the starter holds its advertised item.
+2. **Lab Exhibition Scrimmage:** Confirm both win and loss paths heal the player, return cleanly to Birch's Lab without whiteout, award the right Balls/Potion, and set `FLAG_STADIUM_LAB_SCRIMMAGE_DONE` so it runs once.
+3. **Sponsor Drops:** Talk to Birch after reaching `5`, `10`, and `15` caught species and verify each reward triggers exactly once.
+4. **Early Routes & Battle Juice:** Walk Route 101 -> 102 -> 103 confirming BGM shifts (`MUS_ROUTE101`, `MUS_ROUTE104`, `MUS_ROUTE110`), wild sparks trigger zoom+flash intros, and Billy/Allen/Tiana/Rick field their upgraded mini-squads.
+
+## PR #38 — Broadcast Visual Shell, Live Hype Battle Loop & Living Tournament World (`codex/broadcast-shell-hype-loop`)
+- **Broadcast Visual Shell & Studio Lab (`src/battle_bg.c`, `src/fieldmap.c`, `data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`):**
+  - Added `ApplyStadiumBroadcastUIPalette()` reskinning battle textbox slot `BG_PLTT_ID(0)` to deep slate-navy (`RGB(3,6,12)`), electric cyan (`RGB(6,24,31)`), and broadcast gold (`RGB(31,25,6)`) with crisp white text (`RGB(31,31,31)`), plus subtle navy tint on `BG_PLTT_ID(1)` menu frames.
+  - Added `ApplyStadiumMapBroadcastGrade()` in `LoadMapTilesetPalettes()` applying subtle `BlendPalette` color grades (slots `0..12` only, UI/text untouched) to `LittlerootTown`, `Birch's Lab`, `Routes 101-103`, and all 3 `BattleTentLobby` maps.
+  - Turned Birch's Lab `Machine` and `PC` into live Qualifier Studio monitors pulling from `BufferStadiumCircuitTicker` and `BufferStadiumLeaderboard`.
+- **Signature Live Hype Meter & Broadcast Matchup Card (`include/battle.h`, `include/battle_anim.h`, `include/battle_message.h`, `src/battle_anim.c`, `src/battle_script_commands.c`, `src/battle_message.c`):**
+  - Added battle-only `BattleStruct` fields (`stadiumHype`, `stadiumHypePeak`, `stadiumHypeTier`, `stadiumHypeFeverUsed`, `stadiumRecapShown`, `stadiumHypeBonus`) — zero save struct changes — all reset inside `ResetStadiumCameraFX()`.
+  - Hype builds on **Super-Effective (`+15`)**, **Critical Hit (`+20`)**, **KO (`+25`)**, and **clean switch-in (`+10`)** in trainer battles.
+  - **Tiered Payoffs:** `50` (`HEATED`: electric stage flash + callout), `75` (`ELECTRIC`: `SE_APPLAUSE` + 2× post-match bonus multiplier), `100` (`FEVER`, once per match: slim letterbox + Mode 0 scanlines + `SE_EXP_MAX` + `+1 Atk/Sp.Atk` to active player mon, spends down to `40`).
+  - Upgraded `sText_StadiumSquadBannerRanked` to the live Broadcast Matchup Card (`LIVE: No.X vs No.Y (format) / Official Match - No Bag Items!`).
+- **Living Tournament World (`include/constants/battle_string_ids.h`, `include/battle_scripts.h`, `data/battle_scripts_1.s`, `src/field_specials.c`, `data/specials.inc`, 3 Battle Tent lobby scripts):**
+  - Added post-match **Broadcast Recap** (`BattleScript_StadiumRecap` / `STRINGID_STADIUM_RECAP`) awarding `stadiumHypeBonus` (`peak * 10`, or `peak * 20` if `>= 75`) via `AddMoney` and displaying peak Hype, bonus, and next ranked target.
+  - Added shared `Common_EventScript_StadiumLobbyHubMenu` hooked into all 3 Battle Tent Lobby Rules Boards (`Verdanturf`, `Slateport`, `Fallarbor`) offering: **Bracket Viewer**, **Live Circuit Ticker** (May/Brendan, Wally, Wallace driven off existing flags), and **Rank-Gated Circuit Prize Shop** (`Stage 1`, `Stage 2`, `Stage 3-4` `pokemart` lists).
+
+### PR #38 Emulator Checks
+1. **Visual Shell:** Confirm dark slate-navy battle textbox with white text, cyan/gold border, and zero palette leak when exiting to menus or overworld. Check subtle color grading in Littleroot, Birch's Lab, Routes 101-103, and all 3 Battle Tent lobbies.
+2. **Hype Meter:** Trigger SE (`+15`), Crit (`+20`), KO (`+25`), and switch-in (`+10`) in a trainer bout; verify `50` flash, `75` applause, and `100` Fever (`+1 Atk/Sp.Atk`, letterbox, scanline pulse, reset to `40`).
+3. **Post-Match Recap:** Win a Gym/Arena/Cup bout and verify peak Hype, bonus money award, and next target display cleanly, then reset to `0` on the next battle.
+4. **Lobby Hub:** Interact with the Rules Board in Verdanturf, Slateport, and Fallarbor to verify Bracket Viewer, Circuit Ticker, and stage-gated Prize Shop inventory.

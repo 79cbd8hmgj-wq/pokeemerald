@@ -332,6 +332,7 @@ FallarborTown_BattleTentLobby_EventScript_RulesBoard::
 	special ShowStadiumBracketViewer
 	goto_if_eq VAR_RESULT, FALSE, FallarborTown_BattleTentLobby_EventScript_CloseStadiumBracket
 	waitstate
+	call Common_EventScript_StadiumLobbyHubMenu
 FallarborTown_BattleTentLobby_EventScript_CloseStadiumBracket:
 	releaseall
 	end

@@ -930,6 +930,10 @@ static void ApplyStadiumArenaPaletteTint(void)
             tintColor = RGB(10, 24, 30);
             coeff = 5;
             break;
+        case TRAINER_STADIUM_LAB_AIDE:
+            tintColor = RGB(18, 24, 31);
+            coeff = 4;
+            break;
         case TRAINER_STADIUM_VERDANTURF_1:
         case TRAINER_STADIUM_VERDANTURF_2:
             tintColor = RGB(14, 28, 22);
@@ -1006,12 +1010,42 @@ static void ApplyStadiumArenaPaletteTint(void)
     }
 }
 
+static void ApplyStadiumBroadcastUIPalette(void)
+{
+    /* Palette-level Stadium Broadcast grade on BG slots 0 (textbox) and 1 (menu frame).
+     * Text colors (indices 1 & 5) stay crisp white for maximum readability. */
+    u16 *unfad = &gPlttBufferUnfaded[BG_PLTT_ID(0)];
+    u16 *fad = &gPlttBufferFaded[BG_PLTT_ID(0)];
+
+    if (!StadiumPresentationEnabled())
+        return;
+
+    unfad[1] = RGB(31, 31, 31);
+    unfad[3] = RGB(4, 8, 16);
+    unfad[4] = RGB(6, 24, 31);
+    unfad[5] = RGB(31, 31, 31);
+    unfad[8] = RGB(2, 5, 11);
+    unfad[12] = RGB(24, 18, 4);
+    unfad[13] = RGB(31, 25, 6);
+    unfad[14] = RGB(16, 11, 2);
+    unfad[15] = RGB(3, 6, 12);
+
+    CpuCopy16(unfad, fad, PLTT_SIZE_4BPP);
+
+    /* Subtle cool navy tint on menu/border palette slot 1. */
+    BlendPalette(BG_PLTT_ID(1), 16, 4, RGB(4, 9, 18));
+    gPlttBufferFaded[BG_PLTT_ID(1) + 5] = RGB(31, 31, 31);
+    gPlttBufferFaded[BG_PLTT_ID(1) + 7] = RGB(27, 29, 31);
+    CpuCopy16(&gPlttBufferFaded[BG_PLTT_ID(1)], &gPlttBufferUnfaded[BG_PLTT_ID(1)], PLTT_SIZE_4BPP);
+}
+
 void LoadBattleTextboxAndBackground(void)
 {
     LZDecompressVram(gBattleTextboxTiles, (void *)(BG_CHAR_ADDR(0)));
     CopyToBgTilemapBuffer(0, gBattleTextboxTilemap, 0, 0);
     CopyBgTilemapBufferToVram(0);
     LoadCompressedPalette(gBattleTextboxPalette, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
+    ApplyStadiumBroadcastUIPalette();
     LoadBattleMenuWindowGfx();
     DrawMainBattleBackground();
     ApplyStadiumArenaPaletteTint();
@@ -1372,6 +1406,7 @@ bool8 LoadChosenBattleElement(u8 caseId)
         break;
     case 2:
         LoadCompressedPalette(gBattleTextboxPalette, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
+        ApplyStadiumBroadcastUIPalette();
         break;
     case 3:
         if (gBattleTypeFlags & (BATTLE_TYPE_FRONTIER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_EREADER_TRAINER))

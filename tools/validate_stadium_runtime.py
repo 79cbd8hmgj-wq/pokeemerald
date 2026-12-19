@@ -120,6 +120,12 @@ int main(void) {
 ''')
     choreography = function(read("src/battle_anim.c"), "void TriggerStadiumMoveChoreography(u8 attacker, u8 target, u16 move, u8 moveType, u8 power, u8 flags)")
     assert "if (power >= 80 || isSe || isSignature)" in choreography
+    assert "AddStadiumHype" not in hit
+    hp = function(read("src/battle_script_commands.c"), "static void Cmd_datahpupdate(void)")
+    assert hp.index("gBattlescriptCurrInstr += 2;\n\n    // Award") < hp.index("AddStadiumHype")
+    printed = function(read("src/battle_script_commands.c"), "static void Cmd_printstring(void)")
+    assert printed.index("if (!gBattleStruct->stadiumKoPrintPending)") < printed.index("AddStadiumHype(25")
+    assert "gBattleStruct->stadiumKoPrintPending = FALSE;" in printed
 
 
 def test_camera_ram():
@@ -152,7 +158,10 @@ def test_windows():
         s = path.read_text()
         if "special ShowStadiumBracketViewer" in s:
             assert "special ShowStadiumBracketViewer\n\tgoto_if_eq VAR_RESULT, FALSE," in s
-    assert "special ShowStadiumDraftBoard\n\tgoto_if_eq VAR_RESULT, 9," in read("data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc")
+    assert "static EWRAM_DATA bool8 sDraftPreviewActive = FALSE;" in source
+    assert "!= MON_GIVEN_TO_PARTY" in source
+    assert "IndexOfSpritePaletteTag(TAG_NONE) == 0xFF" in source
+    assert "special ShowStadiumDraftBoard\n\tgoto_if_eq VAR_RESULT, 36," in read("data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc")
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@
 #include "link.h"
 #include "menu.h"
 #include "palette.h"
+#include "pokedex.h"
 #include "recorded_battle.h"
 #include "string_util.h"
 #include "strings.h"
@@ -103,12 +104,17 @@ static const u8 sText_WildDefianceSpark[] = _("Its lineage spark flares up!");
 static const u8 sText_HeroicCatchVariant[] = _("Gotcha! A rare lineage\njoined your team!\p");
 static const u8 sText_HeroicCatchSpark[] = _("Gotcha! {B_BUFF1}'s spark\nis yours!\p");
 static const u8 sText_HeroicCatchClutch[] = _("Gotcha! {B_BUFF1} was caught\nin a clutch finish!\p");
+static const u8 sText_HeroicCatchMilestone[] = _("Circuit Dex: {B_BUFF1} / {B_BUFF2} caught!\p");
 static const u8 sText_StadiumSquadBannerBoss[] = _("OFFICIAL MATCH: {B_BUFF1} vs. {B_BUFF2}!\nItems are prohibited!\p");
 static const u8 sText_StadiumSquadBannerTrainer[] = _("MATCH: {B_BUFF1} POKéMON!\p");
-static const u8 sText_AnnouncerFirstKo[] = _("FIRST BLOOD ON THE BOARD!");
-static const u8 sText_AnnouncerMomentum[] = _("MAJOR MOMENTUM SWING!");
-static const u8 sText_AnnouncerComeback[] = _("DOWN TO THE FINAL POKéMON!");
-static const u8 sText_AnnouncerFieldShift[] = _("THE BATTLEFIELD JUST SHIFTED!");
+static const u8 sText_AnnouncerFirstKo[] = _("First strike! Momentum shifts!");
+static const u8 sText_AnnouncerMomentum[] = _("Unstoppable momentum swing!");
+static const u8 sText_AnnouncerComeback[] = _("Final fighter! All on the line!");
+static const u8 sText_AnnouncerFieldShift[] = _("The battlefield just shifted!");
+static const u8 sText_AnnouncerHypeHeated[] = _("HYPE 50! The crowd heats up!");
+static const u8 sText_AnnouncerHypeElectric[] = _("HYPE 75! Electric atmosphere!");
+static const u8 sText_AnnouncerHypeFever[] = _("HYPE MAX! Momentum surge!");
+static const u8 sText_StadiumRecap[] = _("RECAP: Hype {B_BUFF1} (Bonus {B_BUFF2})\nNext: {B_BUFF3}\p");
 static const u8 sText_FieldFlannerySun[] = _("The volcanic arena blazes\nwith harsh sunlight!");
 static const u8 sText_FieldWinonaWind[] = _("High-altitude winds whip\nacross the arena!");
 static const u8 sText_FieldJuanRain[] = _("A sudden downpour floods\nthe Sootopolis arena!");
@@ -118,7 +124,7 @@ static const u8 sText_FieldBiomeEmbers[] = _("Volcanic embers heat the air!");
 static const u8 sText_FieldBiomeIce[] = _("A freezing chill fills the cavern!");
 static const u8 sText_FieldBiomeMist[] = _("An eerie mist shrouds the peak!");
 static const u8 sText_StadiumLeadBond[] = _("{B_SCR_ACTIVE_NAME_WITH_PREFIX} steps up\nwith fierce determination!\p");
-static const u8 sText_StadiumSquadBannerRanked[] = _("No.{B_BUFF1} {B_TRAINER1_NAME} vs No.{B_BUFF2}!\nOFFICIAL MATCH ({B_BUFF3})!\p");
+static const u8 sText_StadiumSquadBannerRanked[] = _("LIVE: No.{B_BUFF1} vs No.{B_BUFF2} ({B_BUFF3})\nOfficial Match - No Bag Items!\p");
 static const u8 sText_StadiumRankUp[] = _("RANK UP! You climbed from\nNo.{B_BUFF1} to No.{B_BUFF2}!\p");
 static const u8 sText_StadiumTierUp[] = _("TIER UP! Welcome to {B_BUFF1}\nCLASS (No.{B_BUFF2})!\p");
 static const u8 sText_StadiumWorldChamp[] = _("WORLD CHAMPION!\nYou are RANK No.1!\p");
@@ -1089,6 +1095,7 @@ const u8 *const gBattleStringsTable[BATTLESTRINGS_COUNT - BATTLESTRINGS_TABLE_ST
     [STRINGID_STADIUM_FIELD_EFFECT - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
     [STRINGID_STADIUM_LEAD_BOND - BATTLESTRINGS_TABLE_START] = sText_StadiumLeadBond,
     [STRINGID_STADIUM_RANK_UP - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
+    [STRINGID_STADIUM_RECAP - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
 };
 
 const u16 gMissStringIds[] =
@@ -2466,6 +2473,23 @@ void BufferStringBattle(u16 stringID)
             stringPtr = sText_WildDefianceFierce;
         break;
     case STRINGID_STADIUM_HEROIC_CATCH:
+        if (gBattleStruct->stadiumHeroicCatch == 4)
+        {
+            u16 caught = GetNationalPokedexCount(FLAG_GET_CAUGHT);
+            u16 nextGate;
+
+            if (caught < 5)       nextGate = 5;
+            else if (caught < 10) nextGate = 10;
+            else if (caught < 15) nextGate = 15;
+            else if (caught < 20) nextGate = 20;
+            else if (caught < 25) nextGate = 25;
+            else                  nextGate = 35;
+
+            ConvertIntToDecimalStringN(gBattleTextBuff1, caught, STR_CONV_MODE_LEFT_ALIGN, 3);
+            ConvertIntToDecimalStringN(gBattleTextBuff2, nextGate, STR_CONV_MODE_LEFT_ALIGN, 2);
+            stringPtr = sText_HeroicCatchMilestone;
+            break;
+        }
         GetMonData(&gEnemyParty[0], MON_DATA_NICKNAME, gBattleTextBuff1);
         StringGet_Nickname(gBattleTextBuff1);
         if (gBattleStruct->stadiumHeroicCatch == 2)
@@ -2569,12 +2593,32 @@ void BufferStringBattle(u16 stringID)
         case STADIUM_ANNOUNCER_COMEBACK:
             stringPtr = sText_AnnouncerComeback;
             break;
+        case STADIUM_ANNOUNCER_HYPE_HEATED:
+            stringPtr = sText_AnnouncerHypeHeated;
+            break;
+        case STADIUM_ANNOUNCER_HYPE_ELECTRIC:
+            stringPtr = sText_AnnouncerHypeElectric;
+            break;
+        case STADIUM_ANNOUNCER_HYPE_FEVER:
+            stringPtr = sText_AnnouncerHypeFever;
+            break;
         case STADIUM_ANNOUNCER_FIELD_SHIFT:
         default:
             stringPtr = sText_AnnouncerFieldShift;
             break;
         }
         break;
+    case STRINGID_STADIUM_RECAP:
+    {
+        u8 nextRank = 0;
+        const u8 *target = GetStadiumNextRankedTarget(&nextRank);
+
+        ConvertIntToDecimalStringN(gBattleTextBuff1, gBattleStruct->stadiumHypePeak, STR_CONV_MODE_LEFT_ALIGN, 3);
+        ConvertIntToDecimalStringN(gBattleTextBuff2, gBattleStruct->stadiumHypeBonus, STR_CONV_MODE_LEFT_ALIGN, 4);
+        StringCopy(gBattleTextBuff3, target);
+        stringPtr = sText_StadiumRecap;
+        break;
+    }
     case STRINGID_STADIUM_FIELD_EFFECT:
         switch (gBattleStruct->stadiumAnnouncerId)
         {

@@ -3244,6 +3244,11 @@ BattleScript_StadiumRankUp::
 	waitmessage 80
 	return
 
+BattleScript_StadiumRecap::
+	printstring STRINGID_STADIUM_RECAP
+	waitmessage B_WAIT_TIME_LONG
+	return
+
 BattleScript_Pausex20::
 	pause B_WAIT_TIME_BRIEF
 	return

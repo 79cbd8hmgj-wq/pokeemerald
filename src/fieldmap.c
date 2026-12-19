@@ -14,6 +14,8 @@
 #include "secret_base.h"
 #include "trainer_hill.h"
 #include "tv.h"
+#include "util.h"
+#include "constants/map_groups.h"
 #include "constants/rgb.h"
 #include "constants/metatile_behaviors.h"
 
@@ -931,11 +933,58 @@ void CopyMapTilesetsToVram(struct MapLayout const *mapLayout)
     }
 }
 
+static void ApplyStadiumMapBroadcastGrade(void)
+{
+    u16 mapId = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+    u16 tintColor = 0;
+    u8 coeff = 0;
+
+    switch (mapId)
+    {
+    case MAP_LITTLEROOT_TOWN:
+        tintColor = RGB(18, 24, 30);
+        coeff = 2;
+        break;
+    case MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB:
+        tintColor = RGB(12, 20, 30);
+        coeff = 3;
+        break;
+    case MAP_ROUTE101:
+    case MAP_ROUTE102:
+    case MAP_ROUTE103:
+        tintColor = RGB(20, 26, 30);
+        coeff = 2;
+        break;
+    case MAP_VERDANTURF_TOWN_BATTLE_TENT_LOBBY:
+        tintColor = RGB(10, 26, 22);
+        coeff = 3;
+        break;
+    case MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY:
+        tintColor = RGB(18, 22, 30);
+        coeff = 3;
+        break;
+    case MAP_FALLARBOR_TOWN_BATTLE_TENT_LOBBY:
+        tintColor = RGB(28, 18, 14);
+        coeff = 3;
+        break;
+    default:
+        return;
+    }
+
+    if (coeff != 0)
+    {
+        /* Grade only world tileset palettes (slots 0..12); leave UI/text slots intact. */
+        BlendPalette(BG_PLTT_ID(0), 13 * 16, coeff, tintColor);
+        CpuCopy16(&gPlttBufferFaded[BG_PLTT_ID(0)], &gPlttBufferUnfaded[BG_PLTT_ID(0)], 13 * PLTT_SIZE_4BPP);
+    }
+}
+
 void LoadMapTilesetPalettes(struct MapLayout const *mapLayout)
 {
     if (mapLayout)
     {
         LoadPrimaryTilesetPalette(mapLayout);
         LoadSecondaryTilesetPalette(mapLayout);
+        ApplyStadiumMapBroadcastGrade();
     }
 }

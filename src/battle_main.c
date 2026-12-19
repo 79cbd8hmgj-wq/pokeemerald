@@ -3682,6 +3682,7 @@ static void BattleIntroPrintWildMonAttacked(void)
             u16 species = GetMonData(&gEnemyParty[0], MON_DATA_SPECIES);
             u16 mapId = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
             u8 fieldEffect = GetStadiumArenaFieldEffect();
+            u8 sparkType = GetMonLineageType(&gEnemyParty[0]);
 
             if (fieldEffect != STADIUM_FIELD_NONE && !gBattleStruct->stadiumFieldEffectShown)
             {
@@ -3694,11 +3695,17 @@ static void BattleIntroPrintWildMonAttacked(void)
                 gBattleStruct->stadiumArenaMoodFrames = 32;
                 PlaySE(SE_EXP_MAX);
                 PlayBGM(MUS_VS_FRONTIER_BRAIN);
+                StartStadiumSpriteZoom(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT), 116, 20);
+                StartStadiumElementalFlash(gSpeciesInfo[species].types[0], 14, 8);
             }
             else
             {
-                if (GetMonLineageType(&gEnemyParty[0]) != TYPE_NONE)
+                if (sparkType != TYPE_NONE)
+                {
                     PlaySE(SE_SHINY);
+                    StartStadiumSpriteZoom(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT), 114, 16);
+                    StartStadiumElementalFlash(sparkType, 12, 6);
+                }
 
                 switch (mapId)
                 {
@@ -3904,7 +3911,8 @@ static void BattleIntroRecordMonsToDex(void)
                 HandleSetPokedexFlag(SpeciesToNationalPokedexNum(gBattleMons[gActiveBattler].species), FLAG_SET_SEEN, gBattleMons[gActiveBattler].personality);
             }
         }
-        if ((gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled() && IsStadiumBossBattle())
+        if ((gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled()
+         && (IsStadiumBossBattle() || gTrainerBattleOpponent_A == TRAINER_STADIUM_LAB_AIDE))
         {
             StartStadiumLetterbox(28, 16);
             StartStadiumWhipPan(1, 34, 18);

@@ -103,6 +103,21 @@ static const u8 sText_WildDefianceSpark[] = _("Its lineage spark flares up!");
 static const u8 sText_HeroicCatchVariant[] = _("Gotcha! A rare lineage\njoined your team!\p");
 static const u8 sText_HeroicCatchSpark[] = _("Gotcha! {B_BUFF1}'s spark\nis yours!\p");
 static const u8 sText_HeroicCatchClutch[] = _("Gotcha! {B_BUFF1} was caught\nin a clutch finish!\p");
+static const u8 sText_StadiumSquadBannerBoss[] = _("OFFICIAL MATCH: {B_BUFF1} vs. {B_BUFF2}!\nItems are prohibited!\p");
+static const u8 sText_StadiumSquadBannerTrainer[] = _("MATCH: {B_BUFF1} POKéMON!\p");
+static const u8 sText_AnnouncerFirstKo[] = _("And the first knockout goes down!");
+static const u8 sText_AnnouncerMomentum[] = _("Unstoppable momentum!");
+static const u8 sText_AnnouncerComeback[] = _("Down to the final POKéMON-\ncan they turn it around?!");
+static const u8 sText_AnnouncerFieldShift[] = _("The battlefield just shifted!");
+static const u8 sText_FieldFlannerySun[] = _("The volcanic arena blazes\nwith harsh sunlight!");
+static const u8 sText_FieldWinonaWind[] = _("High-altitude winds whip\nacross the arena!");
+static const u8 sText_FieldJuanRain[] = _("A sudden downpour floods\nthe Sootopolis arena!");
+static const u8 sText_FieldTateLizaMystic[] = _("A mystic aura hums through\nthe twin arena!");
+static const u8 sText_FieldWattsonCharged[] = _("Static electricity crackles\nacross the arena!");
+static const u8 sText_FieldBiomeEmbers[] = _("Volcanic embers heat the air!");
+static const u8 sText_FieldBiomeIce[] = _("A freezing chill fills the cavern!");
+static const u8 sText_FieldBiomeMist[] = _("An eerie mist shrouds the peak!");
+static const u8 sText_StadiumLeadBond[] = _("{B_SCR_ACTIVE_NAME_WITH_PREFIX} steps up\nwith fierce determination!\p");
 
 struct StadiumTrainerReactions
 {
@@ -1064,6 +1079,10 @@ const u8 *const gBattleStringsTable[BATTLESTRINGS_COUNT - BATTLESTRINGS_TABLE_ST
     [STRINGID_STADIUM_MVP_SPOTLIGHT - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
     [STRINGID_STADIUM_WILD_DEFIANCE - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
     [STRINGID_STADIUM_HEROIC_CATCH - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
+    [STRINGID_STADIUM_SQUAD_BANNER - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
+    [STRINGID_STADIUM_ANNOUNCER - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
+    [STRINGID_STADIUM_FIELD_EFFECT - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
+    [STRINGID_STADIUM_LEAD_BOND - BATTLESTRINGS_TABLE_START] = sText_StadiumLeadBond,
 };
 
 const u16 gMissStringIds[] =
@@ -1453,7 +1472,7 @@ const u8 gText_PkmnIsEvolving[] = _("What?\n{STR_VAR_1} is evolving!");
 const u8 gText_CongratsPkmnEvolved[] = _("Congratulations! Your {STR_VAR_1}\nevolved into {STR_VAR_2}!{WAIT_SE}\p");
 const u8 gText_PkmnStoppedEvolving[] = _("Huh? {STR_VAR_1}\nstopped evolving!\p");
 const u8 gText_EllipsisQuestionMark[] = _("……?\p");
-const u8 gText_WhatWillPkmnDo[] = _("What will\n{B_ACTIVE_NAME_WITH_PREFIX} do?");
+const u8 gText_WhatWillPkmnDo[] = _("Your move,\n{B_ACTIVE_NAME_WITH_PREFIX}!");
 const u8 gText_WhatWillPkmnDo2[] = _("What will\n{B_PLAYER_NAME} do?");
 const u8 gText_WhatWillWallyDo[] = _("What will\nWALLY do?");
 const u8 gText_LinkStandby[] = _("{PAUSE 16}Link standby…");
@@ -2449,6 +2468,82 @@ void BufferStringBattle(u16 stringID)
             stringPtr = sText_HeroicCatchSpark;
         else
             stringPtr = sText_HeroicCatchClutch;
+        break;
+    case STRINGID_STADIUM_SQUAD_BANNER:
+    {
+        u8 i;
+        u8 playerCount = 0;
+        u8 foeCount = 0;
+
+        for (i = 0; i < PARTY_SIZE; i++)
+        {
+            u16 pSpecies = GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG);
+            u16 fSpecies = GetMonData(&gEnemyParty[i], MON_DATA_SPECIES_OR_EGG);
+            if (pSpecies != SPECIES_NONE && pSpecies != SPECIES_EGG)
+                playerCount++;
+            if (fSpecies != SPECIES_NONE && fSpecies != SPECIES_EGG)
+                foeCount++;
+        }
+        if (IsStadiumBossBattle())
+        {
+            ConvertIntToDecimalStringN(gBattleTextBuff1, playerCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+            ConvertIntToDecimalStringN(gBattleTextBuff2, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+            stringPtr = sText_StadiumSquadBannerBoss;
+        }
+        else
+        {
+            ConvertIntToDecimalStringN(gBattleTextBuff1, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+            stringPtr = sText_StadiumSquadBannerTrainer;
+        }
+        break;
+    }
+    case STRINGID_STADIUM_ANNOUNCER:
+        switch (gBattleStruct->stadiumAnnouncerId)
+        {
+        case STADIUM_ANNOUNCER_FIRST_KO:
+            stringPtr = sText_AnnouncerFirstKo;
+            break;
+        case STADIUM_ANNOUNCER_MOMENTUM:
+            stringPtr = sText_AnnouncerMomentum;
+            break;
+        case STADIUM_ANNOUNCER_COMEBACK:
+            stringPtr = sText_AnnouncerComeback;
+            break;
+        case STADIUM_ANNOUNCER_FIELD_SHIFT:
+        default:
+            stringPtr = sText_AnnouncerFieldShift;
+            break;
+        }
+        break;
+    case STRINGID_STADIUM_FIELD_EFFECT:
+        switch (gBattleStruct->stadiumAnnouncerId)
+        {
+        case STADIUM_FIELD_FLANNERY_SUN:
+            stringPtr = sText_FieldFlannerySun;
+            break;
+        case STADIUM_FIELD_WINONA_WIND:
+            stringPtr = sText_FieldWinonaWind;
+            break;
+        case STADIUM_FIELD_JUAN_RAIN:
+            stringPtr = sText_FieldJuanRain;
+            break;
+        case STADIUM_FIELD_TATE_LIZA_MYSTIC:
+            stringPtr = sText_FieldTateLizaMystic;
+            break;
+        case STADIUM_FIELD_WATTSON_CHARGED:
+            stringPtr = sText_FieldWattsonCharged;
+            break;
+        case STADIUM_FIELD_BIOME_EMBERS:
+            stringPtr = sText_FieldBiomeEmbers;
+            break;
+        case STADIUM_FIELD_BIOME_ICE:
+            stringPtr = sText_FieldBiomeIce;
+            break;
+        case STADIUM_FIELD_BIOME_MIST:
+        default:
+            stringPtr = sText_FieldBiomeMist;
+            break;
+        }
         break;
     case STRINGID_USEDMOVE: // Pokémon used a move msg
         ChooseMoveUsedParticle(gBattleTextBuff1); // buff1 doesn't appear in the string, leftover from japanese move names

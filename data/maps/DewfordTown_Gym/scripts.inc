@@ -138,6 +138,9 @@ DewfordTown_Gym_EventScript_Brawly::
 	goto_if_eq VAR_RESULT, TRUE, DewfordTown_Gym_EventScript_BrawlyRematch
 	goto_if_unset FLAG_RECEIVED_TM_BULK_UP, DewfordTown_Gym_EventScript_GiveBulkUp2
 	msgbox DewfordTown_Gym_Text_BrawlyPostBattle, MSGBOX_DEFAULT
+	msgbox Common_Text_GymExhibitionPrompt, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Common_EventScript_GymExhibitionDecline
+	trainerbattle_no_intro TRAINER_BRAWLY_2, Common_Text_GymExhibitionDefeat
 	release
 	end
 

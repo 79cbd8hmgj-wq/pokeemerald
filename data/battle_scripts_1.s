@@ -3227,6 +3227,16 @@ BattleScript_StadiumWildDefiance::
 	waitmessage STADIUM_REACTION_HOLD_FRAMES
 	return
 
+BattleScript_StadiumAnnouncer::
+	printstring STRINGID_STADIUM_ANNOUNCER
+	waitmessage STADIUM_REACTION_HOLD_FRAMES
+	return
+
+BattleScript_StadiumFieldEffect::
+	printstring STRINGID_STADIUM_FIELD_EFFECT
+	waitmessage STADIUM_REACTION_HOLD_FRAMES
+	return
+
 BattleScript_Pausex20::
 	pause B_WAIT_TIME_BRIEF
 	return

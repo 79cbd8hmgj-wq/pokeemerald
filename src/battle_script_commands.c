@@ -1931,6 +1931,40 @@ static bool8 TryQueueStadiumBondBeat(u8 battler)
     return TRUE;
 }
 
+static u8 StadiumCountPlayerMons(void)
+{
+    u8 i;
+    u8 count = 0;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        u16 species = GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG);
+        if (species != SPECIES_NONE && species != SPECIES_EGG && GetMonData(&gPlayerParty[i], MON_DATA_HP) > 0)
+            count++;
+    }
+    return count;
+}
+
+static bool8 TryQueueStadiumAnnouncer(u8 announcerId)
+{
+    u16 turnTag = (u16)(gBattleResults.battleTurnCounter + 1);
+
+    if (!StadiumPresentationEnabled()
+     || (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_SAFARI | BATTLE_TYPE_FIRST_BATTLE))
+     || gBattleResources->battleScriptsStack->size >= ARRAY_COUNT(gBattleResources->battleScriptsStack->ptr)
+     || announcerId >= STADIUM_ANNOUNCER_COUNT
+     || gBattleStruct->stadiumReactionTurn == turnTag
+     || gBattleStruct->stadiumAnnouncerTurn == turnTag)
+        return FALSE;
+
+    gBattleStruct->stadiumAnnouncerTurn = turnTag;
+    gBattleStruct->stadiumAnnouncerId = announcerId;
+    gBattleStruct->stadiumSavedMessageDisplay = gBattleCommunication[MSG_DISPLAY];
+    BattleScriptPushCursor();
+    gBattlescriptCurrInstr = BattleScript_StadiumAnnouncer;
+    return TRUE;
+}
+
 static void Cmd_attackanimation(void)
 {
     if (gBattleControllerExecFlags)
@@ -2440,9 +2474,26 @@ static void Cmd_printstring(void)
          && TryQueueStadiumBondBeat(gBattlerAttacker))
             return;
 
+        if (var == STRINGID_SWITCHINMON
+         && StadiumPresentationEnabled()
+         && gBattleMons[gBattleScripting.battler].hp > 0
+         && gBattleMons[gBattleScripting.battler].hp * 4 <= gBattleMons[gBattleScripting.battler].maxHP)
+        {
+            PlaySE(SE_PIN);
+        }
+
+        if ((var == STRINGID_STARTEDTORAIN
+          || var == STRINGID_SUNLIGHTGOTBRIGHT
+          || var == STRINGID_SANDSTORMBREWED
+          || var == STRINGID_STARTEDHAIL)
+         && TryQueueStadiumAnnouncer(STADIUM_ANNOUNCER_FIELD_SHIFT))
+            return;
+
         if ((var == STRINGID_ATTACKERFAINTED && GetBattlerSide(gBattlerAttacker) == B_SIDE_OPPONENT)
          || (var == STRINGID_TARGETFAINTED && GetBattlerSide(gBattlerTarget) == B_SIDE_OPPONENT))
         {
+            gBattleStruct->stadiumPlayerKoStreak++;
+
             if (IsStadiumBossBattle())
             {
                 u8 mvpBattler = (GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER) ? gBattlerAttacker : GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
@@ -2471,6 +2522,40 @@ static void Cmd_printstring(void)
             {
                 u8 mvpBattler = (GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER) ? gBattlerAttacker : GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
                 if (TryQueueStadiumBondBeat(mvpBattler))
+                    return;
+            }
+
+            if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+            {
+                if (!gBattleStruct->stadiumFirstKoAnnounced)
+                {
+                    gBattleStruct->stadiumFirstKoAnnounced = TRUE;
+                    if (TryQueueStadiumAnnouncer(STADIUM_ANNOUNCER_FIRST_KO))
+                        return;
+                }
+                if (gBattleStruct->stadiumPlayerKoStreak >= 2
+                 && TryQueueStadiumAnnouncer(STADIUM_ANNOUNCER_MOMENTUM))
+                    return;
+                if (StadiumCountOpponentMons() == 1
+                 && TryQueueStadiumAnnouncer(STADIUM_ANNOUNCER_COMEBACK))
+                    return;
+            }
+        }
+        else if ((var == STRINGID_ATTACKERFAINTED && GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER)
+              || (var == STRINGID_TARGETFAINTED && GetBattlerSide(gBattlerTarget) == B_SIDE_PLAYER))
+        {
+            gBattleStruct->stadiumPlayerKoStreak = 0;
+
+            if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+            {
+                if (!gBattleStruct->stadiumFirstKoAnnounced)
+                {
+                    gBattleStruct->stadiumFirstKoAnnounced = TRUE;
+                    if (TryQueueStadiumAnnouncer(STADIUM_ANNOUNCER_FIRST_KO))
+                        return;
+                }
+                if (StadiumCountPlayerMons() == 1
+                 && TryQueueStadiumAnnouncer(STADIUM_ANNOUNCER_COMEBACK))
                     return;
             }
         }
@@ -7602,7 +7687,12 @@ static void Cmd_statbuffchange(void)
 {
     const u8 *jumpPtr = T1_READ_PTR(gBattlescriptCurrInstr + 2);
     if (ChangeStatBuffs(gBattleScripting.statChanger & 0xF0, GET_STAT_BUFF_ID(gBattleScripting.statChanger), gBattlescriptCurrInstr[1], jumpPtr) == STAT_CHANGE_WORKED)
+    {
+        if (StadiumPresentationEnabled() && !(gHitMarker & HITMARKER_NO_ANIMATIONS)
+         && ((gBattleScripting.statChanger & 0x70) >> 4) >= 2)
+            PlaySE(SE_PIN);
         gBattlescriptCurrInstr += 6;
+    }
 }
 
 // Haze

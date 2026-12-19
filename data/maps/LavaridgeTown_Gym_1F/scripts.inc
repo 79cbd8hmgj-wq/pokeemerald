@@ -49,6 +49,9 @@ LavaridgeTown_Gym_1F_EventScript_Flannery::
 	goto_if_eq VAR_RESULT, TRUE, LavaridgeTown_Gym_1F_EventScript_FlanneryRematch
 	goto_if_unset FLAG_RECEIVED_TM_OVERHEAT, LavaridgeTown_Gym_1F_EventScript_GiveOverheat2
 	msgbox LavaridgeTown_Gym_1F_Text_FlanneryPostBattle, MSGBOX_DEFAULT
+	msgbox Common_Text_GymExhibitionPrompt, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Common_EventScript_GymExhibitionDecline
+	trainerbattle_no_intro TRAINER_FLANNERY_2, Common_Text_GymExhibitionDefeat
 	release
 	end
 

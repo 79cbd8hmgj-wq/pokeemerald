@@ -46,6 +46,8 @@ extern const u8 BattleScript_StadiumMvpSpotlight[];
 extern const u8 BattleScript_StadiumMvpAndHeal[];
 extern const u8 BattleScript_StadiumWildDefiance[];
 extern const u8 BattleScript_StadiumHeroicCatch[];
+extern const u8 BattleScript_StadiumAnnouncer[];
+extern const u8 BattleScript_StadiumFieldEffect[];
 extern const u8 BattleScript_ActionSelectionItemsProhibited[];
 extern const u8 BattleScript_StadiumPostBattleHeal[];
 extern const u8 BattleScript_Pausex20[];

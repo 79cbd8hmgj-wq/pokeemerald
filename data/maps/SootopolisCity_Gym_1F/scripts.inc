@@ -86,6 +86,9 @@ SootopolisCity_Gym_1F_EventScript_Juan::
 	goto_if_unset FLAG_RECEIVED_TM_WATER_PULSE, SootopolisCity_Gym_1F_EventScript_GiveWaterPulse2
 	goto_if_unset FLAG_BADGE06_GET, SootopolisCity_Gym_1F_EventScript_GoGetFortreeBadge
 	msgbox SootopolisCity_Gym_1F_Text_JuanPostBattle, MSGBOX_DEFAULT
+	msgbox Common_Text_GymExhibitionPrompt, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Common_EventScript_GymExhibitionDecline
+	trainerbattle_no_intro TRAINER_JUAN_2, Common_Text_GymExhibitionDefeat
 	release
 	end
 

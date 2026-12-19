@@ -1497,13 +1497,64 @@ static void MoveSelectionDisplayMoveType(void)
 {
     u8 *txtPtr;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleBufferA[gActiveBattler][4]);
+    u16 move = moveInfo->moves[gMoveSelectionCursor[gActiveBattler]];
+    u8 moveType = gBattleMoves[move].type;
+    const u8 *prefix = gText_MoveInterfaceType;
 
-    txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfaceType);
+    if (!(gBattleTypeFlags & BATTLE_TYPE_DOUBLE) && gBattleMoves[move].power > 0)
+    {
+        static const u8 sText_EffSuper[] = _("2x/");
+        static const u8 sText_EffWeak[] = _("WK/");
+        static const u8 sText_EffImmune[] = _("0x/");
+        u8 target = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+
+        if (gBattleMons[target].hp > 0)
+        {
+            u8 type1 = gBattleMons[target].types[0];
+            u8 type2 = gBattleMons[target].types[1];
+            u8 superCount = 0;
+            u8 weakCount = 0;
+            bool8 immune = FALSE;
+            u16 i = 0;
+
+            while (gTypeEffectiveness[i] != TYPE_ENDTABLE)
+            {
+                u8 atk = gTypeEffectiveness[i];
+                u8 def = gTypeEffectiveness[i + 1];
+                u8 mod = gTypeEffectiveness[i + 2];
+
+                if (atk == TYPE_FORESIGHT)
+                {
+                    i += 3;
+                    continue;
+                }
+                if (atk == moveType && (def == type1 || (type2 != type1 && def == type2)))
+                {
+                    if (mod == TYPE_MUL_NO_EFFECT)
+                        immune = TRUE;
+                    else if (mod == TYPE_MUL_SUPER_EFFECTIVE)
+                        superCount++;
+                    else if (mod == TYPE_MUL_NOT_EFFECTIVE)
+                        weakCount++;
+                }
+                i += 3;
+            }
+
+            if (immune)
+                prefix = sText_EffImmune;
+            else if (superCount > weakCount)
+                prefix = sText_EffSuper;
+            else if (weakCount > superCount)
+                prefix = sText_EffWeak;
+        }
+    }
+
+    txtPtr = StringCopy(gDisplayedStringBattle, prefix);
     *(txtPtr)++ = EXT_CTRL_CODE_BEGIN;
     *(txtPtr)++ = EXT_CTRL_CODE_FONT;
     *(txtPtr)++ = FONT_NORMAL;
 
-    StringCopy(txtPtr, gTypeNames[gBattleMoves[moveInfo->moves[gMoveSelectionCursor[gActiveBattler]]].type]);
+    StringCopy(txtPtr, gTypeNames[moveType]);
     BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_TYPE);
 }
 

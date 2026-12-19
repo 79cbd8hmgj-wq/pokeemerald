@@ -22,6 +22,9 @@ FortreeCity_Gym_EventScript_Winona::
 	goto_if_eq VAR_RESULT, TRUE, FortreeCity_Gym_EventScript_WinonaRematch
 	goto_if_unset FLAG_RECEIVED_TM_AERIAL_ACE, FortreeCity_Gym_EventScript_GiveAerialAce2
 	msgbox FortreeCity_Gym_Text_WinonaPostBattle, MSGBOX_DEFAULT
+	msgbox Common_Text_GymExhibitionPrompt, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Common_EventScript_GymExhibitionDecline
+	trainerbattle_no_intro TRAINER_WINONA_2, Common_Text_GymExhibitionDefeat
 	release
 	end
 

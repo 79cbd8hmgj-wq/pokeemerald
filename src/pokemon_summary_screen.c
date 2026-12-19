@@ -3105,6 +3105,7 @@ static void PrintMonOTID(void)
 
 static const u8 sText_LineageSpark[] = _("[S] Spark: ");
 static const u8 sText_LineageVariantBadge[] = _("[V] VARIANT");
+static const u8 sText_PartnerAceBadge[] = _("[ACE] PARTNER");
 static const u8 sText_LineageFighting[] = _("FIGHTING");
 static const u8 sText_LineageElectric[] = _("ELECTRIC");
 static const u8 sText_LineagePsychic[] = _("PSYCHIC");
@@ -3128,16 +3129,19 @@ static void PrintMonAbilityName(void)
     u8 ability = GetAbilityBySpecies(sMonSummaryScreen->summary.species, sMonSummaryScreen->summary.abilityNum);
     u8 type = GetMonLineageType(&sMonSummaryScreen->currentMon);
     bool8 isVariant = IsLineageVariantSpecies(sMonSummaryScreen->summary.species);
+    bool8 isAcePartner = (GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_FRIENDSHIP) >= 220);
     u8 windowId = AddWindowFromTemplateList(sPageInfoTemplate, PSS_DATA_WINDOW_INFO_ABILITY);
-    if (IsValidLineageType(type) || isVariant)
+    if (IsValidLineageType(type) || isVariant || isAcePartner)
     {
         u8 label[24];
         u8 font = FONT_SMALL_NARROW;
         u32 x;
         if (IsValidLineageType(type))
             BufferLineageSpark(label, type);
-        else
+        else if (isVariant)
             StringCopy(label, sText_LineageVariantBadge);
+        else
+            StringCopy(label, sText_PartnerAceBadge);
         x = GetStringRightAlignXOffset(font, label, 144);
         AddTextPrinterParameterized4(windowId, font, 0, 1, 0, 0, sTextColors[1], 0, gAbilityNames[ability]);
         AddTextPrinterParameterized4(windowId, font, x, 1, 0, 0, sTextColors[2], 0, label);

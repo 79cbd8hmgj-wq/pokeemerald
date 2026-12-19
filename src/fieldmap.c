@@ -1,5 +1,6 @@
 #include "global.h"
 #include "battle_pyramid.h"
+#include "battle_util.h"
 #include "bg.h"
 #include "fieldmap.h"
 #include "fldeff.h"
@@ -960,9 +961,19 @@ static void ApplyStadiumMapBroadcastGrade(void)
         coeff = 3;
         break;
     case MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY:
-        tintColor = RGB(18, 22, 30);
+    {
+        u8 stage = GetStadiumCircuitStage();
+        if (stage >= 4)
+            tintColor = RGB(31, 26, 12);
+        else if (stage == 3)
+            tintColor = RGB(28, 16, 14);
+        else if (stage == 2)
+            tintColor = RGB(10, 22, 31);
+        else
+            tintColor = RGB(18, 22, 30);
         coeff = 3;
         break;
+    }
     case MAP_FALLARBOR_TOWN_BATTLE_TENT_LOBBY:
         tintColor = RGB(28, 18, 14);
         coeff = 3;

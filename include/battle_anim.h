@@ -52,8 +52,14 @@ extern u16 gAnimBattlerSpecies[MAX_BATTLERS_COUNT];
 extern u8 gAnimCustomPanning;
 
 s16 GetStadiumImpactShake(void);
+s16 GetStadiumCameraOffsetX(void);
 void StartStadiumCameraShake(u8 frames, u8 strength);
 void StartStadiumConfettiBurst(u8 count);
+void StartStadiumLetterbox(u16 holdFrames, u8 barHeight);
+void StartStadiumWhipPan(s8 dirX, u8 frames, u8 strength);
+void StartStadiumSpriteZoom(u8 battlerId, u16 scalePct, u16 holdFrames);
+void StartStadiumScanlineAccent(u8 mode, u16 frames);
+void ResetStadiumCameraFX(void);
 void ApplyStadiumImpactPalette(void);
 
 void ClearBattleAnimationVars(void);

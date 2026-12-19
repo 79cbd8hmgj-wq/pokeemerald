@@ -9,6 +9,7 @@
 #include "dma3.h"
 #include "gpu_regs.h"
 #include "graphics.h"
+#include "scanline_effect.h"
 #include "main.h"
 #include "m4a.h"
 #include "palette.h"
@@ -200,6 +201,399 @@ void StartStadiumConfettiBurst(u8 count)
         {
             gTasks[taskId].data[1 + i] = MAX_SPRITES;
         }
+    }
+}
+
+/* =========================================================================
+ * PR #32 Broadcast Camera Pass: Letterbox, Whip-Pan, Affine Zoom & H-Blank
+ * All state lives in temporary static/task RAM; zero save struct impact.
+ * ========================================================================= */
+static s16 sStadiumWhipPanX = 0;
+static u16 sSavedWin0H = 0;
+static u16 sSavedWin0V = 0;
+static u16 sSavedWin1H = 0;
+static u16 sSavedWin1V = 0;
+static u16 sSavedWinIn = 0;
+static u16 sSavedWinOut = 0;
+static u16 sSavedDispCnt = 0;
+static bool8 sLetterboxActive = FALSE;
+
+static u8 sZoomSpriteId = MAX_SPRITES;
+static u8 sZoomMatrixNum = 0xFF;
+
+static u8 sScanlineMode = 0;
+static u16 sScanlinePhase = 0;
+static bool8 sScanlineActive = FALSE;
+static bool8 sScanlineOwnedHBlank = FALSE;
+
+s16 GetStadiumCameraOffsetX(void)
+{
+    return sStadiumWhipPanX;
+}
+
+static void RestoreStadiumLetterboxRegs(void)
+{
+    if (!sLetterboxActive)
+        return;
+
+    gBattle_WIN0H = sSavedWin0H;
+    gBattle_WIN0V = sSavedWin0V;
+    gBattle_WIN1H = sSavedWin1H;
+    gBattle_WIN1V = sSavedWin1V;
+    SetGpuReg(REG_OFFSET_WIN0H, sSavedWin0H);
+    SetGpuReg(REG_OFFSET_WIN0V, sSavedWin0V);
+    SetGpuReg(REG_OFFSET_WIN1H, sSavedWin1H);
+    SetGpuReg(REG_OFFSET_WIN1V, sSavedWin1V);
+    SetGpuReg(REG_OFFSET_WININ, sSavedWinIn);
+    SetGpuReg(REG_OFFSET_WINOUT, sSavedWinOut);
+    SetGpuReg(REG_OFFSET_DISPCNT, sSavedDispCnt);
+    sLetterboxActive = FALSE;
+}
+
+static void Task_StadiumLetterbox(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    s16 phase = data[0];
+    s16 curH = data[1];
+    s16 targetH = data[2];
+    s16 hold = data[3];
+
+    if (phase == 0)
+    {
+        curH += 2;
+        if (curH >= targetH)
+        {
+            curH = targetH;
+            data[0] = 1;
+        }
+    }
+    else if (phase == 1)
+    {
+        if (--hold <= 0)
+            data[0] = 2;
+        data[3] = hold;
+    }
+    else
+    {
+        curH -= 2;
+        if (curH <= 0)
+        {
+            RestoreStadiumLetterboxRegs();
+            DestroyTask(taskId);
+            return;
+        }
+    }
+
+    data[1] = curH;
+    gBattle_WIN0H = WIN_RANGE(0, DISPLAY_WIDTH);
+    gBattle_WIN0V = WIN_RANGE(curH, DISPLAY_HEIGHT - curH);
+    SetGpuReg(REG_OFFSET_WIN0H, gBattle_WIN0H);
+    SetGpuReg(REG_OFFSET_WIN0V, gBattle_WIN0V);
+}
+
+void StartStadiumLetterbox(u16 holdFrames, u8 barHeight)
+{
+    u8 taskId;
+
+    if (sLetterboxActive || FuncIsActiveTask(Task_StadiumLetterbox))
+        return;
+    if (barHeight < 8)
+        barHeight = 8;
+    if (barHeight > 24)
+        barHeight = 24;
+
+    taskId = CreateTask(Task_StadiumLetterbox, 78);
+    if (taskId == TASK_NONE)
+        return;
+
+    sSavedWin0H = gBattle_WIN0H;
+    sSavedWin0V = gBattle_WIN0V;
+    sSavedWin1H = gBattle_WIN1H;
+    sSavedWin1V = gBattle_WIN1V;
+    sSavedWinIn = GetGpuReg(REG_OFFSET_WININ);
+    sSavedWinOut = GetGpuReg(REG_OFFSET_WINOUT);
+    sSavedDispCnt = GetGpuReg(REG_OFFSET_DISPCNT);
+    sLetterboxActive = TRUE;
+
+    SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_ALL);
+    SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG0);
+    SetGpuReg(REG_OFFSET_DISPCNT, sSavedDispCnt | DISPCNT_WIN0_ON);
+
+    gTasks[taskId].data[0] = 0;
+    gTasks[taskId].data[1] = 0;
+    gTasks[taskId].data[2] = barHeight;
+    gTasks[taskId].data[3] = holdFrames;
+}
+
+static void Task_StadiumWhipPan(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    s16 frame = data[0];
+    s16 total = data[1];
+    s16 maxOffset = data[2];
+    s16 half;
+    s16 offset;
+
+    if (frame >= total)
+    {
+        sStadiumWhipPanX = 0;
+        DestroyTask(taskId);
+        return;
+    }
+
+    half = total >> 1;
+    if (half <= 0)
+        half = 1;
+
+    if (frame < half)
+        offset = (maxOffset * (frame + 1)) / half;
+    else
+        offset = (maxOffset * (total - frame)) / half;
+
+    sStadiumWhipPanX = offset;
+    data[0] = frame + 1;
+}
+
+void StartStadiumWhipPan(s8 dirX, u8 frames, u8 strength)
+{
+    u8 taskId;
+    s16 maxOffset;
+
+    if (FuncIsActiveTask(Task_StadiumWhipPan))
+        return;
+    if (dirX == 0 || frames < 4)
+        return;
+    if (strength > 24)
+        strength = 24;
+
+    taskId = CreateTask(Task_StadiumWhipPan, 79);
+    if (taskId == TASK_NONE)
+        return;
+
+    maxOffset = (dirX > 0) ? (s16)strength : (s16)(-strength);
+    gTasks[taskId].data[0] = 0;
+    gTasks[taskId].data[1] = frames;
+    gTasks[taskId].data[2] = maxOffset;
+}
+
+static void RestoreStadiumSpriteZoom(void)
+{
+    if (sZoomSpriteId < MAX_SPRITES && gSprites[sZoomSpriteId].inUse)
+    {
+        if (sZoomMatrixNum != 0xFF)
+            SetOamMatrix(sZoomMatrixNum, 0x100, 0, 0, 0x100);
+        gSprites[sZoomSpriteId].oam.affineMode = ST_OAM_AFFINE_OFF;
+        gSprites[sZoomSpriteId].oam.matrixNum = 0;
+    }
+    if (sZoomMatrixNum != 0xFF)
+    {
+        FreeOamMatrix(sZoomMatrixNum);
+        sZoomMatrixNum = 0xFF;
+    }
+    sZoomSpriteId = MAX_SPRITES;
+}
+
+static void Task_StadiumSpriteZoom(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    s16 phase = data[0];
+    s16 curInv = data[1];
+    s16 targetInv = data[2];
+    s16 hold = data[3];
+
+    if (sZoomSpriteId >= MAX_SPRITES || !gSprites[sZoomSpriteId].inUse || sZoomMatrixNum == 0xFF)
+    {
+        RestoreStadiumSpriteZoom();
+        DestroyTask(taskId);
+        return;
+    }
+
+    if (phase == 0)
+    {
+        curInv -= 10;
+        if (curInv <= targetInv)
+        {
+            curInv = targetInv;
+            data[0] = 1;
+        }
+    }
+    else if (phase == 1)
+    {
+        if (--hold <= 0)
+            data[0] = 2;
+        data[3] = hold;
+    }
+    else
+    {
+        curInv += 10;
+        if (curInv >= 0x100)
+        {
+            RestoreStadiumSpriteZoom();
+            DestroyTask(taskId);
+            return;
+        }
+    }
+
+    data[1] = curInv;
+    SetOamMatrix(sZoomMatrixNum, (u16)curInv, 0, 0, (u16)curInv);
+}
+
+void StartStadiumSpriteZoom(u8 battlerId, u16 scalePct, u16 holdFrames)
+{
+    u8 spriteId;
+    u8 matrixNum;
+    u8 taskId;
+    s16 targetInv;
+
+    if (FuncIsActiveTask(Task_StadiumSpriteZoom) || sZoomMatrixNum != 0xFF)
+        return;
+    if (battlerId >= gBattlersCount)
+        return;
+
+    spriteId = gBattlerSpriteIds[battlerId];
+    if (spriteId >= MAX_SPRITES || !gSprites[spriteId].inUse)
+        return;
+    if (gSprites[spriteId].oam.affineMode != ST_OAM_AFFINE_OFF)
+        return;
+
+    if (scalePct < 105)
+        scalePct = 105;
+    if (scalePct > 125)
+        scalePct = 125;
+
+    matrixNum = AllocOamMatrix();
+    if (matrixNum == 0xFF)
+        return;
+
+    taskId = CreateTask(Task_StadiumSpriteZoom, 81);
+    if (taskId == TASK_NONE)
+    {
+        FreeOamMatrix(matrixNum);
+        return;
+    }
+
+    targetInv = (s16)((256 * 100) / scalePct);
+    sZoomSpriteId = spriteId;
+    sZoomMatrixNum = matrixNum;
+    gSprites[spriteId].oam.affineMode = ST_OAM_AFFINE_NORMAL;
+    gSprites[spriteId].oam.matrixNum = matrixNum;
+    SetOamMatrix(matrixNum, 0x100, 0, 0, 0x100);
+
+    gTasks[taskId].data[0] = 0;
+    gTasks[taskId].data[1] = 0x100;
+    gTasks[taskId].data[2] = targetInv;
+    gTasks[taskId].data[3] = holdFrames;
+}
+
+static void HBlankCB_StadiumScanline(void)
+{
+    u16 vcount = REG_VCOUNT;
+    s16 baseX = gBattle_BG3_X - GetStadiumImpactShake() + sStadiumWhipPanX;
+    s16 wave;
+
+    if (vcount >= DISPLAY_HEIGHT)
+        return;
+
+    if (sScanlineMode == 0)
+    {
+        wave = ((vcount + sScanlinePhase) & 2) ? 2 : -2;
+        REG_BG3HOFS = (u16)(baseX + wave);
+    }
+    else if (vcount >= 80)
+    {
+        s16 depth = (s16)((vcount - 80) >> 4);
+        wave = ((sScanlinePhase & 8) ? depth : -depth) >> 1;
+        REG_BG3HOFS = (u16)(baseX + wave);
+    }
+    else
+    {
+        REG_BG3HOFS = (u16)baseX;
+    }
+}
+
+static void StopStadiumScanlineAccent(void)
+{
+    if (!sScanlineActive)
+        return;
+
+    SetHBlankCallback(NULL);
+    if (sScanlineOwnedHBlank)
+    {
+        DisableInterrupts(INTR_FLAG_HBLANK);
+        sScanlineOwnedHBlank = FALSE;
+    }
+    SetGpuReg(REG_OFFSET_BG3HOFS, (u16)(gBattle_BG3_X + sStadiumWhipPanX));
+    SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y);
+    sScanlineActive = FALSE;
+}
+
+static void Task_StadiumScanlineAccent(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+
+    sScanlinePhase++;
+    if (--data[0] <= 0)
+    {
+        StopStadiumScanlineAccent();
+        DestroyTask(taskId);
+    }
+}
+
+void StartStadiumScanlineAccent(u8 mode, u16 frames)
+{
+    u8 taskId;
+
+    if (sScanlineActive || FuncIsActiveTask(Task_StadiumScanlineAccent))
+        return;
+    if (gScanlineEffect.state != 0 || frames == 0)
+        return;
+
+    taskId = CreateTask(Task_StadiumScanlineAccent, 82);
+    if (taskId == TASK_NONE)
+        return;
+
+    sScanlineMode = mode;
+    sScanlinePhase = 0;
+    sScanlineActive = TRUE;
+    sScanlineOwnedHBlank = TRUE;
+    gTasks[taskId].data[0] = frames;
+    SetHBlankCallback(HBlankCB_StadiumScanline);
+    EnableInterrupts(INTR_FLAG_HBLANK);
+}
+
+void ResetStadiumCameraFX(void)
+{
+    u8 taskId;
+
+    taskId = FindTaskIdByFunc(Task_StadiumLetterbox);
+    if (taskId != TASK_NONE)
+        DestroyTask(taskId);
+    RestoreStadiumLetterboxRegs();
+
+    taskId = FindTaskIdByFunc(Task_StadiumWhipPan);
+    if (taskId != TASK_NONE)
+        DestroyTask(taskId);
+    sStadiumWhipPanX = 0;
+
+    taskId = FindTaskIdByFunc(Task_StadiumSpriteZoom);
+    if (taskId != TASK_NONE)
+        DestroyTask(taskId);
+    RestoreStadiumSpriteZoom();
+
+    taskId = FindTaskIdByFunc(Task_StadiumScanlineAccent);
+    if (taskId != TASK_NONE)
+        DestroyTask(taskId);
+    StopStadiumScanlineAccent();
+
+    gBattle_BG3_X = 0;
+    gBattle_BG3_Y = 0;
+    SetGpuReg(REG_OFFSET_BG3HOFS, 0);
+    SetGpuReg(REG_OFFSET_BG3VOFS, 0);
+    if (gBattleStruct != NULL)
+    {
+        gBattleStruct->stadiumImpactFrames = 0;
+        gBattleStruct->stadiumImpactDarken = FALSE;
+        gBattleStruct->stadiumArenaMoodFrames = 0;
     }
 }
 

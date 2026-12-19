@@ -1905,16 +1905,7 @@ static void FreeRestoreBattleData(void)
     gMain.callback1 = gPreBattleCallback1;
     gScanlineEffect.state = 3;
     gMain.inBattle = FALSE;
-    gBattle_BG3_X = 0;
-    gBattle_BG3_Y = 0;
-    SetGpuReg(REG_OFFSET_BG3HOFS, 0);
-    SetGpuReg(REG_OFFSET_BG3VOFS, 0);
-    if (gBattleStruct != NULL)
-    {
-        gBattleStruct->stadiumImpactFrames = 0;
-        gBattleStruct->stadiumImpactDarken = FALSE;
-        gBattleStruct->stadiumArenaMoodFrames = 0;
-    }
+    ResetStadiumCameraFX();
     ZeroEnemyPartyMons();
     m4aSongNumStop(SE_LOW_HEALTH);
     FreeMonSpritesGfx();
@@ -2125,7 +2116,7 @@ void VBlankCB_Battle(void)
     SetGpuReg(REG_OFFSET_BG1VOFS, gBattle_BG1_Y);
     SetGpuReg(REG_OFFSET_BG2HOFS, gBattle_BG2_X);
     SetGpuReg(REG_OFFSET_BG2VOFS, gBattle_BG2_Y);
-    SetGpuReg(REG_OFFSET_BG3HOFS, gBattle_BG3_X - GetStadiumImpactShake());
+    SetGpuReg(REG_OFFSET_BG3HOFS, gBattle_BG3_X - GetStadiumImpactShake() + GetStadiumCameraOffsetX());
     SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y + (GetStadiumImpactShake() >> 1));
     SetGpuReg(REG_OFFSET_WIN0H, gBattle_WIN0H);
     SetGpuReg(REG_OFFSET_WIN0V, gBattle_WIN0V);
@@ -3913,6 +3904,12 @@ static void BattleIntroRecordMonsToDex(void)
                 HandleSetPokedexFlag(SpeciesToNationalPokedexNum(gBattleMons[gActiveBattler].species), FLAG_SET_SEEN, gBattleMons[gActiveBattler].personality);
             }
         }
+        if ((gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled() && IsStadiumBossBattle())
+        {
+            StartStadiumLetterbox(28, 16);
+            StartStadiumWhipPan(1, 34, 18);
+            StartStadiumScanlineAccent(1, 34);
+        }
         gBattleMainFunc = BattleIntroPrintPlayerSendsOut;
     }
 }
@@ -5485,16 +5482,7 @@ static void ReturnFromBattleToOverworld(void)
 
     gSpecialVar_Result = gBattleOutcome;
     gMain.inBattle = FALSE;
-    gBattle_BG3_X = 0;
-    gBattle_BG3_Y = 0;
-    SetGpuReg(REG_OFFSET_BG3HOFS, 0);
-    SetGpuReg(REG_OFFSET_BG3VOFS, 0);
-    if (gBattleStruct != NULL)
-    {
-        gBattleStruct->stadiumImpactFrames = 0;
-        gBattleStruct->stadiumImpactDarken = FALSE;
-        gBattleStruct->stadiumArenaMoodFrames = 0;
-    }
+    ResetStadiumCameraFX();
     gMain.callback1 = gPreBattleCallback1;
 
     if (gBattleTypeFlags & BATTLE_TYPE_ROAMER)

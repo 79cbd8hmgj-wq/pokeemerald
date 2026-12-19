@@ -65,3 +65,24 @@ The draft board layout is compacted to stay within 396 allocated field tiles;
 verify all four pages, preview visibility, long species names and hints in an
 emulator. Verify Hype and recap across interrupted KO messages and with animations
 off. The Lab scrimmage is retained unchanged pending an actual playthrough.
+
+## Reconciliation with master bcae52d9 (uploaded job 136554124497)
+
+The Port Console introduced a pointer array initialized by `_()` game-text byte
+arrays. agbcc treats those scalar pointer initializers as invalid, producing
+hundreds of warnings promoted to errors. Store the 15 labels as an 18-byte-wide
+array of encoded strings instead. Preserve the latest Drome rank, encounter and
+Arc Mutator changes; keep the Arc 1 +5 Hype bonus on damage application, not
+on repeated animation instructions. Repair the Port Console window allocation,
+initialization/task failure guard and new Hub Draft wait-state guard. Move the
+Mauville arrival off Wally's spawn to the unobstructed tile (8, 8); validate
+all 15 destination map bounds, collision bits and object/warp exclusions.
+Initialize the default whiteout location in Slateport, because the new opening
+skips the vanilla home sequence that used to set it.
+
+The previous fixes remain unmerged on master; this merge brings them forward
+without changing persistent save structure or species IDs. Emulator verification
+is needed for the Drome new-game opening, draft retry, Port Console travel,
+whiteout and return route, plus the prior runtime checklist. The Port Console
+currently lives at the three Tent boards; a general return-to-Drome option from
+Hoenn outside those boards remains a UX/progression issue to address separately.

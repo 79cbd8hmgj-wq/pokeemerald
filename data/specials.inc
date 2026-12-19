@@ -552,3 +552,4 @@ gSpecials::
 	def_special CheckStadiumSponsorDrop
 	def_special GetStadiumCircuitStageSpecial
 	def_special BufferStadiumCircuitTicker
+	def_special ShowStadiumCharterMenu

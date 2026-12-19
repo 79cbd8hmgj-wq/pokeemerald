@@ -1368,18 +1368,18 @@ const u8 *GetStadiumNextRankedTarget(u8 *outRank)
     bool8 hasLineageOrFallarbor = (FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED) || FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED));
 
     if (!FlagGet(FLAG_BADGE01_GET)) { if (outRank) *outRank = 78; return sTargetRoxanne; }
-    if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED)) { if (outRank) *outRank = 52; return sTargetVerdanturf; }
-    if (!FlagGet(FLAG_BADGE02_GET)) { if (outRank) *outRank = 68; return sTargetBrawly; }
-    if (!FlagGet(FLAG_BADGE03_GET)) { if (outRank) *outRank = 58; return sTargetWattson; }
+    if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED)) { if (outRank) *outRank = 68; return sTargetVerdanturf; }
+    if (!FlagGet(FLAG_BADGE02_GET)) { if (outRank) *outRank = 60; return sTargetBrawly; }
+    if (!FlagGet(FLAG_BADGE03_GET)) { if (outRank) *outRank = 54; return sTargetWattson; }
     if (!FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED)) { if (outRank) *outRank = 50; return sTargetRookieCup; }
-    if (!FlagGet(FLAG_BADGE04_GET)) { if (outRank) *outRank = 48; return sTargetFlannery; }
+    if (!FlagGet(FLAG_BADGE04_GET)) { if (outRank) *outRank = 46; return sTargetFlannery; }
     if (!FlagGet(FLAG_BADGE05_GET)) { if (outRank) *outRank = 38; return sTargetNorman; }
     if (!FlagGet(FLAG_BADGE06_GET)) { if (outRank) *outRank = 30; return sTargetWinona; }
-    if (!hasLineageOrFallarbor) { if (outRank) *outRank = 12; return sTargetLineageCup; }
-    if (!FlagGet(FLAG_BADGE07_GET)) { if (outRank) *outRank = 22; return sTargetTateLiza; }
-    if (!FlagGet(FLAG_BADGE08_GET)) { if (outRank) *outRank = 15; return sTargetJuan; }
+    if (!hasLineageOrFallarbor) { if (outRank) *outRank = 24; return sTargetLineageCup; }
+    if (!FlagGet(FLAG_BADGE07_GET)) { if (outRank) *outRank = 18; return sTargetTateLiza; }
+    if (!FlagGet(FLAG_BADGE08_GET)) { if (outRank) *outRank = 12; return sTargetJuan; }
     if (!FlagGet(FLAG_SYS_GAME_CLEAR)) { if (outRank) *outRank = 1; return sTargetWallace; }
-    if (!FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED)) { if (outRank) *outRank = 2; return sTargetChampCup; }
+    if (!FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED)) { if (outRank) *outRank = 1; return sTargetChampCup; }
     if (outRank) *outRank = 1;
     return sTargetUndisputed;
 }
@@ -1469,13 +1469,11 @@ u8 GetStadiumPostWinRank(u16 trainerId)
 
 u8 GetStadiumCircuitStage(void)
 {
-    u16 caught = GetNationalPokedexCount(FLAG_GET_CAUGHT);
-
-    if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED) || caught < 10)
+    if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED))
         return 1;
-    if (!FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED) || GetGameStat(GAME_STAT_HATCHED_EGGS) < 1 || caught < 20)
+    if (!FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED))
         return 2;
-    if (!FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED) || !FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED) || caught < 35)
+    if (!FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED) || !FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED))
         return 3;
     return 4;
 }

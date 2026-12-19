@@ -2519,14 +2519,16 @@ void BufferStringBattle(u16 stringID)
             u8 foeRank = GetStadiumTrainerRank(gTrainerBattleOpponent_A);
             if (foeRank > 0)
             {
-                static const u8 sMatchSizeFmt[] = _("{B_BUFF1} vs. {B_BUFF2}");
+                static const u8 sMutArc1[] = _("FAST 3v3");
+                static const u8 sMutArc2[] = _("SURGE");
+                static const u8 sMutArc3[] = _("GAUNTLET");
+                static const u8 sMutArc4[] = _("CHARTER");
+                u8 stage = GetStadiumCircuitStage();
                 u8 playerRank = (gBattleStruct->stadiumPreBattleRank != 0) ? gBattleStruct->stadiumPreBattleRank : GetStadiumPlayerRank();
 
-                ConvertIntToDecimalStringN(gBattleTextBuff1, playerCount, STR_CONV_MODE_LEFT_ALIGN, 1);
-                ConvertIntToDecimalStringN(gBattleTextBuff2, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
-                StringExpandPlaceholders(gBattleTextBuff3, sMatchSizeFmt);
                 ConvertIntToDecimalStringN(gBattleTextBuff1, foeRank, STR_CONV_MODE_LEFT_ALIGN, 3);
                 ConvertIntToDecimalStringN(gBattleTextBuff2, playerRank, STR_CONV_MODE_LEFT_ALIGN, 3);
+                StringCopy(gBattleTextBuff3, stage >= 4 ? sMutArc4 : (stage == 3 ? sMutArc3 : (stage == 2 ? sMutArc2 : sMutArc1)));
                 stringPtr = sText_StadiumSquadBannerRanked;
             }
             else

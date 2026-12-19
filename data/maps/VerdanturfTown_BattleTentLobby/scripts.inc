@@ -293,15 +293,15 @@ VerdanturfTown_BattleTentLobby_Text_ArenaStatus:
 
 VerdanturfTown_BattleTentLobby_Text_AskArena:
 	.string "Enter the 3v3 Style Arena?\n"
-	.string "(Lv. 12-19 · No items · Prizes)$"
+	.string "(Rec: Lv.12+ · No items · Prizes)$"
 
 VerdanturfTown_BattleTentLobby_Text_ArenaRoundWin:
 	.string "Sharp style in the arena!$"
 
 VerdanturfTown_BattleTentLobby_Text_ArenaCleared:
 	.string "BROADCAST: VERDANTURF ARENA CLEAR!\n"
-	.string "Catch 10 POKéMON total to open\l"
-	.string "ARC 2: LINEAGE in SLATEPORT!$"
+	.string "ARC 2 & ROOKIE CUP are now open\l"
+	.string "back in the Drome!$"
 
 VerdanturfTown_BattleTentLobby_Text_ArenaDecline:
 	.string "Come back anytime for ranked\n"
@@ -414,10 +414,10 @@ VerdanturfTown_BattleTentLobby_Text_ScottCanMeetToughTrainers:
 	.string "Next door on ROUTE 117, the DAY CARE\n"
 	.string "hatches rare Lineage Eggs from wild\l"
 	.string "biome sparks.\p"
-	.string "Clear this ARENA and catch 10 POKéMON\n"
-	.string "to unlock ARC 2 in SLATEPORT!$"
+	.string "Clear this ARENA to unlock ARC 2\n"
+	.string "and the Drome's ROOKIE CUP!$"
 
 VerdanturfTown_BattleTentLobby_Text_ScottVisitRegularly:
-	.string "SCOTT: Clear VERDANTURF ARENA and hit\n"
-	.string "10 caught POKéMON - that opens ARC 2\l"
-	.string "and SLATEPORT's ROOKIE CUP!$"
+	.string "SCOTT: Clear VERDANTURF ARENA to\n"
+	.string "open ARC 2 & ROOKIE CUP!\l"
+	.string "Port to HOENN for bonus scouts!$"

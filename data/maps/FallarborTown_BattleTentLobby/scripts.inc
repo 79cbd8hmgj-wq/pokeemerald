@@ -250,6 +250,7 @@ FallarborTown_BattleTentLobby_EventScript_LineageTrial::
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_FALLARBOR_1, FallarborTown_BattleTentLobby_Text_TrialWin
 	special HealPlayerParty
+	setflag FLAG_STADIUM_ARENA_FALLARBOR_CLEARED
 	msgbox FallarborTown_BattleTentLobby_Text_LineageCleared, MSGBOX_DEFAULT
 	giveitem ITEM_RARE_CANDY, 1
 	release
@@ -272,19 +273,20 @@ FallarborTown_BattleTentLobby_Text_TrialWelcome:
 	.string "lineage variants!$"
 
 FallarborTown_BattleTentLobby_Text_AskLineageTrial:
-	.string "Enter Lineage Trial (4v4, Lv. 42)?\n"
-	.string "(Prize: RARE CANDY)$"
+	.string "Enter Lineage Trial (4v4)?\n"
+	.string "(Rec: Lv.40+ · RARE CANDY)$"
 
 FallarborTown_BattleTentLobby_Text_AskMasterTrial:
-	.string "Enter Master Trial (6v6, Lv. 58)?\n"
-	.string "(Prize: NUGGET + SITRUS BERRY)$"
+	.string "Enter Master Trial (6v6)?\n"
+	.string "(Rec: Lv.55+ · NUGGET/SITRUS)$"
 
 FallarborTown_BattleTentLobby_Text_TrialWin:
 	.string "What a showcase of lineage power!$"
 
 FallarborTown_BattleTentLobby_Text_LineageCleared:
 	.string "BROADCAST: LINEAGE TRIAL CLEARED!\n"
-	.string "Now aim for the Master Trial!$"
+	.string "FALLARBOR ARENA cleared for ARC 4!\l"
+	.string "Try Master Trial when ready!$"
 
 FallarborTown_BattleTentLobby_Text_TrialCleared:
 	.string "BROADCAST: ARC 3 FALLARBOR CLEAR!\n"

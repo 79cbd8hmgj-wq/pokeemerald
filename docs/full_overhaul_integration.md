@@ -618,3 +618,17 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   - **2 — Mid-Tier Bracket (Doubles Spotlight):** Official `2v2` Doubles format + `1.5x` broadcast recap payout.
   - **3 — Lineage Cup (Climate Stage):** Deterministic rotating turn-1 weather per round (`MIDTIER` Sun, `LINEAGE_1` Rain, `LINEAGE_2` Sandstorm, 5 turns).
   - **4 — Champion's Bracket (Championship Overdrive):** `+25%` Hype charge, `+1 Speed` on Fever trigger, rotating turn-1 weather (`FALLARBOR_2` Sun, `CHAMPION_1` Rain, `CHAMPION_2` Sandstorm), and `2x` broadcast Fever recap payout.
+
+## PR #47 — Drome Prep & Squad-Crafting Counter (`codex/drome-prep-build-counter`)
+- **Zero `map.json` crowding:** Upgraded `Common_EventScript_StadiumPrizeShop` inside `data/maps/SlateportCity_BattleTentLobby/scripts.inc` into the **Drome Build Counter** (accessible via the Rules Board hub menu across Slateport, Verdanturf, and Fallarbor lobbies).
+- **Move Relearner & Move Deleter (in-Drome):**
+  - **Move Relearner:** Costs **1 Heart Scale** (used first if owned) **or `1000` cash**; reuses vanilla `ChooseMonForMoveRelearner` / `TeachMoveRelearnerMove`, charging only after a move is taught (cancel with `B` is free).
+  - **Move Deleter:** Free; reuses vanilla `ChoosePartyMon` / `MoveDeleterChooseMoveToForget` / `IsLastMonThatKnowsSurf` / `MoveDeleterForgetMove` (`MUS_MOVE_DELETED`).
+- **Fast Prep Counter (Safe `checkmoney`/`removemoney` + `checkitemspace`/`giveitem`):**
+  - **`ITEM_EXP_SHARE` (`price=0` in `items.h`):** Offered once if not owned for **`5000`**.
+  - **`ITEM_RARE_CANDY`:** Single for **`2000`**, 5-pack for **`9000`**.
+  - **`ITEM_MOON_STONE` (`price=0` in `items.h`):** Single for **`2500`**.
+- **Stage-Gated Gear & TM Marts (Zero `0`-price items in any `pokemart`):**
+  - **Stage 1+:** Balls, healing, `SITRUS`/`LUM`/`CHESTO` Berries, `QUICK_CLAW`, `BRIGHT_POWDER`, `FIRE`/`WATER`/`THUNDER`/`LEAF`/`SUN` Stones, `TM43` (Secret Power), `TM31` (Brick Break).
+  - **Stage 2+ (after Rookie Cup):** Adds `ULTRA_BALL`, `HYPER_POTION`, `REVIVE`, `ETHER`, `EVERSTONE`, `MACHO_BRACE`, `SHELL_BELL`, `SCOPE_LENS`, `FOCUS_BAND`, `WHITE_HERB`, `MENTAL_HERB`, all 6 Vitamins, `TM40` (Aerial Ace), `TM44` (Rest), `TM36` (Sludge Bomb).
+  - **Stage 3+ (after Lineage Cup):** Adds `MAX_POTION`, `FULL_RESTORE`, `FULL_HEAL`, `RARE_CANDY`, `LEFTOVERS`, `CHOICE_BAND`, `KINGS_ROCK`, and premium TMs `TM06` (Toxic), `TM13` (Ice Beam), `TM24` (Thunderbolt), `TM26` (Earthquake), `TM29` (Psychic), `TM30` (Shadow Ball), `TM35` (Flamethrower).

@@ -739,10 +739,10 @@ Common_EventScript_StadiumLobbyHubMenu::
 	goto_if_unset FLAG_SYS_POKEMON_GET, SlateportCity_BattleTentLobby_EventScript_HubDraftFlow
 	msgbox StadiumLobby_Text_OpenCharterPrompt, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, Common_EventScript_StadiumCharterDesk
-	msgbox StadiumLobby_Text_ViewTickerPrompt, MSGBOX_YESNO
-	call_if_eq VAR_RESULT, YES, Common_EventScript_StadiumCircuitTicker
 	msgbox StadiumLobby_Text_OpenPrizeShopPrompt, MSGBOX_YESNO
 	call_if_eq VAR_RESULT, YES, Common_EventScript_StadiumPrizeShop
+	msgbox StadiumLobby_Text_ViewTickerPrompt, MSGBOX_YESNO
+	call_if_eq VAR_RESULT, YES, Common_EventScript_StadiumCircuitTicker
 	return
 
 Common_EventScript_StadiumCharterDesk::
@@ -853,6 +853,151 @@ Common_EventScript_StadiumCircuitTicker::
 	return
 
 Common_EventScript_StadiumPrizeShop::
+	msgbox StadiumLobby_Text_BuildRelearnerPrompt, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, Common_EventScript_DromeMoveRelearner
+	msgbox StadiumLobby_Text_BuildDeleterPrompt, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, Common_EventScript_DromeMoveDeleter
+	msgbox StadiumLobby_Text_BuildFastPrepPrompt, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, Common_EventScript_DromeFastPrep
+	msgbox StadiumLobby_Text_BuildMartPrompt, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, Common_EventScript_DromeGearMart
+	return
+
+Common_EventScript_DromeMoveRelearner::
+	checkitem ITEM_HEART_SCALE, 1
+	goto_if_eq VAR_RESULT, TRUE, Common_EventScript_DromeRelearnerUseScale
+	checkmoney 1000
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeNotEnoughFunds
+	setvar VAR_TEMP_2, 2
+	goto Common_EventScript_DromeRelearnerChooseMon
+
+Common_EventScript_DromeRelearnerUseScale::
+	setvar VAR_TEMP_2, 1
+	goto Common_EventScript_DromeRelearnerChooseMon
+
+Common_EventScript_DromeRelearnerChooseMon::
+	msgbox StadiumLobby_Text_PickMonToTutor, MSGBOX_DEFAULT
+	special ChooseMonForMoveRelearner
+	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, Common_EventScript_DromeCancel
+	special IsSelectedMonEgg
+	goto_if_eq VAR_RESULT, TRUE, Common_EventScript_DromeRelearnerEgg
+	goto_if_eq VAR_0x8005, 0, Common_EventScript_DromeRelearnerNoMoves
+	special TeachMoveRelearnerMove
+	goto_if_eq VAR_0x8004, 0, Common_EventScript_DromeRelearnerChooseMon
+	goto_if_eq VAR_TEMP_2, 1, Common_EventScript_DromeRelearnerPayScale
+	removemoney 1000
+	msgbox StadiumLobby_Text_PaidRelearnerCash, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_DromeRelearnerPayScale::
+	removeitem ITEM_HEART_SCALE, 1
+	msgbox StadiumLobby_Text_PaidRelearnerScale, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_DromeRelearnerEgg::
+	msgbox StadiumLobby_Text_CantEditEgg, MSGBOX_DEFAULT
+	goto Common_EventScript_DromeRelearnerChooseMon
+
+Common_EventScript_DromeRelearnerNoMoves::
+	msgbox StadiumLobby_Text_NoMovesToLearn, MSGBOX_DEFAULT
+	goto Common_EventScript_DromeRelearnerChooseMon
+
+Common_EventScript_DromeMoveDeleter::
+	msgbox StadiumLobby_Text_PickMonToForget, MSGBOX_DEFAULT
+	special ChoosePartyMon
+	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, Common_EventScript_DromeCancel
+	special IsSelectedMonEgg
+	goto_if_eq VAR_RESULT, TRUE, Common_EventScript_DromeDeleterEgg
+	special GetNumMovesSelectedMonHas
+	goto_if_eq VAR_RESULT, 1, Common_EventScript_DromeDeleterOneMove
+	fadescreen FADE_TO_BLACK
+	special MoveDeleterChooseMoveToForget
+	fadescreen FADE_FROM_BLACK
+	goto_if_eq VAR_0x8005, MAX_MON_MOVES, Common_EventScript_DromeMoveDeleter
+	special BufferMoveDeleterNicknameAndMove
+	msgbox StadiumLobby_Text_ConfirmForget, MSGBOX_YESNO
+	goto_if_ne VAR_RESULT, YES, Common_EventScript_DromeCancel
+	special IsLastMonThatKnowsSurf
+	goto_if_eq VAR_RESULT, TRUE, Common_EventScript_DromeCantForgetSurf
+	special MoveDeleterForgetMove
+	playfanfare MUS_MOVE_DELETED
+	waitfanfare
+	msgbox StadiumLobby_Text_MoveDeletedDone, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_DromeDeleterEgg::
+	msgbox StadiumLobby_Text_CantEditEgg, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_DromeDeleterOneMove::
+	msgbox StadiumLobby_Text_OnlyOneMove, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_DromeCantForgetSurf::
+	msgbox StadiumLobby_Text_CantForgetSurf, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_DromeFastPrep::
+	checkitem ITEM_EXP_SHARE, 1
+	call_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeOfferExpShare
+	msgbox StadiumLobby_Text_BuyCandy1, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, Common_EventScript_DromeBuyCandy1
+	msgbox StadiumLobby_Text_BuyCandy5, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, Common_EventScript_DromeBuyCandy5
+	msgbox StadiumLobby_Text_BuyMoonStone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, Common_EventScript_DromeBuyMoonStone
+	return
+
+Common_EventScript_DromeOfferExpShare::
+	msgbox StadiumLobby_Text_BuyExpShare, MSGBOX_YESNO
+	goto_if_ne VAR_RESULT, YES, Common_EventScript_DromeCancel
+	checkmoney 5000
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeNotEnoughFunds
+	checkitemspace ITEM_EXP_SHARE, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	removemoney 5000
+	giveitem ITEM_EXP_SHARE, 1
+	return
+
+Common_EventScript_DromeBuyCandy1::
+	checkmoney 2000
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeNotEnoughFunds
+	checkitemspace ITEM_RARE_CANDY, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	removemoney 2000
+	giveitem ITEM_RARE_CANDY, 1
+	return
+
+Common_EventScript_DromeBuyCandy5::
+	checkmoney 9000
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeNotEnoughFunds
+	checkitemspace ITEM_RARE_CANDY, 5
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	removemoney 9000
+	giveitem ITEM_RARE_CANDY, 5
+	return
+
+Common_EventScript_DromeBuyMoonStone::
+	checkmoney 2500
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeNotEnoughFunds
+	checkitemspace ITEM_MOON_STONE, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	removemoney 2500
+	giveitem ITEM_MOON_STONE, 1
+	return
+
+Common_EventScript_DromeNotEnoughFunds::
+	msgbox StadiumLobby_Text_NotEnoughFunds, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_DromeBagFull::
+	msgbox StadiumLobby_Text_BagFull, MSGBOX_DEFAULT
+	return
+
+Common_EventScript_DromeCancel::
+	return
+
+Common_EventScript_DromeGearMart::
 	specialvar VAR_RESULT, GetStadiumCircuitStageSpecial
 	goto_if_ge VAR_RESULT, 3, Common_EventScript_StadiumPrizeShopStage3
 	goto_if_eq VAR_RESULT, 2, Common_EventScript_StadiumPrizeShopStage2
@@ -876,6 +1021,18 @@ StadiumPrizeShop_Stage1:
 	.2byte ITEM_ANTIDOTE
 	.2byte ITEM_PARALYZE_HEAL
 	.2byte ITEM_REPEL
+	.2byte ITEM_SITRUS_BERRY
+	.2byte ITEM_LUM_BERRY
+	.2byte ITEM_CHESTO_BERRY
+	.2byte ITEM_QUICK_CLAW
+	.2byte ITEM_BRIGHT_POWDER
+	.2byte ITEM_FIRE_STONE
+	.2byte ITEM_WATER_STONE
+	.2byte ITEM_THUNDER_STONE
+	.2byte ITEM_LEAF_STONE
+	.2byte ITEM_SUN_STONE
+	.2byte ITEM_TM43
+	.2byte ITEM_TM31
 	.2byte ITEM_NONE
 	release
 	end
@@ -892,21 +1049,31 @@ StadiumPrizeShop_Stage2:
 	.2byte ITEM_ETHER
 	.2byte ITEM_EVERSTONE
 	.2byte ITEM_MACHO_BRACE
-	.2byte ITEM_ANTIDOTE
-	.2byte ITEM_PARALYZE_HEAL
-	.2byte ITEM_REPEL
+	.2byte ITEM_SITRUS_BERRY
+	.2byte ITEM_LUM_BERRY
+	.2byte ITEM_SHELL_BELL
+	.2byte ITEM_SCOPE_LENS
+	.2byte ITEM_FOCUS_BAND
+	.2byte ITEM_WHITE_HERB
+	.2byte ITEM_MENTAL_HERB
+	.2byte ITEM_HP_UP
+	.2byte ITEM_PROTEIN
+	.2byte ITEM_IRON
+	.2byte ITEM_CALCIUM
+	.2byte ITEM_ZINC
+	.2byte ITEM_CARBOS
+	.2byte ITEM_TM43
+	.2byte ITEM_TM31
+	.2byte ITEM_TM40
+	.2byte ITEM_TM44
+	.2byte ITEM_TM36
 	.2byte ITEM_NONE
 	release
 	end
 
 	.align 2
 StadiumPrizeShop_Stage3:
-	.2byte ITEM_POKE_BALL
-	.2byte ITEM_GREAT_BALL
 	.2byte ITEM_ULTRA_BALL
-	.2byte ITEM_POTION
-	.2byte ITEM_SUPER_POTION
-	.2byte ITEM_HYPER_POTION
 	.2byte ITEM_MAX_POTION
 	.2byte ITEM_FULL_RESTORE
 	.2byte ITEM_FULL_HEAL
@@ -914,13 +1081,33 @@ StadiumPrizeShop_Stage3:
 	.2byte ITEM_ETHER
 	.2byte ITEM_EVERSTONE
 	.2byte ITEM_MACHO_BRACE
+	.2byte ITEM_HP_UP
 	.2byte ITEM_PROTEIN
 	.2byte ITEM_IRON
-	.2byte ITEM_CARBOS
 	.2byte ITEM_CALCIUM
 	.2byte ITEM_ZINC
-	.2byte ITEM_HP_UP
+	.2byte ITEM_CARBOS
 	.2byte ITEM_RARE_CANDY
+	.2byte ITEM_LEFTOVERS
+	.2byte ITEM_CHOICE_BAND
+	.2byte ITEM_KINGS_ROCK
+	.2byte ITEM_SHELL_BELL
+	.2byte ITEM_SCOPE_LENS
+	.2byte ITEM_FOCUS_BAND
+	.2byte ITEM_WHITE_HERB
+	.2byte ITEM_MENTAL_HERB
+	.2byte ITEM_TM06
+	.2byte ITEM_TM13
+	.2byte ITEM_TM24
+	.2byte ITEM_TM26
+	.2byte ITEM_TM29
+	.2byte ITEM_TM30
+	.2byte ITEM_TM31
+	.2byte ITEM_TM35
+	.2byte ITEM_TM36
+	.2byte ITEM_TM40
+	.2byte ITEM_TM43
+	.2byte ITEM_TM44
 	.2byte ITEM_NONE
 	release
 	end
@@ -929,7 +1116,67 @@ StadiumLobby_Text_ViewTickerPrompt:
 	.string "Check live Circuit Ticker?$"
 
 StadiumLobby_Text_OpenPrizeShopPrompt:
-	.string "Open Circuit Prize Counter?$"
+	.string "Open Drome Build Counter?$"
+
+StadiumLobby_Text_BuildRelearnerPrompt:
+	.string "Move Relearner (1 Scale or 1000)?$"
+
+StadiumLobby_Text_BuildDeleterPrompt:
+	.string "Move Deleter (Free)?$"
+
+StadiumLobby_Text_BuildFastPrepPrompt:
+	.string "Fast Prep (ExpShare/Candy/Stone)?$"
+
+StadiumLobby_Text_BuildMartPrompt:
+	.string "Open Gear & TM Mart?$"
+
+StadiumLobby_Text_PickMonToTutor:
+	.string "Pick a partner to tutor.$"
+
+StadiumLobby_Text_PaidRelearnerScale:
+	.string "Used 1 HEART SCALE. Move taught!$"
+
+StadiumLobby_Text_PaidRelearnerCash:
+	.string "Paid 1000. Move taught!$"
+
+StadiumLobby_Text_NoMovesToLearn:
+	.string "No past moves to relearn.$"
+
+StadiumLobby_Text_PickMonToForget:
+	.string "Pick a partner to forget a move.$"
+
+StadiumLobby_Text_ConfirmForget:
+	.string "Forget {STR_VAR_1}'s {STR_VAR_2}?$"
+
+StadiumLobby_Text_MoveDeletedDone:
+	.string "{STR_VAR_1} forgot {STR_VAR_2}!$"
+
+StadiumLobby_Text_OnlyOneMove:
+	.string "Cannot forget the last move!$"
+
+StadiumLobby_Text_CantForgetSurf:
+	.string "Cannot forget your last SURF!$"
+
+StadiumLobby_Text_CantEditEgg:
+	.string "You cannot edit an EGG.$"
+
+StadiumLobby_Text_BuyExpShare:
+	.string "Buy EXP. SHARE for 5000?$"
+
+StadiumLobby_Text_BuyCandy1:
+	.string "Buy 1 RARE CANDY for 2000?$"
+
+StadiumLobby_Text_BuyCandy5:
+	.string "Buy 5 RARE CANDIES for 9000?$"
+
+StadiumLobby_Text_BuyMoonStone:
+	.string "Buy 1 MOON STONE for 2500?$"
+
+StadiumLobby_Text_NotEnoughFunds:
+	.string "Not enough prize money!$"
+
+StadiumLobby_Text_BagFull:
+	.string "Your BAG has no room for that!$"
 
 StadiumLobby_Text_CircuitTicker:
 	.string "LIVE CIRCUIT TICKER\n"

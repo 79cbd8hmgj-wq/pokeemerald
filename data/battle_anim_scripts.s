@@ -938,6 +938,8 @@ Move_TWINEEDLE:
 	end
 
 Move_FIRE_BLAST:
+	playsewithpan SE_PIN, SOUND_PAN_ATTACKER
+	simple_palette_blend selector=F_PAL_BG, delay=1, initial_blend_y=0, target_blend_y=6, color=RGB(31, 10, 2)
 	loadspritegfx ANIM_TAG_SMALL_EMBER
 	createsoundtask SoundTask_FireBlast, SE_M_FLAME_WHEEL, SE_M_FLAME_WHEEL2
 	call FireBlastRing
@@ -2681,6 +2683,7 @@ Move_LOW_KICK:
 	end
 
 Move_EARTHQUAKE:
+	playsewithpan SE_PIN, SOUND_PAN_ATTACKER
 	createvisualtask AnimTask_HorizontalShake, 5, (MAX_BATTLERS_COUNT + 1), 10, 50
 	createvisualtask AnimTask_HorizontalShake, 5, MAX_BATTLERS_COUNT, 10, 50
 	playsewithpan SE_M_EARTHQUAKE, 0
@@ -3785,6 +3788,8 @@ Move_RECYCLE:
 	end
 
 Move_BRICK_BREAK:
+	playsewithpan SE_EFFECTIVE, SOUND_PAN_ATTACKER
+	createvisualtask AnimTask_HorizontalShake, 5, ANIM_ATTACKER, 2, 4
 	loadspritegfx ANIM_TAG_BLUE_LIGHT_WALL
 	loadspritegfx ANIM_TAG_IMPACT
 	loadspritegfx ANIM_TAG_HANDS_AND_FEET
@@ -4809,6 +4814,7 @@ Move_CONFUSION:
 	end
 
 Move_PSYCHIC:
+	playsewithpan SE_SHINY, SOUND_PAN_ATTACKER
 	monbg ANIM_DEF_PARTNER
 	call SetPsychicBackground
 	setalpha 8, 8
@@ -4846,6 +4852,7 @@ FutureSight:
 	goto FutureSightContinue
 
 Move_THUNDER:
+	playsewithpan SE_M_THUNDERBOLT, SOUND_PAN_ATTACKER
 	loadspritegfx ANIM_TAG_LIGHTNING
 	fadetobg BG_THUNDER
 	waitbgfadeout
@@ -5513,6 +5520,7 @@ AuroraBeamCreateRings:
 	return
 
 Move_SOLAR_BEAM:
+	playsewithpan SE_SHINY, SOUND_PAN_ATTACKER
 	loadspritegfx ANIM_TAG_ORBS
 	choosetwoturnanim SolarBeamSetUp, SolarBeamUnleash
 SolarBeamEnd:
@@ -5602,6 +5610,7 @@ SolarBeamUnleash1:
 	return
 
 Move_BLIZZARD:
+	playsewithpan SE_M_BLIZZARD, SOUND_PAN_ATTACKER
 	loadspritegfx ANIM_TAG_ICE_CRYSTALS
 	monbg ANIM_DEF_PARTNER
 	createvisualtask AnimTask_GetAttackerSide, 2
@@ -5688,6 +5697,7 @@ PowderSnowSnowballs:
 	return
 
 Move_HYDRO_PUMP:
+	playsewithpan SE_M_HYDRO_PUMP, SOUND_PAN_ATTACKER
 	loadspritegfx ANIM_TAG_WATER_ORB
 	loadspritegfx ANIM_TAG_WATER_IMPACT
 	monbg ANIM_DEF_PARTNER
@@ -6038,6 +6048,8 @@ Move_SLUDGE:
 	end
 
 Move_SLUDGE_BOMB:
+	playsewithpan SE_PIN, SOUND_PAN_ATTACKER
+	simple_palette_blend selector=F_PAL_BG, delay=1, initial_blend_y=0, target_blend_y=6, color=RGB(20, 6, 26)
 	loadspritegfx ANIM_TAG_POISON_BUBBLE
 	call SludgeBombProjectile
 	call SludgeBombProjectile
@@ -6185,6 +6197,7 @@ Move_SPIKES:
 	end
 
 Move_MEGAHORN:
+	createvisualtask AnimTask_HorizontalShake, 5, ANIM_ATTACKER, 2, 6
 	loadspritegfx ANIM_TAG_HORN_HIT_2
 	loadspritegfx ANIM_TAG_IMPACT
 	monbg ANIM_DEF_PARTNER
@@ -6544,6 +6557,7 @@ Move_KARATE_CHOP:
 	end
 
 Move_CROSS_CHOP:
+	simple_palette_blend selector=F_PAL_BG, delay=1, initial_blend_y=0, target_blend_y=5, color=RGB(30, 16, 4)
 	loadspritegfx ANIM_TAG_HANDS_AND_FEET
 	loadspritegfx ANIM_TAG_CROSS_IMPACT
 	monbg ANIM_DEF_PARTNER
@@ -7327,6 +7341,7 @@ Move_STEEL_WING:
 	end
 
 Move_IRON_TAIL:
+	playsewithpan SE_SHINY, SOUND_PAN_ATTACKER
 	loadspritegfx ANIM_TAG_IMPACT
 	loopsewithpan SE_M_HARDEN, SOUND_PAN_ATTACKER, 28, 2
 	metallic_shine permanent=TRUE
@@ -7432,6 +7447,7 @@ Move_EGG_BOMB:
 	end
 
 Move_SHADOW_BALL:
+	playsewithpan SE_PIN, SOUND_PAN_ATTACKER
 	loadspritegfx ANIM_TAG_SHADOW_BALL
 	fadetobg BG_GHOST
 	waitbgfadein
@@ -8438,6 +8454,7 @@ SweetScentEffect:
 	return
 
 Move_HYPER_BEAM:
+	playsewithpan SE_SHINY, SOUND_PAN_ATTACKER
 	loadspritegfx ANIM_TAG_ORBS
 	simple_palette_blend selector=F_PAL_BG, delay=4, initial_blend_y=0, target_blend_y=16, color=RGB_BLACK
 	waitforvisualfinish
@@ -8708,6 +8725,7 @@ Move_BULLET_SEED:
 	end
 
 Move_DRAGON_CLAW:
+	createvisualtask AnimTask_HorizontalShake, 5, ANIM_ATTACKER, 2, 5
 	loadspritegfx ANIM_TAG_SMALL_EMBER
 	loadspritegfx ANIM_TAG_CLAW_SLASH
 	playsewithpan SE_M_SACRED_FIRE2, SOUND_PAN_ATTACKER
@@ -9364,6 +9382,7 @@ Move_ROCK_BLAST:
 	end
 
 Move_OVERHEAT:
+	playsewithpan SE_M_EXPLOSION, SOUND_PAN_ATTACKER
 	loadspritegfx ANIM_TAG_SMALL_EMBER
 	loadspritegfx ANIM_TAG_IMPACT
 	monbg ANIM_DEF_PARTNER

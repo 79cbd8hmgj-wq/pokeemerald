@@ -6138,27 +6138,33 @@ static void Cmd_hitanimation(void)
     else if (gBattlescriptCurrInstr[1] == BS_TARGET && IsStadiumDirectHit()
           && !(gHitMarker & HITMARKER_NO_ANIMATIONS))
     {
-        bool8 heavy = gBattleMoves[gCurrentMove].power >= 100 || IsStadiumSignatureMove();
+        u8 movePower = gBattleMoves[gCurrentMove].power;
+        u8 moveType = gBattleMoves[gCurrentMove].type;
+        u8 choreoFlags = 0;
+        bool8 heavy = movePower >= 80 || IsStadiumSignatureMove();
         bool8 critical = gCritMultiplier == 2;
         bool8 effective = (gMoveResultFlags & MOVE_RESULT_SUPER_EFFECTIVE) != 0;
+        bool8 willKo = (gBattleMoveDamage >= gBattleMons[gActiveBattler].hp) && (gBattleMons[gActiveBattler].hp > 0);
 
-        if (heavy || critical || effective)
+        if (effective)
+            choreoFlags |= STADIUM_MOVE_FLAG_SE;
+        if (critical)
+            choreoFlags |= STADIUM_MOVE_FLAG_CRIT;
+        if (willKo)
+            choreoFlags |= STADIUM_MOVE_FLAG_KO;
+        if (IsStadiumBossBattle())
+            choreoFlags |= STADIUM_MOVE_FLAG_BOSS;
+        if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
+            choreoFlags |= STADIUM_MOVE_FLAG_WILD;
+
+        if (heavy || critical || effective || willKo)
         {
             if (gBattleControllerExecFlags != 0)
                 return;
 
-            gBattleStruct->stadiumImpactFrames = heavy || critical ? 6 : 4;
-            gBattleStruct->stadiumImpactStrength = (heavy && critical) ? 4 : (heavy || effective ? 3 : 2);
-            gBattleStruct->stadiumImpactDarken = heavy;
-            if (critical && !effective)
-                PlaySE(SE_EFFECTIVE);
-            StartStadiumCameraShake(heavy || critical ? 8 : 5, heavy && critical ? 3 : 2);
-            StartStadiumWhipPan((GetBattlerSide(gActiveBattler) == B_SIDE_OPPONENT) ? 1 : -1, 14, 10);
-            if (critical)
-            {
-                StartStadiumSpriteZoom(gActiveBattler, 116, 14);
-                StartStadiumScanlineAccent(0, 12);
-            }
+            gBattleStruct->stadiumImpactStrength = (movePower >= 110 || (heavy && critical)) ? 4 : (heavy || effective ? 3 : 2);
+            gBattleStruct->stadiumImpactDarken = (movePower >= 110 || critical || willKo);
+            TriggerStadiumMoveChoreography(gBattlerAttacker, gActiveBattler, gCurrentMove, moveType, movePower, choreoFlags);
             return;
         }
     }

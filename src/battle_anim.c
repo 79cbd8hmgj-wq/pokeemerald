@@ -10,6 +10,7 @@
 #include "gpu_regs.h"
 #include "graphics.h"
 #include "scanline_effect.h"
+#include "constants/songs.h"
 #include "main.h"
 #include "m4a.h"
 #include "palette.h"
@@ -561,6 +562,140 @@ void StartStadiumScanlineAccent(u8 mode, u16 frames)
     EnableInterrupts(INTR_FLAG_HBLANK);
 }
 
+static bool8 sElementalFlashActive = FALSE;
+static u8 sStadiumHitstopFrames = 0;
+
+static u16 GetStadiumElementalColor(u8 moveType)
+{
+    switch (moveType)
+    {
+    case TYPE_FIRE:     return RGB(31, 10, 2);
+    case TYPE_WATER:    return RGB(4, 14, 31);
+    case TYPE_ELECTRIC: return RGB(31, 29, 6);
+    case TYPE_GRASS:    return RGB(6, 28, 10);
+    case TYPE_ICE:      return RGB(14, 28, 31);
+    case TYPE_FIGHTING: return RGB(30, 16, 4);
+    case TYPE_POISON:   return RGB(20, 6, 26);
+    case TYPE_GROUND:   return RGB(24, 17, 6);
+    case TYPE_FLYING:   return RGB(18, 23, 30);
+    case TYPE_PSYCHIC:  return RGB(30, 10, 22);
+    case TYPE_BUG:      return RGB(18, 28, 6);
+    case TYPE_ROCK:     return RGB(22, 18, 12);
+    case TYPE_GHOST:    return RGB(10, 6, 22);
+    case TYPE_DRAGON:   return RGB(16, 10, 30);
+    case TYPE_DARK:     return RGB(6, 6, 10);
+    case TYPE_STEEL:    return RGB(20, 24, 28);
+    case TYPE_NORMAL:
+    default:            return RGB(31, 31, 28);
+    }
+}
+
+static void Task_StadiumElementalFlash(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+
+    if (--data[0] <= 0)
+    {
+        sElementalFlashActive = FALSE;
+        DestroyTask(taskId);
+    }
+}
+
+void StartStadiumElementalFlash(u8 moveType, u16 holdFrames, u8 intensity)
+{
+    u8 taskId;
+    u16 color;
+
+    if (sElementalFlashActive || FuncIsActiveTask(Task_StadiumElementalFlash))
+        return;
+    if (gPaletteFade.active || holdFrames == 0)
+        return;
+
+    if (intensity < 3)
+        intensity = 3;
+    if (intensity > 12)
+        intensity = 12;
+
+    taskId = CreateTask(Task_StadiumElementalFlash, 83);
+    if (taskId == TASK_NONE)
+        return;
+
+    color = GetStadiumElementalColor(moveType);
+    sElementalFlashActive = TRUE;
+    gTasks[taskId].data[0] = holdFrames;
+    BeginNormalPaletteFade(PALETTES_BG, 0, intensity, 0, color);
+}
+
+void StartStadiumHitstop(u8 frames)
+{
+    if (frames > 8)
+        frames = 8;
+    if (frames > sStadiumHitstopFrames)
+        sStadiumHitstopFrames = frames;
+    if (gBattleStruct != NULL && frames > gBattleStruct->stadiumImpactFrames)
+        gBattleStruct->stadiumImpactFrames = frames;
+}
+
+void TriggerStadiumMoveChoreography(u8 attacker, u8 target, u16 move, u8 moveType, u8 power, u8 flags)
+{
+    s8 dirToTarget;
+    bool8 isSe = (flags & STADIUM_MOVE_FLAG_SE) != 0;
+    bool8 isCrit = (flags & STADIUM_MOVE_FLAG_CRIT) != 0;
+    bool8 isKo = (flags & STADIUM_MOVE_FLAG_KO) != 0;
+    bool8 isBoss = (flags & STADIUM_MOVE_FLAG_BOSS) != 0;
+    bool8 isWild = (flags & STADIUM_MOVE_FLAG_WILD) != 0;
+
+    (void)attacker;
+    (void)move;
+
+    dirToTarget = (GetBattlerSide(target) == B_SIDE_OPPONENT) ? 1 : -1;
+
+    /* Tier 2: Signature Finisher (>= 110 BP, Critical Hit, or KO) */
+    if (power >= 110 || isCrit || isKo)
+    {
+        StartStadiumCameraShake(8, 3);
+        if (!isWild || isKo)
+            StartStadiumLetterbox(22, 16);
+        StartStadiumScanlineAccent(0, 18);
+        StartStadiumWhipPan(dirToTarget, 18, 16);
+        StartStadiumSpriteZoom(target, 120, 22);
+        StartStadiumElementalFlash(moveType, 16, 10);
+        if (isKo && isBoss)
+        {
+            StartStadiumHitstop(8);
+            StartStadiumConfettiBurst(10);
+            PlaySE(SE_APPLAUSE);
+        }
+        else if (isWild)
+        {
+            StartStadiumHitstop(2);
+        }
+        else
+        {
+            StartStadiumHitstop(5);
+        }
+        if (isCrit && !isSe)
+            PlaySE(SE_PIN);
+        return;
+    }
+
+    /* Tier 1: Heavy (80-109 BP or Super-Effective) */
+    if (power >= 80 || isSe)
+    {
+        StartStadiumCameraShake(5, 2);
+        StartStadiumWhipPan(dirToTarget, 14, 10);
+        StartStadiumSpriteZoom(target, 112, 16);
+        StartStadiumElementalFlash(moveType, 10, 6);
+        StartStadiumHitstop(isWild ? 2 : 3);
+        if (!isSe)
+            PlaySE(SE_EFFECTIVE);
+        return;
+    }
+
+    /* Tier 0: Routine (< 80 BP, neutral) */
+    StartStadiumCameraShake(3, 1);
+}
+
 void ResetStadiumCameraFX(void)
 {
     u8 taskId;
@@ -584,6 +719,12 @@ void ResetStadiumCameraFX(void)
     if (taskId != TASK_NONE)
         DestroyTask(taskId);
     StopStadiumScanlineAccent();
+
+    taskId = FindTaskIdByFunc(Task_StadiumElementalFlash);
+    if (taskId != TASK_NONE)
+        DestroyTask(taskId);
+    sElementalFlashActive = FALSE;
+    sStadiumHitstopFrames = 0;
 
     gBattle_BG3_X = 0;
     gBattle_BG3_Y = 0;

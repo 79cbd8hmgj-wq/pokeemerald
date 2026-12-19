@@ -42,6 +42,7 @@ SlateportCity_BattleTentBattleRoom_OnFrame:
 	.2byte 0
 
 SlateportCity_BattleTentBattleRoom_EventScript_EnterRoom::
+	goto_if_ne VAR_STADIUM_TOURNAMENT_BRACKET, 0, SlateportCity_BattleTentBattleRoom_EventScript_StagedTournament
 	applymovement LOCALID_SLATEPORT_TENT_BATTLE_PLAYER, SlateportCity_BattleTentBattleRoom_Movement_PlayerEnter
 	waitmovement 0
 	factory_setopponentgfx
@@ -101,3 +102,124 @@ SlateportCity_BattleTentBattleRoom_Movement_OpponentEnter:
 	walk_in_place_faster_left
 	step_end
 
+SlateportCity_BattleTentBattleRoom_EventScript_StagedTournament::
+	lockall
+	setvar VAR_TEMP_0, 1
+	applymovement LOCALID_SLATEPORT_TENT_BATTLE_PLAYER, SlateportCity_BattleTentBattleRoom_Movement_PlayerEnter
+	waitmovement 0
+	playse SE_APPLAUSE
+	switch VAR_STADIUM_TOURNAMENT_BRACKET
+	case 1, SlateportCity_BattleTentBattleRoom_EventScript_BracketRookie
+	case 2, SlateportCity_BattleTentBattleRoom_EventScript_BracketMidtier
+	case 3, SlateportCity_BattleTentBattleRoom_EventScript_BracketLineage
+	case 4, SlateportCity_BattleTentBattleRoom_EventScript_BracketChampion
+	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+
+SlateportCity_BattleTentBattleRoom_EventScript_BracketRookie::
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R2Intro, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_1, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R3Intro, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_2, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	setflag FLAG_STADIUM_CUP_ROOKIE_CLEARED
+	giveitem ITEM_HEART_SCALE, 1
+	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
+
+SlateportCity_BattleTentBattleRoom_EventScript_BracketMidtier::
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_1, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R2Intro, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_2, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R3Intro, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_MIDTIER, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	giveitem ITEM_HYPER_POTION, 1
+	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
+
+SlateportCity_BattleTentBattleRoom_EventScript_BracketLineage::
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_MIDTIER, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R2Intro, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_1, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R3Intro, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_2, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	setflag FLAG_STADIUM_CUP_LINEAGE_CLEARED
+	giveitem ITEM_RARE_CANDY, 1
+	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
+
+SlateportCity_BattleTentBattleRoom_EventScript_BracketChampion::
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_FALLARBOR_2, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R2Intro, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_1, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentBattleRoom_Text_R3Intro, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_2, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	setflag FLAG_STADIUM_CUP_CHAMPION_CLEARED
+	giveitem ITEM_NUGGET, 1
+	giveitem ITEM_LEFTOVERS, 1
+	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
+
+SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin::
+	playfanfare MUS_CONTEST_WINNER
+	playse SE_APPLAUSE
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentBattleRoom_Text_BracketClear, MSGBOX_DEFAULT
+	setvar VAR_STADIUM_TOURNAMENT_BRACKET, 0
+	warp MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6
+	waitstate
+	end
+
+SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss::
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentBattleRoom_Text_BracketLoss, MSGBOX_DEFAULT
+	setvar VAR_STADIUM_TOURNAMENT_BRACKET, 0
+	warp MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6
+	waitstate
+	end
+
+SlateportCity_BattleTentBattleRoom_Text_R1Intro:
+	.string "LIVE! ROUND 1: QUARTERFINAL!\n"
+	.string "Crowd is roaring! Begin!$"
+
+SlateportCity_BattleTentBattleRoom_Text_R2Intro:
+	.string "Party healed! ROUND 2: SEMIFINAL!\n"
+	.string "Keep the Hype climbing!$"
+
+SlateportCity_BattleTentBattleRoom_Text_R3Intro:
+	.string "Party healed! ROUND 3: FINAL!\n"
+	.string "Headliner steps onto the stage!$"
+
+SlateportCity_BattleTentBattleRoom_Text_RoundWin:
+	.string "What a commanding stage win!$"
+
+SlateportCity_BattleTentBattleRoom_Text_BracketClear:
+	.string "BRACKET CHAMPION! Returning to\n"
+	.string "the Drome Hub!$"
+
+SlateportCity_BattleTentBattleRoom_Text_BracketLoss:
+	.string "Tough run! Team healed.\n"
+	.string "Back to the Drome Hub!$"

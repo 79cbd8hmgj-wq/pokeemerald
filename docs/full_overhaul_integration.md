@@ -589,3 +589,16 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   - Made Drome **Heal Nurse** 1-tap (dropped yes/no ask, `waitse`, and redundant PC prompt — PC Terminal sits adjacent at `(9, 5)`).
   - Removed extra `CupWelcome` greeting box from `EventScript_Man` (Match Desk) on repeat visits.
   - Audit note: `src/text.c:950` uses `JOY_NEW(A_BUTTON | B_BUTTON)` (tap to finish a line, not hold), while `OPTIONS_TEXT_SPEED_FAST` (`speed = 4`, `delay = 1`) cuts per-character wait significantly.
+
+## PR #45 — Staged 3-Round Drome Tournaments & Drome-First Campaign (`codex/staged-drome-tournaments`)
+- **Walk-Out Stadium Stage (`include/constants/vars.h`, `data/maps/SlateportCity_BattleTentBattleRoom/scripts.inc`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Claimed verified unused `VAR_UNUSED_0x404E` as `VAR_STADIUM_TOURNAMENT_BRACKET` (`0=none`, `1=Rookie`, `2=Mid-Tier`, `3=Lineage`, `4=Champion`).
+  - Queuing any of the 4 official Drome Brackets warps players onto `MAP_SLATEPORT_CITY_BATTLE_TENT_BATTLE_ROOM` (`MUS_B_TOWER_RS`) with a walk-out entrance, `SE_APPLAUSE` crowd roar, auto-heal between rounds, and **3 staged rounds**:
+    - **Quarterfinal → Semifinal → Final** (Headliner)
+    - **Rookie Cup:** `SPARRING` → `ROOKIE_1` → `ROOKIE_2` (`HEART_SCALE`, sets `FLAG_STADIUM_CUP_ROOKIE_CLEARED`)
+    - **Mid-Tier Bracket:** `ROOKIE_1` → `ROOKIE_2` → `MIDTIER` (`HYPER_POTION`)
+    - **Lineage Cup:** `MIDTIER` → `LINEAGE_1` → `LINEAGE_2` (`RARE_CANDY`, sets `FLAG_STADIUM_CUP_LINEAGE_CLEARED`)
+    - **Champion's Bracket:** `FALLARBOR_2` → `CHAMPION_1` → `CHAMPION_2` (`NUGGET` + `LEFTOVERS`, sets `FLAG_STADIUM_CUP_CHAMPION_CLEARED`)
+  - **100% Lose-Safe (`src/battle_setup.c`):** Added `IsStadiumLoseSafeTrainer()` covering all 13 Stadium Drome trainers so any defeat returns `gSpecialVar_Result = 0`, heals the party, signs off, resets `VAR_STADIUM_TOURNAMENT_BRACKET = 0`, and warps cleanly back to `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6`.
+- **Drome-First Campaign (`src/battle_util.c`):**
+  - Decoupled `GetStadiumNextRankedTarget()` completely from the 8 vanilla Gyms (`VERDANTURF (75)` → `ROOKIE CUP (58)` → `LINEAGE CUP (32)` → `FALLARBOR (18)` → `CHAMPION CUP (5)` → `WALLACE (1)` → `UNDISPUTED (1)`). All 8 Hoenn Gyms stay playable as optional Perim Qualifiers.

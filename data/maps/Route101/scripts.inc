@@ -5,15 +5,26 @@ Route101_MapScripts::
 
 Route101_OnTransition:
 	call ProfBirch_EventScript_UpdateLocation
+	setflag FLAG_RESCUED_BIRCH
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
+	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
+	call_if_lt VAR_ROUTE101_STATE, 3, Route101_EventScript_SkipRescueState
 	end
+
+Route101_EventScript_SkipRescueState::
+	clearflag FLAG_HIDE_MAP_NAME_POPUP
+	clearflag FLAG_HIDE_ROUTE_101_BOY
+	setvar VAR_ROUTE101_STATE, 3
+	return
 
 Route101_OnFrame:
 	map_script_2 VAR_ROUTE101_STATE, 0, Route101_EventScript_HideMapNamePopup
 	.2byte 0
 
 Route101_EventScript_HideMapNamePopup::
-	setflag FLAG_HIDE_MAP_NAME_POPUP
-	setvar VAR_ROUTE101_STATE, 1
+	clearflag FLAG_HIDE_MAP_NAME_POPUP
+	setvar VAR_ROUTE101_STATE, 3
 	end
 
 Route101_EventScript_StartBirchRescue::

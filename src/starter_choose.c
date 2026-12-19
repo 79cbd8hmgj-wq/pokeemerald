@@ -355,6 +355,26 @@ u16 GetStarterPokemon(u16 chosenStarterId)
     return sStarterMon[chosenStarterId];
 }
 
+static const u16 sStadiumDraftMon[STADIUM_DRAFT_COUNT] =
+{
+    SPECIES_TREECKO,
+    SPECIES_TORCHIC,
+    SPECIES_MUDKIP,
+    SPECIES_BULBASAUR,
+    SPECIES_CHARMANDER,
+    SPECIES_SQUIRTLE,
+    SPECIES_EEVEE,
+    SPECIES_LARVITAR,
+    SPECIES_BELDUM,
+};
+
+u16 GetStadiumDraftSpecies(u8 index)
+{
+    if (index >= STADIUM_DRAFT_COUNT)
+        index = 0;
+    return sStadiumDraftMon[index];
+}
+
 static void VblankCB_StarterChoose(void)
 {
     LoadOam();

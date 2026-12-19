@@ -253,9 +253,15 @@ LittlerootTown_EventScript_Twin::
 	lock
 	faceplayer
 	goto_if_set FLAG_ADVENTURE_STARTED, LittlerootTown_EventScript_GoodLuck
+	goto_if_unset FLAG_SYS_POKEMON_GET, LittlerootTown_EventScript_DraftDeskOpen
 	goto_if_set FLAG_RESCUED_BIRCH, LittlerootTown_EventScript_YouSavedBirch
 	goto_if_ne VAR_LITTLEROOT_TOWN_STATE, 0, LittlerootTown_EventScript_GoSaveBirch
 	msgbox LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_EventScript_DraftDeskOpen::
+	msgbox LittlerootTown_Text_DraftDeskOpen, MSGBOX_DEFAULT
 	release
 	end
 
@@ -281,13 +287,16 @@ LittlerootTown_EventScript_GoodLuck::
 	end
 
 LittlerootTown_EventScript_NeedPokemonTriggerLeft::
+	goto_if_set FLAG_SYS_POKEMON_GET, LittlerootTown_EventScript_AllowRoute101
 	lockall
-	applymovement LOCALID_LITTLEROOT_TWIN, LittlerootTown_Movement_TwinApproachPlayerLeft
-	waitmovement 0
-	call LittlerootTown_EventScript_DangerousWithoutPokemon
-	applymovement LOCALID_LITTLEROOT_TWIN, LittlerootTown_Movement_TwinReturnLeft
+	msgbox LittlerootTown_Text_DraftDeskOpen, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_PLAYER, LittlerootTown_Movement_PushPlayerBackFromRoute
 	waitmovement 0
 	releaseall
+	end
+
+LittlerootTown_EventScript_AllowRoute101::
 	end
 
 LittlerootTown_EventScript_DangerousWithoutPokemon::
@@ -339,14 +348,18 @@ LittlerootTown_Movement_PushPlayerBackFromRoute:
 	step_end
 
 LittlerootTown_EventScript_NeedPokemonTriggerRight::
+	goto_if_set FLAG_SYS_POKEMON_GET, LittlerootTown_EventScript_AllowRoute101
 	lockall
-	applymovement LOCALID_LITTLEROOT_TWIN, LittlerootTown_Movement_TwinApproachPlayerRight
-	waitmovement 0
-	call LittlerootTown_EventScript_DangerousWithoutPokemon
-	applymovement LOCALID_LITTLEROOT_TWIN, LittlerootTown_Movement_TwinReturnRight
+	msgbox LittlerootTown_Text_DraftDeskOpen, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_PLAYER, LittlerootTown_Movement_PushPlayerBackFromRoute
 	waitmovement 0
 	releaseall
 	end
+
+LittlerootTown_Text_DraftDeskOpen:
+	.string "PROF. BIRCH's Draft Desk is open!\n"
+	.string "Pick your starter in the LAB first!$"
 
 LittlerootTown_Movement_TwinApproachPlayerRight:
 	face_right

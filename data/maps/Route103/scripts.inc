@@ -138,7 +138,7 @@ Route103_EventScript_RivalExitFacingSouth::
 
 Route103_EventScript_RivalEnd::
 	removeobject LOCALID_ROUTE103_RIVAL
-	setvar VAR_BIRCH_LAB_STATE, 4
+	call_if_lt VAR_BIRCH_LAB_STATE, 5, Route103_EventScript_SetLabReadyForPokedex
 	clearflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_RIVAL
 	setflag FLAG_DEFEATED_RIVAL_ROUTE103
 	setvar VAR_OLDALE_RIVAL_STATE, 1
@@ -147,6 +147,10 @@ Route103_EventScript_RivalEnd::
 	fadedefaultbgm
 	releaseall
 	end
+
+Route103_EventScript_SetLabReadyForPokedex::
+	setvar VAR_BIRCH_LAB_STATE, 4
+	return
 
 Route103_Movement_RivalExitFacingNorth1:
 	walk_left

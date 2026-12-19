@@ -632,3 +632,22 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   - **Stage 1+:** Balls, healing, `SITRUS`/`LUM`/`CHESTO` Berries, `QUICK_CLAW`, `BRIGHT_POWDER`, `FIRE`/`WATER`/`THUNDER`/`LEAF`/`SUN` Stones, `TM43` (Secret Power), `TM31` (Brick Break).
   - **Stage 2+ (after Rookie Cup):** Adds `ULTRA_BALL`, `HYPER_POTION`, `REVIVE`, `ETHER`, `EVERSTONE`, `MACHO_BRACE`, `SHELL_BELL`, `SCOPE_LENS`, `FOCUS_BAND`, `WHITE_HERB`, `MENTAL_HERB`, all 6 Vitamins, `TM40` (Aerial Ace), `TM44` (Rest), `TM36` (Sludge Bomb).
   - **Stage 3+ (after Lineage Cup):** Adds `MAX_POTION`, `FULL_RESTORE`, `FULL_HEAL`, `RARE_CANDY`, `LEFTOVERS`, `CHOICE_BAND`, `KINGS_ROCK`, and premium TMs `TM06` (Toxic), `TM13` (Ice Beam), `TM24` (Thunderbolt), `TM26` (Earthquake), `TM29` (Psychic), `TM30` (Shadow Ball), `TM35` (Flamethrower).
+
+## PR #48 — Perim Bounties & Quick-Return Loop (`codex/perim-bounties-quick-return`)
+- **Repeatable `DROME` Start Menu Quick-Return (`src/start_menu.c`, `include/event_scripts.h`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Added `MENU_ACTION_DROME` (`"DROME"`) in `BuildNormalStartMenu()` once `FLAG_STADIUM_HUB_OPENING_DONE` is set, capping total rows at **`<= 8`** (`<= 144px` inside the `160px` GBA screen; `B`/`START` always close).
+  - Blocks cleanly with `SE_FAILURE` + `"Cannot port to the Drome right now."` if already in `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY`, inside an active tournament (`VAR_STADIUM_TOURNAMENT_BRACKET != 0`), before arrival finishes, in Safari Zone, in Link/Union Room, or when field controls are locked.
+  - Otherwise plays `SE_WARP_OUT`, resets avatar flags to `PLAYER_AVATAR_FLAG_ON_FOOT`, clears `VAR_WEATHER_CHANGE_CYCLE`, prints `"Porting to SLATEPORT DROME..."`, and warps cleanly to `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6`.
+- **Optional Perim Bounties Desk (`include/constants/flags.h`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Claimed verified unused flags `0x31–0x39` as `FLAG_PERIM_BOUNTY_ROXANNE`..`JUAN` + `FLAG_PERIM_BOUNTY_SWEEP` (zero SaveBlock resizing).
+  - Added `PERIM BOUNTIES` to the Drome Hub Menu showing `X/8 CLAIMED` and checking `checkitemspace` for all items in a bounty before calling `setflag`, `addmoney`, and `giveitem` (never marks claimed if Bag is full):
+    - **Roxanne (`BADGE01`):** `3000` + `ITEM_HARD_STONE`
+    - **Brawly (`BADGE02`):** `4000` + `ITEM_BLACK_BELT`
+    - **Wattson (`BADGE03`):** `5000` + `ITEM_MAGNET`
+    - **Flannery (`BADGE04`):** `6000` + `ITEM_CHARCOAL`
+    - **Norman (`BADGE05`):** `7500` + `ITEM_SILK_SCARF` + `ITEM_RARE_CANDY`
+    - **Winona (`BADGE06`):** `9000` + `ITEM_SHARP_BEAK`
+    - **Tate & Liza (`BADGE07`):** `10000` + `ITEM_TWISTED_SPOON` + `ITEM_SCOPE_LENS`
+    - **Juan (`BADGE08`):** `12000` + `ITEM_MYSTIC_WATER` + `2x ITEM_RARE_CANDY`
+    - **All 8 Sweep Bonus:** `20000` + `ITEM_PP_MAX` (`MUS_CONTEST_WINNER`)
+- **Stage 3 Mart Cleanup:** Removed duplicate vanilla `ITEM_RARE_CANDY` from `StadiumPrizeShop_Stage3` so players use Fast Prep's discounted `2000`/`9000` packs.

@@ -60,15 +60,15 @@
 #define FLAG_STADIUM_SPONSOR_DROP_10          0x2E
 #define FLAG_STADIUM_SPONSOR_DROP_15          0x2F
 #define FLAG_STADIUM_HUB_OPENING_DONE         0x30
-#define FLAG_UNUSED_0x031    0x31 // Unused Flag
-#define FLAG_UNUSED_0x032    0x32 // Unused Flag
-#define FLAG_UNUSED_0x033    0x33 // Unused Flag
-#define FLAG_UNUSED_0x034    0x34 // Unused Flag
-#define FLAG_UNUSED_0x035    0x35 // Unused Flag
-#define FLAG_UNUSED_0x036    0x36 // Unused Flag
-#define FLAG_UNUSED_0x037    0x37 // Unused Flag
-#define FLAG_UNUSED_0x038    0x38 // Unused Flag
-#define FLAG_UNUSED_0x039    0x39 // Unused Flag
+#define FLAG_PERIM_BOUNTY_ROXANNE             0x31
+#define FLAG_PERIM_BOUNTY_BRAWLY              0x32
+#define FLAG_PERIM_BOUNTY_WATTSON             0x33
+#define FLAG_PERIM_BOUNTY_FLANNERY            0x34
+#define FLAG_PERIM_BOUNTY_NORMAN              0x35
+#define FLAG_PERIM_BOUNTY_WINONA              0x36
+#define FLAG_PERIM_BOUNTY_TATE_LIZA           0x37
+#define FLAG_PERIM_BOUNTY_JUAN                0x38
+#define FLAG_PERIM_BOUNTY_SWEEP               0x39
 #define FLAG_UNUSED_0x03A    0x3A // Unused Flag
 #define FLAG_UNUSED_0x03B    0x3B // Unused Flag
 #define FLAG_UNUSED_0x03C    0x3C // Unused Flag

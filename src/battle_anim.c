@@ -11,6 +11,7 @@
 #include "graphics.h"
 #include "scanline_effect.h"
 #include "constants/songs.h"
+#include "constants/rgb.h"
 #include "main.h"
 #include "m4a.h"
 #include "palette.h"

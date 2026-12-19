@@ -74,6 +74,11 @@ MauvilleCity_Gym_EventScript_DeactivatePuzzle::
 	end
 
 MauvilleCity_Gym_EventScript_Wattson::
+	goto_if_set FLAG_BADGE03_GET, MauvilleCity_Gym_EventScript_WattsonFight
+	setvar VAR_0x8004, 3
+	specialvar VAR_RESULT, CheckStadiumGymReadiness
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_GymTrialLocked
+MauvilleCity_Gym_EventScript_WattsonFight::
 	trainerbattle_single TRAINER_WATTSON_1, MauvilleCity_Gym_Text_WattsonIntro, MauvilleCity_Gym_Text_WattsonDefeat, MauvilleCity_Gym_EventScript_WattsonDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, MauvilleCity_Gym_EventScript_WattsonRematch
@@ -260,10 +265,10 @@ MauvilleCity_Gym_EventScript_GymStatue::
 	end
 
 MauvilleCity_Gym_Text_GymGuideAdvice:
-	.string "Hey, how's it going, CHAMP-to-be?\p"
-	.string "WATTSON uses ELECTRIC-type POKéMON.\n"
-	.string "Official match rules apply:\l"
-	.string "No Bag items, and Lv. 24 soft cap!$"
+	.string "VOLT DOME QUALIFIER!\p"
+	.string "Rank No.58 WATTSON · 4v4 · Lv. 24 cap\n"
+	.string "Clear the Preliminary Round trainers\l"
+	.string "and follow no-Bag-item rules!$"
 
 MauvilleCity_Gym_Text_GymGuidePostVictory:
 	.string "Whoa, you're electrifying!\n"
@@ -331,23 +336,14 @@ MauvilleCity_Gym_Text_AngeloPostBattle:
 	.string "forehead. It makes me happy!$"
 
 MauvilleCity_Gym_Text_WattsonIntro:
-	.string "I've given up on my plans to convert\n"
-	.string "the city, I have.\p"
-	.string "And so, I put my time into making\n"
-	.string "door traps in my GYM.\p"
-	.string "Oh? Now, what are you doing here?\p"
-	.string "What's that? You say you've gotten\n"
-	.string "past all my rigged doors?\p"
-	.string "Wahahahah!\n"
-	.string "Now, that is amusing!\p"
-	.string "Then, I, WATTSON, the LEADER of\n"
-	.string "MAUVILLE GYM, shall electrify you!$"
+	.string "Wahahahah! Welcome to the VOLT DOME\n"
+	.string "QUALIFIER!\p"
+	.string "I'm WATTSON, Rank No.58! Give the\n"
+	.string "crowd a high-voltage upset in 4v4!$"
 
 MauvilleCity_Gym_Text_WattsonDefeat:
-	.string "Wahahahah!\n"
-	.string "Fine, I lost!\p"
-	.string "You ended up giving me a thrill!\n"
-	.string "Take this BADGE!$"
+	.string "Wahahahah! What an electric upset!\n"
+	.string "You blew the Volt Dome's fuses!$"
 
 MauvilleCity_Gym_Text_ReceivedDynamoBadge:
 	.string "{PLAYER} received the DYNAMO BADGE\n"
@@ -372,8 +368,8 @@ MauvilleCity_Gym_Text_RegisteredWattson:
 	.string "in the POKéNAV.$"
 
 MauvilleCity_Gym_Text_WattsonPostBattle:
-	.string "I swell with optimism, seeing a promising\n"
-	.string "young TRAINER like you!$"
+	.string "Wahahahah! With that voltage, you'll\n"
+	.string "light up NORMAL CLASS in no time!$"
 
 MauvilleCity_Gym_Text_WattsonGoForthAndEndeavor:
 	.string "Wahahahah!\n"

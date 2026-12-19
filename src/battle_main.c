@@ -1905,6 +1905,16 @@ static void FreeRestoreBattleData(void)
     gMain.callback1 = gPreBattleCallback1;
     gScanlineEffect.state = 3;
     gMain.inBattle = FALSE;
+    gBattle_BG3_X = 0;
+    gBattle_BG3_Y = 0;
+    SetGpuReg(REG_OFFSET_BG3HOFS, 0);
+    SetGpuReg(REG_OFFSET_BG3VOFS, 0);
+    if (gBattleStruct != NULL)
+    {
+        gBattleStruct->stadiumImpactFrames = 0;
+        gBattleStruct->stadiumImpactDarken = FALSE;
+        gBattleStruct->stadiumArenaMoodFrames = 0;
+    }
     ZeroEnemyPartyMons();
     m4aSongNumStop(SE_LOW_HEALTH);
     FreeMonSpritesGfx();
@@ -2116,7 +2126,7 @@ void VBlankCB_Battle(void)
     SetGpuReg(REG_OFFSET_BG2HOFS, gBattle_BG2_X);
     SetGpuReg(REG_OFFSET_BG2VOFS, gBattle_BG2_Y);
     SetGpuReg(REG_OFFSET_BG3HOFS, gBattle_BG3_X - GetStadiumImpactShake());
-    SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y);
+    SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y + (GetStadiumImpactShake() >> 1));
     SetGpuReg(REG_OFFSET_WIN0H, gBattle_WIN0H);
     SetGpuReg(REG_OFFSET_WIN0V, gBattle_WIN0V);
     SetGpuReg(REG_OFFSET_WIN1H, gBattle_WIN1H);
@@ -3763,6 +3773,8 @@ static void BattleIntroPrintOpponentSendsOut(void)
         u8 i;
         u8 foeCount = 0;
 
+        gBattleStruct->stadiumPreBattleRank = GetStadiumPlayerRank();
+        gBattleStruct->stadiumPreBattleTier = GetStadiumPlayerRankTier();
         gBattleStruct->stadiumSquadBannerShown = TRUE;
         for (i = 0; i < PARTY_SIZE; i++)
         {
@@ -3944,6 +3956,8 @@ static void BattleIntroPrintPlayerSendsOut(void)
              && TryStadiumTrainerReaction(STADIUM_REACTION_VARIANT_REVEAL))
             {
                 PlaySE(SE_SHINY);
+                if (!gPaletteFade.active)
+                    BeginNormalPaletteFade(PALETTES_BG, 0, 6, 0, RGB(31, 30, 18));
                 PrepareStringBattle(STRINGID_STADIUM_REACTION, GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
                 gBattleStruct->stadiumIntroDelay = STADIUM_REACTION_HOLD_FRAMES;
                 return;
@@ -5471,6 +5485,16 @@ static void ReturnFromBattleToOverworld(void)
 
     gSpecialVar_Result = gBattleOutcome;
     gMain.inBattle = FALSE;
+    gBattle_BG3_X = 0;
+    gBattle_BG3_Y = 0;
+    SetGpuReg(REG_OFFSET_BG3HOFS, 0);
+    SetGpuReg(REG_OFFSET_BG3VOFS, 0);
+    if (gBattleStruct != NULL)
+    {
+        gBattleStruct->stadiumImpactFrames = 0;
+        gBattleStruct->stadiumImpactDarken = FALSE;
+        gBattleStruct->stadiumArenaMoodFrames = 0;
+    }
     gMain.callback1 = gPreBattleCallback1;
 
     if (gBattleTypeFlags & BATTLE_TYPE_ROAMER)

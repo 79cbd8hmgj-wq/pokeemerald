@@ -49,6 +49,11 @@ MossdeepCity_Gym_EventScript_SetSwitch4Metatiles::
 	end
 
 MossdeepCity_Gym_EventScript_TateAndLiza::
+	goto_if_set FLAG_BADGE07_GET, MossdeepCity_Gym_EventScript_TateAndLizaFight
+	setvar VAR_0x8004, 7
+	specialvar VAR_RESULT, CheckStadiumGymReadiness
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_GymTrialLocked
+MossdeepCity_Gym_EventScript_TateAndLizaFight::
 	trainerbattle_double TRAINER_TATE_AND_LIZA_1, MossdeepCity_Gym_Text_TateAndLizaIntro, MossdeepCity_Gym_Text_TateAndLizaDefeat, MossdeepCity_Gym_Text_TateAndLizaNeedTwoMons, MossdeepCity_Gym_EventScript_TateAndLizaDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, MossdeepCity_Gym_EventScript_TateAndLizaRematch
@@ -370,10 +375,10 @@ MossdeepCity_Gym_EventScript_RedFloorSwitch::
 	end
 
 MossdeepCity_Gym_Text_GymGuideAdvice:
-	.string "Yo, how's it going, CHAMP-to-be?\p"
-	.string "TATE & LIZA use PSYCHIC POKéMON.\n"
-	.string "Official match rules apply:\l"
-	.string "No Bag items, and Lv. 42 soft cap!$"
+	.string "ASTRAL DOUBLE-STAGE!\p"
+	.string "Rank No.22 TATE & LIZA · 5v5 Doubles\n"
+	.string "Lv. 42 cap · Official rules:\l"
+	.string "No Bag items!$"
 
 MossdeepCity_Gym_Text_GymGuidePostVictory:
 	.string "Wow, you're astounding!\n"
@@ -543,24 +548,16 @@ MossdeepCity_Gym_Text_NicholasPostBattle:
 	.string "invincible POKéMON power next.$"
 
 MossdeepCity_Gym_Text_TateAndLizaIntro:
-	.string "TATE: Hehehe… Were you surprised?\p"
-	.string "LIZA: Fufufu… Were you surprised?\p"
-	.string "TATE: That there are two GYM LEADERS?\n"
-	.string "LIZA: That there are two GYM LEADERS?\p"
-	.string "TATE: We're twins!\n"
-	.string "LIZA: We're twins!\p"
-	.string "TATE: We don't need to talk because…\n"
-	.string "LIZA: We can each determine what…\p"
-	.string "TATE: The other is thinking…\n"
-	.string "LIZA: All in our minds!\p"
-	.string "TATE: This combination of ours…\n"
-	.string "LIZA: Can you beat it?$"
+	.string "TATE: Welcome to ASTRAL DOUBLE-STAGE!\n"
+	.string "LIZA: We're Rank No.22 TATE & LIZA!\p"
+	.string "TATE: Our synchronized 5v5 Doubles…\n"
+	.string "LIZA: Moves as a single mind!\p"
+	.string "TATE: Can you read our rhythm…\n"
+	.string "LIZA: And break into the Top 20?$"
 
 MossdeepCity_Gym_Text_TateAndLizaDefeat:
-	.string "TATE: What?! Our combination…\n"
-	.string "LIZA: Was shattered!\p"
-	.string "TATE: It can't be helped. You've won…\n"
-	.string "LIZA: So, in recognition, take this.$"
+	.string "TATE: What?! Our twin rhythm…\n"
+	.string "LIZA: Was completely outplayed!$"
 
 MossdeepCity_Gym_Text_ReceivedMindBadge:
 	.string "{PLAYER} received the MIND BADGE\n"
@@ -587,11 +584,8 @@ MossdeepCity_Gym_Text_RegisteredTateAndLiza:
 	.string "in the POKéNAV.$"
 
 MossdeepCity_Gym_Text_TateAndLizaPostBattle:
-	.string "TATE: Looks like the bond between you\n"
-	.string "and your POKéMON is far stronger than\l"
-	.string "the bond that we share as twins.\p"
-	.string "LIZA: You will become even stronger!\n"
-	.string "We've battled you, so we know.$"
+	.string "TATE: You broke past Rank No.22!\n"
+	.string "LIZA: Next up is JUAN at TIDE ARENA!$"
 
 MossdeepCity_Gym_Text_TateAndLizaNeedTwoMons:
 	.string "TATE: Hehehe… Were you surprised?\p"

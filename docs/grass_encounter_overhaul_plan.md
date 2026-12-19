@@ -1,6 +1,6 @@
 # Grass, Cave, Water & Fishing Encounter Overhaul Plan
 
-Base: `test/full-overhaul` after PR #14 merge (`78c19a07e`, includes PRs #1–#14).  
+Base: `test/full-overhaul` after PR #14 merge (`78c19a07e`, includes PRs #1–#14).
 Scope: **Audit & Implementation Plan only** (no gameplay or data edits in this document).
 
 ---

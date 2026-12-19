@@ -178,7 +178,7 @@ RustboroCity_EventScript_Boy2BrineyLeftTunnel::
 	end
 
 RustboroCity_EventScript_Twin::
-	msgbox RustboroCity_Text_WowYouHavePokemon, MSGBOX_NPC
+	goto Common_EventScript_StadiumRankChatter
 	end
 
 RustboroCity_EventScript_NinjaBoy::

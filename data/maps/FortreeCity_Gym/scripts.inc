@@ -17,6 +17,11 @@ FortreeCity_Gym_EventScript_InitRotatingGates::
 	end
 
 FortreeCity_Gym_EventScript_Winona::
+	goto_if_set FLAG_BADGE06_GET, FortreeCity_Gym_EventScript_WinonaFight
+	setvar VAR_0x8004, 6
+	specialvar VAR_RESULT, CheckStadiumGymReadiness
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_GymTrialLocked
+FortreeCity_Gym_EventScript_WinonaFight::
 	trainerbattle_single TRAINER_WINONA_1, FortreeCity_Gym_Text_WinonaIntro, FortreeCity_Gym_Text_WinonaDefeat, FortreeCity_Gym_EventScript_WinonaDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, FortreeCity_Gym_EventScript_WinonaRematch
@@ -137,10 +142,10 @@ FortreeCity_Gym_EventScript_GymStatue::
 	end
 
 FortreeCity_Gym_Text_GymGuideAdvice:
-	.string "Hey, how's it going, CHAMP-to-be?\p"
-	.string "WINONA uses FLYING-type POKéMON.\n"
-	.string "Official match rules apply:\l"
-	.string "No Bag items, and Lv. 33 soft cap!$"
+	.string "SKY PAVILION TRIAL!\p"
+	.string "Rank No.30 WINONA · 5v5 · Lv. 33 cap\n"
+	.string "Clear the Preliminary Round trainers\l"
+	.string "and follow no-Bag-item rules!$"
 
 FortreeCity_Gym_Text_GymGuidePostVictory:
 	.string "You did it!\n"
@@ -230,21 +235,14 @@ FortreeCity_Gym_Text_DariusPostBattle:
 	.string "WINONA's POKéMON are all business.$"
 
 FortreeCity_Gym_Text_WinonaIntro:
-	.string "I am WINONA. I am the LEADER of\n"
-	.string "the FORTREE POKéMON GYM.\p"
-	.string "I have become one with BIRD POKéMON\n"
-	.string "and have soared the skies…\p"
-	.string "However grueling the battle, we have\n"
-	.string "triumphed with grace…\p"
-	.string "Witness the elegant choreography\n"
-	.string "of BIRD POKéMON and I!$"
+	.string "Welcome to SKY PAVILION, Stage 3\n"
+	.string "contender.\p"
+	.string "I am WINONA, Rank No.30. Let our\n"
+	.string "5v5 flight dance across the wind!$"
 
 FortreeCity_Gym_Text_WinonaDefeat:
-	.string "Never before have I seen a TRAINER\n"
-	.string "command POKéMON with more grace\l"
-	.string "than I…\p"
-	.string "In recognition of your prowess,\n"
-	.string "I present to you this GYM BADGE.$"
+	.string "What breathtaking aerial rhythm…\n"
+	.string "Please accept the FEATHER BADGE.$"
 
 FortreeCity_Gym_Text_ReceivedFeatherBadge:
 	.string "{PLAYER} received the FEATHER BADGE\n"
@@ -270,8 +268,8 @@ FortreeCity_Gym_Text_RegisteredWinona:
 	.string "in the POKéNAV.$"
 
 FortreeCity_Gym_Text_WinonaPostBattle:
-	.string "Though I fell to you, I will remain\n"
-	.string "devoted to BIRD POKéMON.$"
+	.string "Soar higher into ARC 3 - FALLARBOR\n"
+	.string "and the LINEAGE CUP await!$"
 
 FortreeCity_Gym_Text_GymStatue:
 	.string "FORTREE CITY POKéMON GYM$"

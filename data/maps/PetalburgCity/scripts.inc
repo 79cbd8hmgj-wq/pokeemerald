@@ -694,7 +694,7 @@ PetalburgCity_Movement_PlayerWatchScottExit3:
 	step_end
 
 PetalburgCity_EventScript_GymBoy::
-	msgbox PetalburgCity_Text_AreYouRookieTrainer, MSGBOX_NPC
+	goto Common_EventScript_StadiumRankChatter
 	end
 
 PetalburgCity_Text_WhereIsWally:

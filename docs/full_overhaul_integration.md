@@ -156,3 +156,221 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 3. **Move-Select Type Hint:** In Single Battles, cycle damaging moves against a foe and confirm `2x/`, `WK/`, `0x/`, and `TYPE/` never clip long type names (`ELECTRIC`, `FIGHTING`) or PP counters.
 4. **Title, Birch Intro & Gym Exhibitions:** Boot to title screen (gold fade), start a New Game (Stadium/Lineage Birch intro), and talk to a defeated Gym Leader to accept/decline an exhibition rematch.
 5. **Partner Ace & Choreography:** Check a `>= 220` friendship mon on the Summary Screen (`[ACE] PARTNER`), send it out in battle, and trigger a `+2`/`-2` stat move or `<= 25%` HP switch-in.
+
+## PR #23 — Stadium AI, Match-Size Parity, Arena Palette Staging & Stadium Cup Hub
+
+- **Stadium-Style Battle AI (`src/battle_ai_switch_items.c`, `src/battle_ai_script_commands.c`):**
+  - Added a `<= 10%` HP switch guard in `ShouldSwitch()` so the AI does not pointlessly swap into a guaranteed KO, plus smarter Single-Battle counter switching when `AI_SCRIPT_CHECK_VIABILITY` is enabled (preserving conservative Double-Battle switching for Tate & Liza).
+  - Added `ApplyStadiumTacticalAIScoring()` in `ChooseMoveOrAction_Singles()` and `ChooseMoveOrAction_Doubles()` (against opposing targets only) to prioritize guaranteed KOs, penalize immunities/4× resists, boost Sun/Rain weather synergy (`SolarBeam`, Fire, Water, `Thunder`), encourage turn-1 healthy setup (`Dragon Dance`, `Bulk Up`, `Calm Mind`, `Swords Dance`), and discourage setup below `40%` HP.
+- **Real Match-Size Parity (`src/battle_setup.c`):**
+  - Added EWRAM-backed `TryApplyStadiumMatchParity()` in `DoTrainerBattle()` and `RestoreStadiumMatchParity()` in `CB2_EndTrainerBattle()` / `CB2_EndRematchBattle()`.
+  - Official boss/Cup fights trim `gPlayerParty` to the boss's `partySize` (`3`, `4`, `5`, or `6`, with `>= 2` enforced for Double Battles) and restore the full party order plus all EXP/EV/HP/PP updates on battle exit (including whiteout).
+- **Arena Palette Staging & Variant Choreography (`src/battle_bg.c`, `src/battle_main.c`, `src/battle_script_commands.c`):**
+  - Added `ApplyStadiumArenaPaletteTint()` in `LoadBattleTextboxAndBackground()` blending `BG_PLTT_ID(2)`..`BG_PLTT_ID(4)` (terrain only, never UI or sprites) per Gym Leader, Elite Four/Champion, `FieryPath`/`JaggedPass`, `MtPyre`, and `ShoalCave`.
+  - Added brief non-blocking `BeginNormalPaletteFade(PALETTES_BG, ...)` accent flashes on lineage variant reveals and apex signature finishers.
+- **Hoenn Stadium Cup Hub (`include/constants/opponents.h`, `src/data/trainers.h`, `src/data/trainer_parties.h`, `src/battle_util.c`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Repurposed the Slateport Battle Tent lobby host (`SlateportCity_BattleTentLobby_EventScript_Man`) into a 3-bracket replayable Stadium Cup Hub using 6 new boss-flagged Cup trainers (`855..860`, within `MAX_TRAINERS_COUNT = 864`):
+    1. **Rookie Cup** (3v3, Lv. 22–24, awards `ITEM_HEART_SCALE`)
+    2. **Lineage Cup** (4v4, Lv. 40–42, features custom lineage variants, awards `ITEM_RARE_CANDY`)
+    3. **Champion's Bracket** (6v6, Lv. 55–58, held items & smart AI, awards `ITEM_NUGGET` + `ITEM_LEFTOVERS`)
+
+### PR #23 Emulator Checks
+1. **AI Switching & Scoring:** Face a Gym Leader or Cup trainer with a 4× weakness or immunity; verify they switch out when healthy (`> 50%` HP), avoid swapping at `<= 10%` HP, use Sun/Rain synergy, and avoid setup moves below `40%` HP.
+2. **Match-Size Parity Safety:** Enter a 3v3 or 4v4 Gym/Cup fight with a 6-Pokémon party; verify only the first `N` healthy Pokémon appear in battle and all 6 Pokémon (plus earned EXP/EVs) restore intact afterward—including on whiteout.
+3. **Arena Palette Tints & Restores:** Enter Roxanne, Flannery, Juan, Tate & Liza, E4/Champion, `FieryPath`, `MtPyre`, and `ShoalCave` battles; confirm terrain palettes tint cleanly without affecting UI/sprites and overworld palettes restore on exit.
+4. **Variant Choreography:** Send out a custom lineage variant (`IDs 440–482`) and use `Sludge Bomb` / signature finishers to confirm the brief BG accent flash.
+5. **Stadium Cup Hub:** Speak to the Cup Host in `SlateportCity_BattleTentLobby`, clear each of the 3 brackets, and confirm healing between rounds and repeatable item rewards.
+
+## PR #24 — Road to #1: Hoenn Ranking Tracker, Tier Ladder & Leaderboard Overhaul
+
+- **Core Ranking Engine (`include/battle_util.h`, `src/battle_util.c`):**
+  - Dynamic, save-safe `100` → `1` ranking derived from: 8 Badges (`5 pts` each = `40`), Rivals (`2+2+2+3 = 9`), Evil Team Bosses (`2+2+2 = 6`), E4 + Wallace (`3+3+3+4+6 = 19`), Slateport Stadium Cups (`6+6+6 = 18`), and general trainer battles (`min(wins / 5, 7) = 7`), max `99 pts`.
+  - Undisputed **Rank `#1`** requires both `FLAG_SYS_GAME_CLEAR` (Wallace) and `FLAG_STADIUM_CUP_CHAMPION_CLEARED` (Champion's Bracket); completing only one clamps rank to `>= 2`.
+  - **Cup Clear Flags (`include/constants/flags.h`):** Reused verified unused flags `0x27` (`FLAG_STADIUM_CUP_ROOKIE_CLEARED`), `0x28` (`FLAG_STADIUM_CUP_LINEAGE_CLEARED`), and `0x29` (`FLAG_STADIUM_CUP_CHAMPION_CLEARED`).
+
+| Tier | Ranks | Canonical Ranked Bosses & Milestones |
+| :--- | :--- | :--- |
+| `CHALLENGER` | `#100–#65` | Start (`#100`), Roxanne (`#78`), Route 103/Rustboro Rival (`#72`), Brawly (`#68`) |
+| `NORMAL` | `#64–#40` | Rookie Cup (`#62`/`#50`), Wattson (`#58`), Wally Mauville (`#56`), Route 110 Rival (`#54`), Flannery (`#48`), Maxie Chimney (`#45`) |
+| `GREAT` | `#39–#20` | Norman (`#38`), Route 119 Rival (`#34`), Winona (`#30`), Tate & Liza (`#22`), Lilycove Rival (`#20`) |
+| `ULTRA` | `#19–#10` | Lineage Cup (`#19`/`#12`), Maxie Hideout (`#18`), Maxie Mossdeep (`#16`), Juan (`#15`), Archie (`#14`) |
+| `MASTER` | `#9–#2` | Wally VR (`#9`), Sidney (`#8`), Phoebe (`#6`), Glacia (`#5`), Champion's Bracket (`#4`/`#2`), Drake (`#3`) |
+| `CHAMPION` | `#1` | Wallace (`#1`) + Champion's Bracket Cleared = Undisputed `#1` |
+
+- **Trainer Card Layout Coordinates (`src/trainer_card.c`):**
+  - Front Line 1 (`x=8, y=yOffsetsLine1[isHoenn]` = `104` on Hoenn): `CAP: Lv.XX · BOSS` (or `CAP: MAX · CLEAR`) in `FONT_SMALL`.
+  - Front Line 2 (`x=8, y=yOffsetsLine2[isHoenn]` = `120` on Hoenn): `RANK #XX · TIER` (`CHAMP` at `#1`) in `FONT_SMALL` — zero overlap with Money (`y=57`), Pokédex (`y=73`), Time (`y=89`), or Badges.
+  - Card Back (`top=1`, `y=49` when `!hasLinkResults`): `NEXT TARGET` / `BOSS (#XX)` (or `#1 UNDISPUTED`).
+- **Pre-Match Rank Framing & `RANK UP!` Broadcast (`include/battle.h`, `src/battle_main.c`, `src/battle_message.c`, `src/battle_script_commands.c`, `data/battle_scripts_1.s`):**
+  - Snapshots `stadiumPreBattleRank` / `stadiumPreBattleTier` at battle start; ranked bosses display `"RANK #{FOE} {NAME} vs. #{PLAYER}! OFFICIAL MATCH ({N} vs. {N})!"`.
+  - On win, `GetStadiumPostWinRank()` detects rank climbs and triggers `BattleScript_StadiumRankUp` (`SE_EXP_MAX` + `RANK UP!` / `TIER UP!` / `WORLD CHAMPION!`) cleanly alongside MVP spotlight and auto-heal.
+- **Overworld Rebrand & Leaderboard (`data/text/birch_speech.inc`, `src/field_specials.c`, `data/specials.inc`, `data/scripts/pkmn_center_nurse.inc`, `data/maps/*_Gym*/scripts.inc`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Updated Birch intro (`#100` → `#1`), Pokémon Center hub status (`Rank #X · Cap Lv. Y!`), all 8 Gym Guide briefings with canonical ranks, and Slateport Battle Tent's Leaderboard Host (`BufferStadiumLeaderboard`).
+
+### PR #24 Emulator Checks
+1. **Rank Progression:** Check Trainer Card at start (`#100 · CHALLENGER`), after Roxanne/Brawly/Wattson/Flannery/Norman/Winona/Juan, after Wallace (`#2 · MASTER`), and after clearing Champion's Bracket (`#1 · CHAMP`).
+2. **Trainer Card Coordinates:** Verify front (`y=104` CAP, `y=120` RANK) and back (`top=1` `NEXT TARGET`) have zero overlap with vanilla text or badges.
+3. **Ranked Matchup & `RANK UP!`:** Fight a ranked Gym Leader, Rival, or Cup Final; verify pre-match `"RANK #XX ... vs. #YY!"` banner and post-battle `RANK UP!` / `TIER UP!` / `WORLD CHAMPION!` broadcast.
+4. **Overworld Hubs & Leaderboard:** Start a New Game (Birch `#100 → #1` intro), heal at a Pokémon Center with a sparked/variant lead, talk to Gym Guides for rank briefings, and check the Slateport Leaderboard Host before and after clearing a Cup bracket.
+
+## PR #25 — Living World Rankings, Expanded Cup Circuit & Ranked Arena Gauntlet
+
+- **3-Hub Cup & Arena Circuit (`include/constants/opponents.h`, `include/constants/flags.h`, `src/data/trainers.h`, `src/data/trainer_parties.h`):**
+
+| Hub | Format & Cap | Trainers (IDs) | Clear Flag | Rewards |
+| :--- | :--- | :--- | :--- | :--- |
+| **Slateport Cup Hub** | Rookie (3v3, Lv.24), Lineage (4v4, Lv.42), Champion (6v6, Lv.58), Sparring (3v3, Lv.32) | `855..860`, `851` (reused `RED`) | `0x27`, `0x28`, `0x29` | Heart Scale, Rare Candy, Nugget + Leftovers |
+| **Verdanturf Arena** | Challenger & Style Arena (3v3, Lv.24–33) | `861..862` | `0x2A` (`FLAG_STADIUM_ARENA_VERDANTURF_CLEARED`) | Heart Scale, Sitrus Berry, 2× Great Ball |
+| **Fallarbor Arena** | Lineage Trial (4v4, Lv.42) & Master Trial (6v6, Lv.58) | `863`, `852` (reused `LEAF`) | `0x2B` (`FLAG_STADIUM_ARENA_FALLARBOR_CLEARED`) | Rare Candy, Nugget + Sitrus Berry |
+
+- **Updated Ranking Formula (`src/battle_util.c`):**
+  - 8 Badges (`4 × 8 = 32`), Rivals (`9`), Evil Team (`6`), E4 + Wallace (`19`), Slateport Cups (`5+5+6 = 16`), Verdanturf Arena (`5`), Fallarbor Arena (`5`), Route Trainer Wins (`max 7`) = **`99` max pts**.
+  - Undisputed `No. 1` (`CHAMPION`) still requires both `FLAG_SYS_GAME_CLEAR` and `FLAG_STADIUM_CUP_CHAMPION_CLEARED`.
+- **Living World Reactivity (`src/field_specials.c`, `data/specials.inc`, `data/event_scripts.s`):**
+  - Added `BufferStadiumRankChatter` + `Common_EventScript_StadiumRankChatter` and wired tier-aware NPC reactions across 12 hubs (`OldaleTown`, `PetalburgCity`, `RustboroCity`, `SlateportCity`, `MauvilleCity`, `FallarborTown`, `VerdanturfTown`, `FortreeCity`, `LilycoveCity`, `MossdeepCity`, `SootopolisCity`, `EverGrandeCity_PokemonLeague_1F`).
+  - Added `YOUR RANK: No.{STR_VAR_1} ({STR_VAR_2})` highlight below the Top 10 on the Slateport Leaderboard.
+- **Upgraded Route Trainers & Ranked Bouts (`src/data/trainer_parties.h`, `src/data/trainers.h`, `src/battle_message.c`):**
+  - Upgraded 10 underwhelming route trainers (`Takao`, `Nob1`, `Alberto`, `Jennifer`, `Cristin1`, `Kathleen`, `Shannon`, `Dianne`, `Quincy`, `Halle`) to 3–4 Pokémon squads with 4-move sets, smart AI, and Tier 1/2 variants within regional caps.
+  - Added `RANKED BOUT!` broadcast banner for 3+ Pokémon or `Cooltrainer`/`Expert`/`BlackBelt`/`DragonTamer` regular trainers.
+
+### PR #25 Emulator Checks
+1. **3-Hub Circuit:** Clear Verdanturf Arena (`0x2A`), Fallarbor Lineage/Master Trials (`0x2B`), and Slateport Quick Sparring; verify healing, prizes, and rank climbs.
+2. **Living World Chatter:** Talk to the rank-aware NPCs in Oldale, Petalburg, Rustboro, Slateport, Mauville, Verdanturf, Fallarbor, Fortree, Lilycove, Mossdeep, Sootopolis, and the Pokemon League lobby across different Tiers.
+3. **Upgraded Route Trainers & Ranked Bouts:** Battle `Takao`, `Jennifer`, `Dianne`, `Quincy`, `Halle` and verify `RANKED BOUT!` intro, 3–4 mon squads, smart AI, and lineage variants.
+
+## PR #26 — Walkable 4-Stage Circuit Progression & Stadium Trial Gyms
+
+- **4-Stage Circuit Gate API (`include/battle_util.h`, `src/battle_util.c`, `src/field_specials.c`, `data/specials.inc`):**
+  - `GetStadiumCircuitStage()` returns `1..4` using `GetNationalPokedexCount(FLAG_GET_CAUGHT)` (so cameos/variants count cleanly), `GetGameStat(GAME_STAT_EGGS_HATCHED)`, and flags `0x2A`, `0x27`, `0x28`, `0x2B`.
+
+| Stage | Unlock Requirements | Unlocks |
+| :--- | :--- | :--- |
+| **Stage 1** | Default | **Verdanturf Challenger Arena** (`0x2A`), Route 117 Day Care, Gyms 1–3 |
+| **Stage 2** | Verdanturf Arena (`0x2A`) + `>= 10` caught | **Slateport Rookie Cup** (`0x27`) & **Quick Sparring** |
+| **Stage 3** | Rookie Cup (`0x27`) + `>= 1` Egg hatched + `>= 20` caught | **Slateport Lineage Cup** (`0x28`), **Fallarbor Arena** (`0x2B`), Winona Trial |
+| **Stage 4** | Lineage Cup (`0x28`) + Fallarbor Arena (`0x2B`) + `>= 35` caught | **Slateport Champion's Bracket** (`0x29`) |
+
+- **Walkable Early-Game Access (`data/maps/RusturfTunnel/map.json`, `data/maps/RusturfTunnel/scripts.inc`):**
+  - Hid `FLAG_HIDE_RUSTURF_TUNNEL_ROCK_2` in `RusturfTunnel_OnTransition` and moved `LOCALID_RUSTURF_TUNNEL_WANDA` to `(25, 5)` (`movement_range = 0`) so players walk straight from **Route 116 → Rusturf Tunnel (`y=4`) → Verdanturf Arena → Route 117 Day Care** on foot (no shuttle warps). Rock 1 at `(24, 5)` remains intact so `HM04 Strength` and Wanda's reunion scene still trigger without softlocks.
+- **Stadium Trial Gyms (`data/maps/*_Gym*/scripts.inc`, `data/event_scripts.s`):**
+  - Rebranded all 8 Gym Guides as Match Registrars and enforced `CheckStadiumGymReadiness` on each Leader's pre-battle script (bypassed once the badge is earned):
+    - Gyms 1–3 (Roxanne/Brawly/Wattson): `5 / 10 / 15` caught
+    - Gyms 4–5 (Flannery/Norman): Verdanturf Arena (`0x2A`) + `>= 1` Egg hatched
+    - Gym 6 (Winona): Stage 3 (`Rookie Cup` + `1 Egg` + `20` caught)
+    - Gyms 7–8 (Tate & Liza/Juan): Lineage Cup (`0x28`) or Fallarbor Arena (`0x2B`) + `25 / 35` caught
+- **Signposting (`data/text/birch_speech.inc`, `src/trainer_card.c`):**
+  - Updated Birch's intro to outline the full walkable loop and folded `STG X/4` into the Trainer Card back's `NEXT TARGET` line.
+
+### PR #26 Emulator Checks
+1. **Rusturf Tunnel Walk-Through:** Walk from Route 116 through Rusturf Tunnel (`y=4`) to Verdanturf Town and Route 117 Day Care before obtaining Rock Smash; later smash Rock 1 `(24, 5)` to confirm `HM04 Strength` still triggers cleanly.
+2. **4-Stage Hub Gates:** Verify Verdanturf Arena is open at Stage 1, Slateport Rookie Cup/Sparring require Stage 2, Slateport Lineage Cup and Fallarbor Arena require Stage 3, and Champion's Bracket requires Stage 4 (while Leaderboard stays always accessible).
+3. **Gym Trial Readiness:** Test talking to Roxanne (`<5` caught), Flannery (`0` eggs), Winona (`<Stage 3`), and Juan (`<35` caught) to confirm `TRIAL ENTRY LOCKED` prints the exact missing requirement and never blocks post-badge rematches.
+4. **Trainer Card & Birch Intro:** Start a New Game (check updated Birch speech) and inspect Trainer Card back (`STG X/4 · TARGET (No.XX)`).
+
+## PR #27 — Early-Game Balance Tune-Up (Route 117 Scaling & Verdanturf Stage 1 Cap)
+
+- **Early-Game Wild Encounters (`src/data/wild_encounters.json`, `src/data/wild_encounters.h`):**
+  - `MAP_ROUTE117` land grass rescaled from `Lv. 16–20` → **`Lv. 7–11`** (preserving all 12 slots/species).
+  - `MAP_RUSTURF_TUNNEL` (`Lv. 6–9`) and `MAP_ROUTE116` (`Lv. 6–9`) aligned cleanly into the `Lv. 5–9` band.
+  - **45 unique land species** available across `Route 101–104`, `Petalburg Woods`, `Route 116`, `Rusturf Tunnel`, and `Route 117` (easily supporting 5 / 10 / 15 caught milestones on foot).
+- **Route 117 Trainers (`src/data/trainer_parties.h`):**
+  - Rescaled `Dylan1`, `Maria1`, `Melina`, `Brandi` (`Lv. 17` → `Lv. 13`), `Derek` (`Lv. 16` → `Lv. 12`), `AnnaAndMeg1` (`Lv. 15/17` → `Lv. 12/14`), and `Aisha` (`Lv. 17` → `Lv. 14`), keeping `Isaac1` & `Lydia1` at `Lv. 11` (all `<= Lv. 14`).
+- **Verdanturf Stage 1 & Slateport Stage 2 Alignment (`src/data/trainer_parties.h`, `data/maps/*BattleTentLobby/scripts.inc`):**
+  - `sParty_StadiumVerdanturf1`: `Lv. 12–15` (`Taillow 12`, `Ralts 13`, `Slakoth 15`)
+  - `sParty_StadiumVerdanturf2`: `Lv. 16–19` (`Wingull 16`, `Slowpoke 17`, `Grovyle 19`)
+  - `sParty_StadiumSparring` (Slateport Stage 2): `Lv. 24–28` (`Electrike 24`, `Breloom 26`, `Numel 28`)
+
+### PR #27 Emulator Checks
+1. **Route 116 → Rusturf → Route 117 Wild Curve:** Walk from Route 116 (`Lv. 6–9`) through Rusturf Tunnel (`Lv. 6–9`) into Route 117 (`Lv. 7–11`) and confirm smooth level progression with zero Lv. 16–20 spikes.
+2. **Route 117 Trainers & Verdanturf Arena:** Battle Route 117 trainers (`Lv. 11–14`) and clear Verdanturf Arena (`Lv. 12–19`) at Stage 1 before leaving for Brawly/Slateport.
+3. **Slateport Quick Sparring:** Unlock Stage 2 and battle `TRAINER_STADIUM_SPARRING` (`Lv. 24–28`).
+
+## PR #28 — The Lineage Boom: 4-Arc Narrative, Rival Progression & Broadcast Dialogue Overhaul (`codex/lineage-boom-narrative`)
+- **4-Arc Premise & Season Broadcast Echo (`data/text/birch_speech.inc`, `src/field_specials.c`, `data/specials.inc`, `data/event_scripts.s`):**
+  - Prof. Birch's opening speech introduces the **Lineage Boom** (`43` Lineage Variants emerging across wild habitats and Day Care hatcheries) and Hoenn's **First Open Stadium Circuit** (`No. 100 -> No. 1` across `4 Broadcast Arcs`).
+  - Added `BufferStadiumArcBroadcast` and `CheckStadiumChampionStatus` specials, wiring `Common_EventScript_StadiumRankChatter` and League lobby chatter to broadcast the active Arc (`Arc 1: Open Qualifier`, `Arc 2: Lineage Awakening`, `Arc 3: Contender's Gauntlet`, `Arc 4: Undisputed No. 1`) and post-crown celebrations.
+- **Named 4-Arc Signposting (`include/battle_util.h`, `src/battle_util.c`, `src/trainer_card.c`, `data/maps/*`):**
+  - Added `GetStadiumArcName(u8 stage)` returning `"ARC 1: OPEN QUALIFIER"`, `"ARC 2: LINEAGE AWAKENING"`, `"ARC 3: CONTENDER'S GAUNTLET"`, and `"ARC 4: UNDISPUTED No. 1"`.
+  - Updated Trainer Card back (`ARC X · TARGET (XX)`), `RusturfTunnel` (`QUALIFIER SHORTCUT`), and clear broadcasts at `Verdanturf`, `Slateport`, and `Fallarbor`.
+- **Recurring Cast Arcs (`Scott`, `Brendan`/`May`, `Wally`):**
+  - **Scott (Commissioner):** Guides each Arc transition at `Verdanturf`, `Slateport`, `Fallarbor`, and `EverGrandeCity_PokemonLeague_1F`.
+  - **Brendan / May:** Tracks the ladder climb across `Route 103` (`No. 72`), `Route 110` (`No. 54`), `Route 119` (`No. 34`), and `LilycoveCity` (`No. 20`).
+  - **Wally:** Evolves from eager challenger in `MauvilleCity` to `Rank No. 9 MASTER CLASS` gatekeeper in `VictoryRoad_1F`.
+- **Bosses & After-the-Buzzer Beats (All 8 Gym Trials, Elite Four & Champion Wallace):**
+  - Updated pre-battle, defeat, and post-battle lines for all 8 Gym Leaders (`Roxanne`, `Brawly`, `Wattson`, `Flannery`, `Norman`, `Winona`, `Tate & Liza`, `Juan`), all 4 Elite Four (`Sidney`, `Phoebe`, `Glacias`, `Drake`), and `Wallace` (branching on `CheckStadiumChampionStatus` when the `Champion's Bracket` still remains vs. when crowned Undisputed World Champion `No. 1`).
+
+### PR #28 Emulator Checks
+1. **New Game Premise & Rusturf Signpost:** Confirm Prof. Birch's intro mentions the Lineage Boom / No. 100 start cleanly with no textbox overflow, and check the `QUALIFIER SHORTCUT` sign in Rusturf Tunnel.
+2. **Scott & Rival/Wally Ladder Dialogue:** Talk to Scott across Verdanturf/Slateport/Fallarbor/League 1F and fight May/Brendan (`Route 103`, `110`, `119`, `Lilycove`) and Wally (`Mauville`, `Victory Road`) to confirm clean wrapping and accurate rank references.
+3. **Trainer Card & Broadcast Chatter:** Check the Trainer Card back (`ARC X · TARGET (XX)`) and talk to town Rank Chatter NPCs across Arc transitions.
+4. **Gym / E4 / Wallace Post-Match Beats:** Defeat a Gym Leader, Elite Four member, and Wallace (both before and after clearing the Champion's Bracket) to verify branching post-match dialogue.
+
+## PR #29 — Stadium Cinema Pass: Battle Camera Juice, Broadcast Audio, UI Polish & Ace Staging (`codex/stadium-cinema-pass`)
+- **Broadcast Audio & Cup/Arena BGM Escalation (`src/pokemon.c`, `src/battle_script_commands.c`, `data/battle_scripts_1.s`):**
+  - Assigned distinct high-energy vanilla battle BGM in `GetBattleBGM()`:
+    - `Verdanturf Challenger` (`TRAINER_STADIUM_VERDANTURF_1/2`): `MUS_VS_GYM_LEADER`
+    - `Slateport Sparring & Rookie Cup` (`TRAINER_STADIUM_SPARRING`, `ROOKIE_1/2`): `MUS_VS_RIVAL`
+    - `Slateport Lineage Cup & Fallarbor Master Trials` (`LINEAGE_1/2`, `FALLARBOR_1/2`): `MUS_VS_FRONTIER_BRAIN`
+    - `Champion's Bracket` (`CHAMPION_1/2`): `MUS_VS_CHAMPION`
+  - Added non-blocking SFX cues: `SE_SHINY` on Lineage Variant send-outs, `SE_PIN` tension sting on opponent/player last-Pokémon send-outs in boss bouts, `SE_EFFECTIVE` accent on non-SE critical hits, `SE_APPLAUSE` on boss match finishes, and `MUS_LEVEL_UP` fanfare inside `BattleScript_StadiumRankUp`.
+- **Battle Camera Shake & Dynamic Lighting (`src/battle_anim.c`, `include/battle_anim.h`, `src/battle_main.c`, `src/battle_script_commands.c`):**
+  - Added self-destroying `Task_StadiumCameraShake` / `StartStadiumCameraShake(frames, strength)` using decaying `gBattle_BG3_X` / `gBattle_BG3_Y` terrain offsets (keeping BG0/BG1 textboxes and healthboxes rock-solid) plus vertical jitter (`shake >> 1`) in `VBlankCB_Battle`.
+  - Added brief `BeginNormalPaletteFade(PALETTES_BG, ...)` stage lighting accents for Final Ace Spotlight (`RGB(4, 4, 8)`), Lineage Variant Reveals (`RGB(28, 31, 22)`), and Match Finish KOs (`RGB(31, 30, 20)`).
+  - Guaranteed cleanup of `gBattle_BG3_X`, `gBattle_BG3_Y`, `REG_OFFSET_BG3HOFS/VOFS`, and stadium impact/mood flags in both `CB2_QuitRecordedBattle` and `ReturnFromBattleToOverworld`.
+- **Broadcast Callouts & Frontend Polish (`src/battle_message.c`, `src/trainer_card.c`, `src/title_screen.c`):**
+  - Punchier broadcast lines (all `<= 38` chars): `"FIRST BLOOD ON THE BOARD!"`, `"MAJOR MOMENTUM SWING!"`, `"DOWN TO THE FINAL POKéMON!"`, `"THE BATTLEFIELD JUST SHIFTED!"`, `"HANGING ON BY A THREAD!"`, `"DOWN GOES THE ACE!"`.
+  - Compacted Trainer Card back target format (`"NEXT"` + `"A{STR_VAR_1} · {STR_VAR_2} ({STR_VAR_3})"`) so worst-case `TATE & LIZA` / `CHAMPION CUP` lines never clip.
+  - Updated `SpriteCB_PressStartCopyrightBanner` in `src/title_screen.c` to a sharper 20-on / 12-off blink cadence.
+
+### PR #29 Emulator Checks
+1. **Cup/Arena BGM & RankUp Fanfare:** Enter Verdanturf Arena (`MUS_VS_GYM_LEADER`), Slateport Rookie (`MUS_VS_RIVAL`), Lineage/Fallarbor (`MUS_VS_FRONTIER_BRAIN`), and Champion's Bracket (`MUS_VS_CHAMPION`), then confirm `MUS_LEVEL_UP` fanfare fires on `RANK UP!`.
+2. **Camera Shake, Ace Spotlight & Cleanup:** Trigger a critical/heavy hit, send out a Lineage Variant, drop a boss to their final Ace, and win the match—confirm BG3 shakes without moving healthboxes, flashes reset smoothly, and overworld scrolling has zero residual offset after battle exit / whiteout.
+3. **Announcer Callouts & Trainer Card Back:** Verify punchy announcer lines fit cleanly on one line and Trainer Card back `NEXT` target line (`TATE & LIZA`, `CHAMPION CUP`) has zero right-edge clipping.
+4. **Title Screen Blink:** Confirm Press Start blinks crisply (20 frames on / 12 off) with zero sprite artifacts.
+
+## PR #30 — Grand Stadium Showcase: Internal Battle Dome, Frontier & Contest Asset Overhaul (`codex/grand-stadium-showcase`)
+- **Battle Frontier Transitions & Per-Hub Arena Staging (`src/battle_setup.c`, `src/battle_bg.c`):**
+  - Repurposed vanilla Frontier battle transitions in `GetTrainerBattleTransition()`:
+    - `Verdanturf Challenger`: `B_TRANSITION_FRONTIER_CIRCLES_MEET`
+    - `Slateport Sparring / Rookie Cup`: `B_TRANSITION_FRONTIER_LOGO_WIGGLE`
+    - `Slateport Lineage Cup`: `B_TRANSITION_FRONTIER_SQUARES_SPIRAL`
+    - `Fallarbor Master Trials`: `B_TRANSITION_FRONTIER_CIRCLES_SYMMETRIC_SPIRAL`
+    - `Champion's Bracket`: `B_TRANSITION_FRONTIER_LOGO_WAVE`
+  - Added distinct per-hub arena palette contrast tints in `ApplyStadiumArenaPaletteTint()` (`Verdanturf` emerald-teal, `Slateport Rookie/Sparring` coastal cyan, `Slateport Lineage` royal indigo-gold, `Fallarbor` ember-gold, `Champion's Bracket` championship spotlight).
+- **Visual Stadium Circuit Bracket Viewer (`src/field_specials.c`, `data/specials.inc`, `data/maps/*BattleTentLobby/scripts.inc`):**
+  - Added standalone read-only `ShowStadiumBracketViewer` (`AddWindow` / `DrawStdWindowFrame` / `PutWindowTilemap` / `CopyWindowToVram`, closed cleanly via `A`/`B` with full `ClearStdWindowAndFrameToTransparent` + `RemoveWindow` + `DestroyTask` + `ScriptContext_Enable()`).
+  - Displays current `ARC`, `Rank No.XX`, `Tier`, all 5 Cups/Arenas with live `OK` / `OPEN` / `LOCK` tags, and next ranked target.
+  - Wired onto the existing `RulesBoard` `bg_event` at `(4, 5)` in `Verdanturf`, `Slateport`, and `Fallarbor` Battle Tent Lobbies (zero warp/collision changes).
+- **Contest Hall / Hall of Fame Celebration FX & Fanfare (`src/battle_anim.c`, `include/battle_anim.h`, `src/battle_script_commands.c`, `data/battle_scripts_1.s`):**
+  - Repurposed internal `gConfetti_Gfx` / `gConfetti_Pal` (`graphics/misc/confetti.png`) in self-cleaning `Task_StadiumConfettiBurst` / `StartStadiumConfettiBurst(count)` (destroys all sprites, frees tiles/palette under `TAG_STADIUM_CONFETTI = 0xD240`, and destroys task cleanly after 64 frames).
+  - Triggered 6-piece confetti sparkles on Lineage Variant debuts and 10-piece celebration bursts on boss/Cup match finishes.
+  - Upgraded `BattleScript_StadiumRankUp` fanfare to `MUS_CONTEST_WINNER`.
+- **Hub Lobby Atmosphere (`data/maps/*BattleTentLobby/map.json`):**
+  - `VerdanturfTown_BattleTentLobby`: `MUS_B_ARENA`
+  - `SlateportCity_BattleTentLobby`: `MUS_B_DOME_LOBBY`
+  - `FallarborTown_BattleTentLobby`: `MUS_B_DOME`
+
+### PR #30 Emulator Checks
+1. **Lobby BGM & Bracket Viewer:** Enter Verdanturf (`MUS_B_ARENA`), Slateport (`MUS_B_DOME_LOBBY`), and Fallarbor (`MUS_B_DOME`) Battle Tent Lobbies; interact with the Rules Board at `(4, 5)` to verify the live Bracket Viewer opens cleanly, shows accurate `OK/OPEN/LOCK` statuses, and closes on A/B with zero VRAM/tile leaks.
+2. **Frontier Transitions & Arena Tints:** Start each Cup/Arena tier and verify its unique Frontier intro transition and per-hub arena tint.
+3. **Confetti FX & `MUS_CONTEST_WINNER`:** Send out a Lineage Variant (6-piece burst) and win a boss/Cup match (10-piece burst + `SE_APPLAUSE` + `MUS_CONTEST_WINNER` on `RANK UP!`), confirming all confetti sprites disappear cleanly before returning to the overworld.
+
+## PR #31 — Open Circuit Draft Desk: 9-Choice Starter Board & Lab Registration (`codex/draft-desk-starter-board`)
+- **9-Choice Expanded Draft Board (`include/starter_choose.h`, `src/starter_choose.c`, `src/field_specials.c`, `data/specials.inc`):**
+  - Added `STADIUM_DRAFT_COUNT = 9` and `GetStadiumDraftSpecies(u8 index)` keeping `sStarterMon[3]` / `GetStarterPokemon(0..2)` untouched for `credits.c` and `IsStarterInParty()`.
+  - Built standalone 3x3 window UI `ShowStadiumDraftBoard` (`AddWindow` / `DrawStdWindowFrame` / `CopyWindowToVram`, DPAD selection, `A` draft, `B` cancel returning `9`, full cleanup on exit):
+    - **Hoenn Icons:** `SPECIES_TREECKO` (0), `SPECIES_TORCHIC` (1), `SPECIES_MUDKIP` (2)
+    - **Kanto Icons:** `SPECIES_BULBASAUR` (3), `SPECIES_CHARMANDER` (4), `SPECIES_SQUIRTLE` (5)
+    - **Lineage Prospects:** `SPECIES_EEVEE` (6), `SPECIES_LARVITAR` (7), `SPECIES_BELDUM` (8 — already has `TAKE DOWN`, `FLASH CANNON`, `BULLET PUNCH`, `AUTOTOMIZE` at Lv. 1)
+  - Grants selected prospect at **Lv. 5** via `ScriptGiveMon(species, 5, ITEM_NONE, 0, 0, 0)` (handles party placement + Pokédex Seen/Caught), sets `FLAG_SYS_POKEMON_GET`, maps `VAR_STARTER_MON = cursor % 3` (strictly `0..2` for Brendan/May Route 103/110/119/Lilycove teams), buffers species name in `gStringVar1`, and plays `SE_SHINY`.
+- **Route 101 Chase Bypass & Birch's Lab Registration Desk (`data/scripts/new_game.inc`, `data/maps/Route101/scripts.inc`, `data/maps/LittlerootTown/scripts.inc`, `data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`, `data/maps/Route103/scripts.inc`):**
+  - Keeps Birch visible in the Lab from the start and hides Route 101's Zigzagoon/Birch/bag rescue scene (`FLAG_RESCUED_BIRCH`, `FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE`, `FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG`, `FLAG_HIDE_ROUTE_101_ZIGZAGOON`, `VAR_ROUTE101_STATE = 3`).
+  - Littleroot Town's north exit nudges starterless players gently into the Lab Draft Desk without teleporting the Twin sprite.
+  - Drafting in Birch's Lab immediately plays `MUS_OBTAIN_ITEM` (*"DRAFTED! {STR_VAR_1} registered to Rank No.100!"*), offers nickname, grants **Pokédex** + **5x Poké Balls**, sets `FLAG_ADVENTURE_STARTED`, `VAR_BIRCH_LAB_STATE = 5`, `VAR_LITTLEROOT_TOWN_STATE = 3`, `VAR_OLDALE_TOWN_STATE = 1`, `VAR_LITTLEROOT_RIVAL_STATE = 4`, and hides the rival in their bedroom.
+  - Guarded `Route103_EventScript_RivalEnd` (`call_if_lt VAR_BIRCH_LAB_STATE, 5`) so beating the rival on Route 103 never rewinds `VAR_BIRCH_LAB_STATE` back to `4` or re-triggers the Lab Pokédex cutscene.
+
+### PR #31 Emulator Checks
+1. **New Game → Birch's Lab:** Walk straight into Prof. Birch's Lab (no Route 101 chase), confirm north exit nudges you back before drafting, and talk to Birch to open the 3x3 9-Pick Draft Desk.
+2. **Draft Controls & Cancel:** Test DPAD navigation across all 9 picks (verifying role/type footer updates), cancel with `B`, re-open, and draft a Kanto/Prospect pick (`CHARMANDER`, `EEVEE`, `LARVITAR`, or `BELDUM`).
+3. **Registration & Rewards:** Confirm Lv. 5 mon arrives with `FLAG_SYS_POKEMON_GET`, Pokédex entry (Seen & Caught), Pokédex + 5x Poké Balls, and Running Shoes outside the Lab.
+4. **Route 101 → Oldale → Route 103:** Confirm Route 101 grass encounters work immediately with zero Zigzagoon cutscene, Oldale opens cleanly, Route 103 rival battle launches correctly, and re-entering Birch's Lab afterwards does NOT replay the Pokédex cutscene.

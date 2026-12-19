@@ -88,6 +88,8 @@ EverGrandeCity_PokemonLeague_1F_EventScript_NotAllBadges::
 	end
 
 EverGrandeCity_PokemonLeague_1F_EventScript_GoForth::
+	special BufferStadiumArcBroadcast
+	msgbox Common_Text_StadiumRankChatter, MSGBOX_DEFAULT
 	applymovement VAR_LAST_TALKED, Common_Movement_FacePlayer
 	waitmovement 0
 	msgbox EverGrandeCity_PokemonLeague_1F_Text_GoForth, MSGBOX_DEFAULT
@@ -132,6 +134,7 @@ EverGrandeCity_PokemonLeague_1F_Text_HaventObtainedAllBadges:
 	.string "LEAGUE, you must return with them.$"
 
 EverGrandeCity_PokemonLeague_1F_Text_GoForth:
-	.string "TRAINER! Believe in yourself and your\n"
-	.string "POKéMON, and go forth!$"
+	.string "SCOTT'S ARC 4 NOTE: Beat the ELITE\n"
+	.string "FOUR, topple No.1 WALLACE, and clear\l"
+	.string "SLATEPORT's CHAMPION CUP for No.1!$"
 

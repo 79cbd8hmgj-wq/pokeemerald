@@ -20,7 +20,9 @@
 #include "text_window.h"
 #include "trig.h"
 #include "window.h"
+#include "constants/map_groups.h"
 #include "constants/map_types.h"
+#include "constants/opponents.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 #include "constants/trainers.h"
@@ -856,6 +858,152 @@ void DrawMainBattleBackground(void)
     }
 }
 
+static void ApplyStadiumArenaPaletteTint(void)
+{
+    u16 tintColor = 0;
+    u8 coeff = 0;
+    u16 mapId = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+
+    if (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_EREADER_TRAINER | BATTLE_TYPE_RECORDED_LINK))
+        return;
+
+    if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+    {
+        u8 trainerClass = gTrainers[gTrainerBattleOpponent_A].trainerClass;
+        switch (gTrainerBattleOpponent_A)
+        {
+        case TRAINER_ROXANNE_1:
+        case TRAINER_ROXANNE_2:
+        case TRAINER_ROXANNE_3:
+        case TRAINER_ROXANNE_4:
+        case TRAINER_ROXANNE_5:
+            tintColor = RGB(18, 20, 24);
+            coeff = 4;
+            break;
+        case TRAINER_BRAWLY_1:
+        case TRAINER_BRAWLY_2:
+        case TRAINER_BRAWLY_3:
+        case TRAINER_BRAWLY_4:
+        case TRAINER_BRAWLY_5:
+            tintColor = RGB(28, 20, 10);
+            coeff = 4;
+            break;
+        case TRAINER_WATTSON_1:
+        case TRAINER_WATTSON_2:
+        case TRAINER_WATTSON_3:
+        case TRAINER_WATTSON_4:
+        case TRAINER_WATTSON_5:
+            tintColor = RGB(24, 24, 12);
+            coeff = 4;
+            break;
+        case TRAINER_FLANNERY_1:
+        case TRAINER_FLANNERY_2:
+        case TRAINER_FLANNERY_3:
+        case TRAINER_FLANNERY_4:
+        case TRAINER_FLANNERY_5:
+            tintColor = RGB(31, 14, 6);
+            coeff = 5;
+            break;
+        case TRAINER_WINONA_1:
+        case TRAINER_WINONA_2:
+        case TRAINER_WINONA_3:
+        case TRAINER_WINONA_4:
+        case TRAINER_WINONA_5:
+            tintColor = RGB(14, 26, 31);
+            coeff = 4;
+            break;
+        case TRAINER_TATE_AND_LIZA_1:
+        case TRAINER_TATE_AND_LIZA_2:
+        case TRAINER_TATE_AND_LIZA_3:
+        case TRAINER_TATE_AND_LIZA_4:
+        case TRAINER_TATE_AND_LIZA_5:
+            tintColor = RGB(18, 12, 28);
+            coeff = 5;
+            break;
+        case TRAINER_JUAN_1:
+        case TRAINER_JUAN_2:
+        case TRAINER_JUAN_3:
+        case TRAINER_JUAN_4:
+        case TRAINER_JUAN_5:
+            tintColor = RGB(10, 24, 30);
+            coeff = 5;
+            break;
+        case TRAINER_STADIUM_VERDANTURF_1:
+        case TRAINER_STADIUM_VERDANTURF_2:
+            tintColor = RGB(14, 28, 22);
+            coeff = 4;
+            break;
+        case TRAINER_STADIUM_SPARRING:
+        case TRAINER_STADIUM_ROOKIE_1:
+        case TRAINER_STADIUM_ROOKIE_2:
+            tintColor = RGB(12, 22, 31);
+            coeff = 4;
+            break;
+        case TRAINER_STADIUM_LINEAGE_1:
+        case TRAINER_STADIUM_LINEAGE_2:
+            tintColor = RGB(22, 16, 30);
+            coeff = 5;
+            break;
+        case TRAINER_STADIUM_FALLARBOR_1:
+        case TRAINER_STADIUM_FALLARBOR_2:
+            tintColor = RGB(30, 18, 12);
+            coeff = 5;
+            break;
+        case TRAINER_STADIUM_CHAMPION_1:
+        case TRAINER_STADIUM_CHAMPION_2:
+            tintColor = RGB(26, 26, 31);
+            coeff = 4;
+            break;
+        default:
+            if (trainerClass == TRAINER_CLASS_ELITE_FOUR || trainerClass == TRAINER_CLASS_CHAMPION)
+            {
+                tintColor = RGB(20, 16, 26);
+                coeff = 4;
+            }
+            break;
+        }
+    }
+
+    if (coeff == 0)
+    {
+        switch (mapId)
+        {
+        case MAP_FIERY_PATH:
+        case MAP_JAGGED_PASS:
+            tintColor = RGB(31, 14, 6);
+            coeff = 5;
+            break;
+        case MAP_MT_PYRE_1F:
+        case MAP_MT_PYRE_2F:
+        case MAP_MT_PYRE_3F:
+        case MAP_MT_PYRE_4F:
+        case MAP_MT_PYRE_5F:
+        case MAP_MT_PYRE_6F:
+        case MAP_MT_PYRE_EXTERIOR:
+        case MAP_MT_PYRE_SUMMIT:
+            tintColor = RGB(18, 12, 28);
+            coeff = 4;
+            break;
+        case MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM:
+        case MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM:
+        case MAP_SHOAL_CAVE_LOW_TIDE_STAIRS_ROOM:
+        case MAP_SHOAL_CAVE_LOW_TIDE_LOWER_ROOM:
+        case MAP_SHOAL_CAVE_HIGH_TIDE_ENTRANCE_ROOM:
+        case MAP_SHOAL_CAVE_HIGH_TIDE_INNER_ROOM:
+        case MAP_SHOAL_CAVE_LOW_TIDE_ICE_ROOM:
+            tintColor = RGB(10, 24, 30);
+            coeff = 4;
+            break;
+        }
+    }
+
+    if (coeff != 0)
+    {
+        BlendPalette(BG_PLTT_ID(2), 48, coeff, tintColor);
+        CpuCopy16(&gPlttBufferFaded[BG_PLTT_ID(2)], &gPlttBufferUnfaded[BG_PLTT_ID(2)], 3 * PLTT_SIZE_4BPP);
+    }
+}
+
 void LoadBattleTextboxAndBackground(void)
 {
     LZDecompressVram(gBattleTextboxTiles, (void *)(BG_CHAR_ADDR(0)));
@@ -864,6 +1012,7 @@ void LoadBattleTextboxAndBackground(void)
     LoadCompressedPalette(gBattleTextboxPalette, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
     LoadBattleMenuWindowGfx();
     DrawMainBattleBackground();
+    ApplyStadiumArenaPaletteTint();
 }
 
 static void DrawLinkBattleParticipantPokeballs(u8 taskId, u8 multiplayerId, u8 bgId, u8 destX, u8 destY)

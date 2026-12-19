@@ -22,10 +22,15 @@ LittlerootTown_ProfessorBirchsLab_MapScripts::
 LittlerootTown_ProfessorBirchsLab_OnTransition:
 	call Common_EventScript_SetupRivalGfxId
 	call ProfBirch_EventScript_UpdateLocation
+	call_if_unset FLAG_SYS_POKEMON_GET, LittlerootTown_ProfessorBirchsLab_EventScript_EnsureBirchPresent
 	goto_if_ge VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 6, LittlerootTown_ProfessorBirchsLab_EventScript_SetAfterJohtoStarterLayout
 	goto_if_ge VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 4, LittlerootTown_ProfessorBirchsLab_EventScript_SetJohtoStarterLayout
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 3, LittlerootTown_ProfessorBirchsLab_EventScript_CheckReadyForJohtoStarter
 	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_EnsureBirchPresent::
+	clearflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH
+	return
 
 LittlerootTown_ProfessorBirchsLab_EventScript_CheckReadyForJohtoStarter::
 	specialvar VAR_RESULT, HasAllHoennMons
@@ -269,12 +274,22 @@ LittlerootTown_ProfessorBirchsLab_Movement_PlayerEnterLabForJohtoStarter:
 LittlerootTown_ProfessorBirchsLab_EventScript_Aide::
 	lock
 	faceplayer
+	goto_if_unset FLAG_SYS_POKEMON_GET, LittlerootTown_ProfessorBirchsLab_EventScript_AideDraftDesk
 	goto_if_ge VAR_BIRCH_LAB_STATE, 3, LittlerootTown_ProfessorBirchsLab_EventScript_AideReceivedStarter
 	goto_if_set FLAG_BIRCH_AIDE_MET, LittlerootTown_ProfessorBirchsLab_EventScript_AideAlreadyMet
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork, MSGBOX_DEFAULT
 	setflag FLAG_BIRCH_AIDE_MET
 	release
 	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_AideDraftDesk::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_AideDraftDesk, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_Text_AideDraftDesk:
+	.string "PROF. BIRCH's 9-Pick Draft Desk is\n"
+	.string "right ahead! Go register your ace.$"
 
 LittlerootTown_ProfessorBirchsLab_EventScript_AideAlreadyMet::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchIsntOneForDeskWork, MSGBOX_DEFAULT
@@ -463,12 +478,77 @@ LittlerootTown_ProfessorBirchsLab_EventScript_ReceivedJohtoStarter::
 LittlerootTown_ProfessorBirchsLab_EventScript_Birch::
 	lock
 	faceplayer
+	goto_if_unset FLAG_SYS_POKEMON_GET, LittlerootTown_ProfessorBirchsLab_EventScript_StadiumDraftDesk
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 5, LittlerootTown_ProfessorBirchsLab_EventScript_CanHaveAnyOneOfRarePokemon
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 2, LittlerootTown_ProfessorBirchsLab_EventScript_GrassyPatchWaiting
 	goto_if_unset FLAG_HAS_MATCH_CALL, LittlerootTown_ProfessorBirchsLab_EventScript_TryRatePokedexOrRegister
 	goto_if_unset FLAG_ENABLE_PROF_BIRCH_MATCH_CALL, EventScript_RegisterProfBirch
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_TryRatePokedexOrRegister
 	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_StadiumDraftDesk::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_DraftWelcome, MSGBOX_DEFAULT
+	closemessage
+	special ShowStadiumDraftBoard
+	waitstate
+	goto_if_eq VAR_RESULT, 9, LittlerootTown_ProfessorBirchsLab_EventScript_DraftCancelled
+	playfanfare MUS_OBTAIN_ITEM
+	message LittlerootTown_ProfessorBirchsLab_Text_DraftRegistered
+	waitmessage
+	waitfanfare
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon, MSGBOX_YESNO
+	call_if_eq VAR_RESULT, YES, LittlerootTown_ProfessorBirchsLab_EventScript_DraftNickname
+	call LittlerootTown_ProfessorBirchsLab_EventScript_ReceivePokedex
+	giveitem ITEM_POKE_BALL, 5
+	setflag FLAG_RESCUED_BIRCH
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
+	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
+	clearflag FLAG_HIDE_ROUTE_101_BOY
+	clearflag FLAG_HIDE_MAP_NAME_POPUP
+	setflag FLAG_ADVENTURE_STARTED
+	setvar VAR_ROUTE101_STATE, 3
+	setvar VAR_BIRCH_LAB_STATE, 5
+	setvar VAR_LITTLEROOT_TOWN_STATE, 3
+	setvar VAR_OLDALE_TOWN_STATE, 1
+	setvar VAR_LITTLEROOT_RIVAL_STATE, 4
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, Route101_EventScript_HideMayInBedroom
+	call_if_eq VAR_RESULT, FEMALE, Route101_EventScript_HideBrendanInBedroom
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_DraftSignpost, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DraftCancelled::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_DraftCancel, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_DraftNickname::
+	setvar VAR_0x8004, 0
+	call Common_EventScript_NameReceivedPartyMon
+	return
+
+LittlerootTown_ProfessorBirchsLab_Text_DraftWelcome:
+	.string "BIRCH: Welcome to the First Open\n"
+	.string "Stadium Circuit, {PLAYER}!\p"
+	.string "Choose your opening Lv.5 ace at\n"
+	.string "our 9-Pick Draft Desk!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DraftRegistered:
+	.string "DRAFTED! {STR_VAR_1} registered\n"
+	.string "to Rank No.100!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DraftCancel:
+	.string "BIRCH: Take your time! Talk to me\n"
+	.string "when you're ready to draft.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_DraftSignpost:
+	.string "BIRCH: You're all set with a\n"
+	.string "POKéDEX and 5 POKé BALLS!\p"
+	.string "Head north via OLDALE to ROUTE 103\n"
+	.string "for your rival check, then:\l"
+	.string "RUSTBORO - RUSTURF - VERDANTURF!$"
 
 LittlerootTown_ProfessorBirchsLab_EventScript_CanHaveAnyOneOfRarePokemon::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_CanHaveAnyOneOfRarePokemon, MSGBOX_DEFAULT

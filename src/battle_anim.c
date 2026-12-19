@@ -43,6 +43,166 @@ s16 GetStadiumImpactShake(void)
     return (frames & 2) ? strength : -strength;
 }
 
+#define tShakeFrames data[0]
+#define tShakeStrength data[1]
+static void Task_StadiumCameraShake(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+
+    if (tShakeFrames <= 0)
+    {
+        gBattle_BG3_X = 0;
+        gBattle_BG3_Y = 0;
+        DestroyTask(taskId);
+        return;
+    }
+
+    tShakeFrames--;
+    {
+        s16 mag = (tShakeFrames > 2) ? tShakeStrength : (tShakeStrength > 1 ? 1 : 0);
+        gBattle_BG3_X = (tShakeFrames & 1) ? mag : -mag;
+        gBattle_BG3_Y = (tShakeFrames & 2) ? (mag >> 1) : -(mag >> 1);
+    }
+}
+
+void StartStadiumCameraShake(u8 frames, u8 strength)
+{
+    u8 taskId;
+
+    if (FuncIsActiveTask(Task_StadiumCameraShake))
+        return;
+
+    taskId = CreateTask(Task_StadiumCameraShake, 80);
+    if (taskId != TASK_NONE)
+    {
+        gTasks[taskId].tShakeFrames = frames;
+        gTasks[taskId].tShakeStrength = strength;
+    }
+}
+#undef tShakeFrames
+#undef tShakeStrength
+
+#define TAG_STADIUM_CONFETTI 0xD240
+#define MAX_STADIUM_CONFETTI 10
+
+static const struct OamData sOamData_StadiumConfetti =
+{
+    .y = 0,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(8x8),
+    .x = 0,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(8x8),
+    .tileNum = 0,
+    .priority = 0,
+    .paletteNum = 0,
+};
+
+static const union AnimCmd sAnim_StadiumConfetti[] =
+{
+    ANIMCMD_FRAME(0, 8),
+    ANIMCMD_FRAME(1, 8),
+    ANIMCMD_FRAME(2, 8),
+    ANIMCMD_FRAME(3, 8),
+    ANIMCMD_JUMP(0),
+};
+
+static const union AnimCmd *const sAnims_StadiumConfetti[] =
+{
+    sAnim_StadiumConfetti,
+};
+
+static void SpriteCB_StadiumConfetti(struct Sprite *sprite)
+{
+    sprite->y2 += 1 + (sprite->data[0] & 1);
+    sprite->x2 += (sprite->y2 & 4) ? 1 : -1;
+}
+
+static const struct SpriteTemplate sSpriteTemplate_StadiumConfetti =
+{
+    .tileTag = TAG_STADIUM_CONFETTI,
+    .paletteTag = TAG_STADIUM_CONFETTI,
+    .oam = &sOamData_StadiumConfetti,
+    .anims = sAnims_StadiumConfetti,
+    .images = NULL,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_StadiumConfetti,
+};
+
+static const struct CompressedSpriteSheet sSpriteSheet_StadiumConfetti =
+{
+    .data = gConfetti_Gfx,
+    .size = 0x220,
+    .tag = TAG_STADIUM_CONFETTI,
+};
+
+static const struct CompressedSpritePalette sSpritePalette_StadiumConfetti =
+{
+    .data = gConfetti_Pal,
+    .tag = TAG_STADIUM_CONFETTI,
+};
+
+static void Task_StadiumConfettiBurst(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    s32 i;
+
+    if (--data[0] <= 0)
+    {
+        for (i = 0; i < MAX_STADIUM_CONFETTI; i++)
+        {
+            u8 spriteId = data[1 + i];
+            if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse
+             && gSprites[spriteId].template == &sSpriteTemplate_StadiumConfetti)
+            {
+                DestroySprite(&gSprites[spriteId]);
+            }
+        }
+        FreeSpriteTilesByTag(TAG_STADIUM_CONFETTI);
+        FreeSpritePaletteByTag(TAG_STADIUM_CONFETTI);
+        DestroyTask(taskId);
+    }
+}
+
+void StartStadiumConfettiBurst(u8 count)
+{
+    u8 taskId;
+    s32 i;
+
+    if (FuncIsActiveTask(Task_StadiumConfettiBurst))
+        return;
+    if (count > MAX_STADIUM_CONFETTI)
+        count = MAX_STADIUM_CONFETTI;
+
+    taskId = CreateTask(Task_StadiumConfettiBurst, 85);
+    if (taskId == TASK_NONE)
+        return;
+
+    LoadCompressedSpriteSheet(&sSpriteSheet_StadiumConfetti);
+    LoadCompressedSpritePalette(&sSpritePalette_StadiumConfetti);
+
+    gTasks[taskId].data[0] = 64;
+    for (i = 0; i < MAX_STADIUM_CONFETTI; i++)
+    {
+        if (i < count)
+        {
+            s16 x = 24 + ((i * 192) / count);
+            s16 y = 12 + ((i & 3) * 10);
+            u8 spriteId = CreateSprite(&sSpriteTemplate_StadiumConfetti, x, y, 0);
+            if (spriteId < MAX_SPRITES)
+                gSprites[spriteId].data[0] = i;
+            gTasks[taskId].data[1 + i] = spriteId;
+        }
+        else
+        {
+            gTasks[taskId].data[1 + i] = MAX_SPRITES;
+        }
+    }
+}
+
 // BG3 terrain uses palette slots 2-4. Darken the *displayed* colors only,
 // after the normal palette transfer, so the next transfer restores them.
 void ApplyStadiumImpactPalette(void)

@@ -3103,9 +3103,9 @@ static void PrintMonOTID(void)
     }
 }
 
-static const u8 sText_LineageSpark[] = _("[S] Spark: ");
-static const u8 sText_LineageVariantBadge[] = _("[V] VARIANT");
-static const u8 sText_PartnerAceBadge[] = _("[ACE] PARTNER");
+static const u8 sText_LineageSpark[] = _("(S) Spark: ");
+static const u8 sText_LineageVariantBadge[] = _("(V) VARIANT");
+static const u8 sText_PartnerAceBadge[] = _("(ACE) PARTNER");
 static const u8 sText_LineageFighting[] = _("FIGHTING");
 static const u8 sText_LineageElectric[] = _("ELECTRIC");
 static const u8 sText_LineagePsychic[] = _("PSYCHIC");

@@ -541,3 +541,11 @@ gSpecials::
 	def_special CloseDeptStoreElevatorWindow
 	def_special TrySetBattleTowerLinkType
 	def_special GetStadiumHubStatus
+	def_special BufferStadiumLeaderboard
+	def_special BufferStadiumRankChatter
+	def_special CheckStadiumCircuitGate
+	def_special CheckStadiumGymReadiness
+	def_special BufferStadiumArcBroadcast
+	def_special CheckStadiumChampionStatus
+	def_special ShowStadiumBracketViewer
+	def_special ShowStadiumDraftBoard

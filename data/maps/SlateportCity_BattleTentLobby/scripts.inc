@@ -212,21 +212,183 @@ SlateportCity_BattleTentLobby_EventScript_ReceivedTorment::
 	end
 
 SlateportCity_BattleTentLobby_EventScript_Man::
-	msgbox SlateportCity_BattleTentLobby_Text_IllTryUsingBugMons, MSGBOX_NPC
+	lock
+	faceplayer
+	msgbox SlateportCity_BattleTentLobby_Text_CupWelcome, MSGBOX_DEFAULT
+	msgbox SlateportCity_BattleTentLobby_Text_AskRookieCup, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_RookieCup
+	msgbox SlateportCity_BattleTentLobby_Text_AskLineageCup, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_LineageCup
+	msgbox SlateportCity_BattleTentLobby_Text_AskChampionCup, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_ChampionCup
+	msgbox SlateportCity_BattleTentLobby_Text_AskSparring, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_Sparring
+	msgbox SlateportCity_BattleTentLobby_Text_CupDecline, MSGBOX_DEFAULT
+	release
 	end
+
+SlateportCity_BattleTentLobby_EventScript_Sparring::
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_lt VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_StageLocked
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
+	giveitem ITEM_HEART_SCALE, 1
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_RookieCup::
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_lt VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_StageLocked
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	setflag FLAG_STADIUM_CUP_ROOKIE_CLEARED
+	msgbox SlateportCity_BattleTentLobby_Text_RookieCleared, MSGBOX_DEFAULT
+	giveitem ITEM_HEART_SCALE, 1
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_LineageCup::
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_lt VAR_RESULT, 3, SlateportCity_BattleTentLobby_EventScript_StageLocked
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	setflag FLAG_STADIUM_CUP_LINEAGE_CLEARED
+	msgbox SlateportCity_BattleTentLobby_Text_LineageCleared, MSGBOX_DEFAULT
+	giveitem ITEM_RARE_CANDY, 1
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_ChampionCup::
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_lt VAR_RESULT, 4, SlateportCity_BattleTentLobby_EventScript_StageLocked
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	setflag FLAG_STADIUM_CUP_CHAMPION_CLEARED
+	msgbox SlateportCity_BattleTentLobby_Text_ChampionCleared, MSGBOX_DEFAULT
+	giveitem ITEM_NUGGET, 1
+	giveitem ITEM_LEFTOVERS, 1
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_StageLocked::
+	msgbox SlateportCity_BattleTentLobby_Text_StageLocked, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_Text_StageLocked:
+	.string "This bracket is locked!\n"
+	.string "Need: {STR_VAR_1}.$"
+
+SlateportCity_BattleTentLobby_Text_CupWelcome:
+	.string "Welcome to the HOENN STADIUM CUP!\n"
+	.string "Pick a bracket for official\l"
+	.string "no-item tournament bouts!$"
+
+SlateportCity_BattleTentLobby_Text_AskRookieCup:
+	.string "Enter ROOKIE CUP?\n"
+	.string "(3v3 · Lv. 24 cap · HEART SCALE)$"
+
+SlateportCity_BattleTentLobby_Text_AskLineageCup:
+	.string "Enter LINEAGE CUP?\n"
+	.string "(4v4 · Lv. 42 cap · RARE CANDY)$"
+
+SlateportCity_BattleTentLobby_Text_AskChampionCup:
+	.string "Enter CHAMPION'S BRACKET?\n"
+	.string "(6v6 · Lv. 58 cap · NUGGET/LEFTOVERS)$"
+
+SlateportCity_BattleTentLobby_Text_AskSparring:
+	.string "Quick Ranked Sparring?\n"
+	.string "(3v3 · Lv. 24-28 · HEART SCALE)$"
+
+SlateportCity_BattleTentLobby_Text_CupDecline:
+	.string "Come back anytime to test your\n"
+	.string "squad in the Stadium Cup!$"
+
+SlateportCity_BattleTentLobby_Text_CupRound1:
+	.string "Semifinal match-ready!\n"
+	.string "Step onto the Stadium stage!$"
+
+SlateportCity_BattleTentLobby_Text_CupFinal:
+	.string "Your party is healed!\n"
+	.string "Now for the Championship Final!$"
+
+SlateportCity_BattleTentLobby_Text_CupRoundWin:
+	.string "What a commanding Stadium bout!$"
+
+SlateportCity_BattleTentLobby_Text_CupChampion:
+	.string "Bracket cleared! Here is your\n"
+	.string "Stadium Cup prize!$"
+
+SlateportCity_BattleTentLobby_Text_RookieCleared:
+	.string "BROADCAST: ROOKIE CUP CLEARED!\n"
+	.string "Hatch 1 Egg & catch 20 POKéMON\l"
+	.string "to unlock ARC 3: GAUNTLET!$"
+
+SlateportCity_BattleTentLobby_Text_LineageCleared:
+	.string "BROADCAST: LINEAGE CUP CLEARED!\n"
+	.string "Clear FALLARBOR ARENA & catch 35\l"
+	.string "to unlock ARC 4: FINALE!$"
+
+SlateportCity_BattleTentLobby_Text_ChampionCleared:
+	.string "BROADCAST: CHAMPION CUP CLEARED!\n"
+	.string "Dethrone WALLACE at EVER GRANDE\l"
+	.string "to seal undisputed Rank No.1!$"
 
 SlateportCity_BattleTentLobby_EventScript_Girl::
-	msgbox SlateportCity_BattleTentLobby_Text_BattleEvenWithoutToughMons, MSGBOX_NPC
+	msgbox SlateportCity_BattleTentLobby_Text_Arc2Briefing, MSGBOX_NPC
 	end
 
+SlateportCity_BattleTentLobby_Text_Arc2Briefing:
+	.string "SCOTT'S MEMO · ARC 2 (LINEAGE):\n"
+	.string "SLATEPORT hosts all 3 Stadium Cups!\p"
+	.string "Clear ROOKIE CUP, then LINEAGE CUP,\n"
+	.string "and aim for CHAMPION'S BRACKET!\l"
+	.string "Check the Leaderboard anytime!$"
+
 SlateportCity_BattleTentLobby_EventScript_Woman::
-	msgbox SlateportCity_BattleTentLobby_Text_NiceIfMoreSelection, MSGBOX_NPC
+	lock
+	faceplayer
+	special BufferStadiumLeaderboard
+	msgbox SlateportCity_BattleTentLobby_Text_LeaderboardStatus, MSGBOX_DEFAULT
+	msgbox SlateportCity_BattleTentLobby_Text_LeaderboardTop10, MSGBOX_DEFAULT
+	release
 	end
+
+SlateportCity_BattleTentLobby_Text_LeaderboardStatus:
+	.string "HOENN STADIUM RANKINGS\n"
+	.string "Your Rank: No.{STR_VAR_1} ({STR_VAR_2})\l"
+	.string "Next Target: {STR_VAR_3}$"
+
+SlateportCity_BattleTentLobby_Text_LeaderboardTop10:
+	.string "TOP RANKED TRAINERS:\n"
+	.string "No.1 WALLACE  No.2 CHAMP CUP\l"
+	.string "No.3 DRAKE    No.5 GLACIA\l"
+	.string "No.6 PHOEBE   No.8 SIDNEY\l"
+	.string "No.9 WALLY    No.12 LINEAGE CUP\l"
+	.string "YOUR RANK: No.{STR_VAR_1} ({STR_VAR_2})$"
 
 SlateportCity_BattleTentLobby_EventScript_RulesBoard::
 	lockall
-	msgbox BattleFrontier_BattleFactoryLobby_Text_RulesAreListed, MSGBOX_DEFAULT
-	goto SlateportCity_BattleTentLobby_EventScript_ReadRulesBoard
+	special ShowStadiumBracketViewer
+	waitstate
+	releaseall
 	end
 
 SlateportCity_BattleTentLobby_EventScript_ReadRulesBoard::

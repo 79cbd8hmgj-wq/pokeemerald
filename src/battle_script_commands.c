@@ -1888,6 +1888,8 @@ static void PlayStadiumSignatureStinger(u16 move)
     case MOVE_CRUNCH:
     case MOVE_SLUDGE_BOMB:
         PlaySE(SE_SUCCESS);
+        if (!gPaletteFade.active && !gBattleStruct->stadiumImpactDarken)
+            BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(31, 28, 16));
         break;
     }
 }
@@ -5159,15 +5161,42 @@ static void Cmd_switchinanim(void)
     gBattleStruct->stadiumArenaMoodFrames = 0;
 
     if (GetBattlerSide(gActiveBattler) == B_SIDE_OPPONENT
-     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled()
-     && !gBattleStruct->stadiumLastMonSound && StadiumCountOpponentMons() == 1)
+     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled())
     {
-        PlaySE(SE_PIN);
-        gBattleStruct->stadiumLastMonSound = TRUE;
-        if (IsStadiumBossBattle() && !gBattleStruct->stadiumPinchBgmPlayed)
+        if (!gBattleStruct->stadiumLastMonSound && StadiumCountOpponentMons() == 1)
         {
-            gBattleStruct->stadiumPinchBgmPlayed = TRUE;
-            PlayBGM(GetStadiumPinchBGM(gTrainerBattleOpponent_A));
+            PlaySE(SE_PIN);
+            gBattleStruct->stadiumLastMonSound = TRUE;
+            StartStadiumCameraShake(8, 2);
+            if (!gPaletteFade.active)
+                BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(4, 4, 8));
+            if (IsStadiumBossBattle() && !gBattleStruct->stadiumPinchBgmPlayed)
+            {
+                gBattleStruct->stadiumPinchBgmPlayed = TRUE;
+                PlayBGM(GetStadiumPinchBGM(gTrainerBattleOpponent_A));
+            }
+        }
+        else if (IsLineageVariantSpecies(gBattleMons[gActiveBattler].species))
+        {
+            PlaySE(SE_SHINY);
+            StartStadiumConfettiBurst(6);
+            if (!gPaletteFade.active)
+                BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(28, 31, 22));
+        }
+    }
+    else if (GetBattlerSide(gActiveBattler) == B_SIDE_PLAYER
+          && (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled())
+    {
+        if (IsLineageVariantSpecies(gBattleMons[gActiveBattler].species))
+        {
+            PlaySE(SE_SHINY);
+            StartStadiumConfettiBurst(6);
+            if (!gPaletteFade.active)
+                BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(28, 31, 22));
+        }
+        else if (IsStadiumBossBattle() && StadiumCountPlayerMons() == 1)
+        {
+            PlaySE(SE_PIN);
         }
     }
 
@@ -6111,8 +6140,11 @@ static void Cmd_hitanimation(void)
                 return;
 
             gBattleStruct->stadiumImpactFrames = heavy || critical ? 6 : 4;
-            gBattleStruct->stadiumImpactStrength = heavy || effective ? 3 : 2;
+            gBattleStruct->stadiumImpactStrength = (heavy && critical) ? 4 : (heavy || effective ? 3 : 2);
             gBattleStruct->stadiumImpactDarken = heavy;
+            if (critical && !effective)
+                PlaySE(SE_EFFECTIVE);
+            StartStadiumCameraShake(heavy || critical ? 8 : 5, heavy && critical ? 3 : 2);
             return;
         }
     }
@@ -10350,29 +10382,65 @@ static void Cmd_pickup(void)
     }
 
     gBattlescriptCurrInstr++;
-    if (IsStadiumBossBattle() && !gBattleStruct->stadiumPostBattleHealed)
     {
-        bool8 hasMvp = (gBattleStruct->stadiumMvpFlags & (1 << 0)) != 0;
-        bool8 doHeal = IsStadiumGymLeaderOrRivalTrainer(gTrainerBattleOpponent_A);
+        bool8 doRankUp = FALSE;
+        bool8 doBossFlow = (IsStadiumBossBattle() && !gBattleStruct->stadiumPostBattleHealed);
 
-        gBattleStruct->stadiumPostBattleHealed = TRUE;
-        if (doHeal)
-            HealPlayerParty();
+        if ((gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+         && StadiumPresentationEnabled()
+         && !gBattleStruct->stadiumRankUpShown
+         && gBattleStruct->stadiumPreBattleRank != 0)
+        {
+            u8 newRank = GetStadiumPostWinRank(gTrainerBattleOpponent_A);
+            gBattleStruct->stadiumRankUpShown = TRUE;
+            if (newRank < gBattleStruct->stadiumPreBattleRank)
+            {
+                gBattleStruct->stadiumNewRank = newRank;
+                gBattleStruct->stadiumNewTier = GetStadiumTierFromRank(newRank);
+                doRankUp = TRUE;
+                PlaySE(SE_EXP_MAX);
+            }
+        }
 
-        if (hasMvp && doHeal)
+        if (doBossFlow)
         {
+            bool8 hasMvp = (gBattleStruct->stadiumMvpFlags & (1 << 0)) != 0;
+            bool8 doHeal = IsStadiumGymLeaderOrRivalTrainer(gTrainerBattleOpponent_A);
+
+            gBattleStruct->stadiumPostBattleHealed = TRUE;
+            PlaySE(SE_APPLAUSE);
+            StartStadiumConfettiBurst(10);
+            StartStadiumCameraShake(6, 2);
+            if (!gPaletteFade.active)
+                BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(31, 30, 20));
+            if (doHeal)
+                HealPlayerParty();
+
             BattleScriptPushCursor();
-            gBattlescriptCurrInstr = BattleScript_StadiumMvpAndHeal;
+            if (doRankUp)
+                BattleScriptPush(BattleScript_StadiumRankUp);
+
+            if (hasMvp && doHeal)
+                gBattlescriptCurrInstr = BattleScript_StadiumMvpAndHeal;
+            else if (hasMvp)
+                gBattlescriptCurrInstr = BattleScript_StadiumMvpSpotlight;
+            else if (doHeal)
+                gBattlescriptCurrInstr = BattleScript_StadiumPostBattleHeal;
+            else if (doRankUp)
+            {
+                // Pop the duplicate RankUp we just pushed and run it directly.
+                gBattleResources->battleScriptsStack->size--;
+                gBattlescriptCurrInstr = BattleScript_StadiumRankUp;
+            }
+            else
+            {
+                gBattleResources->battleScriptsStack->size--;
+            }
         }
-        else if (hasMvp)
+        else if (doRankUp)
         {
             BattleScriptPushCursor();
-            gBattlescriptCurrInstr = BattleScript_StadiumMvpSpotlight;
-        }
-        else if (doHeal)
-        {
-            BattleScriptPushCursor();
-            gBattlescriptCurrInstr = BattleScript_StadiumPostBattleHeal;
+            gBattlescriptCurrInstr = BattleScript_StadiumRankUp;
         }
     }
 }

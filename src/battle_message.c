@@ -74,9 +74,9 @@ static const u8 sStadiumArchie[] = _("Make some waves!");
 static const u8 sStadiumMaxie[] = _("Show our strength!");
 static const u8 sStadiumBrendan[] = _("Let's see how strong you got!");
 static const u8 sStadiumMay[] = _("Show me what you've learned!");
-static const u8 sStadiumLast[] = _("One last chance!");
+static const u8 sStadiumLast[] = _("DOWN TO THE FINAL POKéMON!");
 static const u8 sStadiumBigHit[] = _("What a hit!");
-static const u8 sStadiumLowHP[] = _("Hang in there!");
+static const u8 sStadiumLowHP[] = _("HANGING ON BY A THREAD!");
 static const u8 sStadiumVariantReveal[] = _("What kind of POKéMON is that?!");
 static const u8 sStadiumVariantRevealPro[] = _("A rare lineage...! Stay focused!");
 static const u8 sStadiumMidBattle[] = _("Alright, I'm done holding back!");
@@ -84,7 +84,7 @@ static const u8 sStadiumMidBattleNorman[] = _("Now the real match begins!");
 static const u8 sStadiumMidBattleWallace[] = _("Watch the tide turn!");
 static const u8 sStadiumMidBattleRival[] = _("I'm giving it everything now!");
 static const u8 sStadiumWallResist[] = _("What?! It didn't even flinch!");
-static const u8 sStadiumMomentum[] = _("It's still standing?!");
+static const u8 sStadiumMomentum[] = _("DOWN GOES THE ACE!");
 static const u8 sStadiumEmpty[] = _("");
 static const u8 sText_ItemsProhibitedInOfficialMatches[] = _("Items are prohibited in\nofficial matches!\p");
 static const u8 sText_StadiumPostBattleHeal[] = _("Your POKéMON were restored\nto full health!\p");
@@ -105,10 +105,10 @@ static const u8 sText_HeroicCatchSpark[] = _("Gotcha! {B_BUFF1}'s spark\nis your
 static const u8 sText_HeroicCatchClutch[] = _("Gotcha! {B_BUFF1} was caught\nin a clutch finish!\p");
 static const u8 sText_StadiumSquadBannerBoss[] = _("OFFICIAL MATCH: {B_BUFF1} vs. {B_BUFF2}!\nItems are prohibited!\p");
 static const u8 sText_StadiumSquadBannerTrainer[] = _("MATCH: {B_BUFF1} POKéMON!\p");
-static const u8 sText_AnnouncerFirstKo[] = _("And the first knockout goes down!");
-static const u8 sText_AnnouncerMomentum[] = _("Unstoppable momentum!");
-static const u8 sText_AnnouncerComeback[] = _("Down to the final POKéMON-\ncan they turn it around?!");
-static const u8 sText_AnnouncerFieldShift[] = _("The battlefield just shifted!");
+static const u8 sText_AnnouncerFirstKo[] = _("FIRST BLOOD ON THE BOARD!");
+static const u8 sText_AnnouncerMomentum[] = _("MAJOR MOMENTUM SWING!");
+static const u8 sText_AnnouncerComeback[] = _("DOWN TO THE FINAL POKéMON!");
+static const u8 sText_AnnouncerFieldShift[] = _("THE BATTLEFIELD JUST SHIFTED!");
 static const u8 sText_FieldFlannerySun[] = _("The volcanic arena blazes\nwith harsh sunlight!");
 static const u8 sText_FieldWinonaWind[] = _("High-altitude winds whip\nacross the arena!");
 static const u8 sText_FieldJuanRain[] = _("A sudden downpour floods\nthe Sootopolis arena!");
@@ -118,6 +118,11 @@ static const u8 sText_FieldBiomeEmbers[] = _("Volcanic embers heat the air!");
 static const u8 sText_FieldBiomeIce[] = _("A freezing chill fills the cavern!");
 static const u8 sText_FieldBiomeMist[] = _("An eerie mist shrouds the peak!");
 static const u8 sText_StadiumLeadBond[] = _("{B_SCR_ACTIVE_NAME_WITH_PREFIX} steps up\nwith fierce determination!\p");
+static const u8 sText_StadiumSquadBannerRanked[] = _("No.{B_BUFF1} {B_TRAINER1_NAME} vs No.{B_BUFF2}!\nOFFICIAL MATCH ({B_BUFF3})!\p");
+static const u8 sText_StadiumRankUp[] = _("RANK UP! You climbed from\nNo.{B_BUFF1} to No.{B_BUFF2}!\p");
+static const u8 sText_StadiumTierUp[] = _("TIER UP! Welcome to {B_BUFF1}\nCLASS (No.{B_BUFF2})!\p");
+static const u8 sText_StadiumWorldChamp[] = _("WORLD CHAMPION!\nYou are RANK No.1!\p");
+static const u8 sText_StadiumRankedBout[] = _("RANKED BOUT! {B_BUFF1} vs. {B_BUFF2}!\n{B_BUFF3} CLASS - Watch this match!\p");
 
 struct StadiumTrainerReactions
 {
@@ -1083,6 +1088,7 @@ const u8 *const gBattleStringsTable[BATTLESTRINGS_COUNT - BATTLESTRINGS_TABLE_ST
     [STRINGID_STADIUM_ANNOUNCER - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
     [STRINGID_STADIUM_FIELD_EFFECT - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
     [STRINGID_STADIUM_LEAD_BOND - BATTLESTRINGS_TABLE_START] = sText_StadiumLeadBond,
+    [STRINGID_STADIUM_RANK_UP - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
 };
 
 const u16 gMissStringIds[] =
@@ -2486,14 +2492,68 @@ void BufferStringBattle(u16 stringID)
         }
         if (IsStadiumBossBattle())
         {
-            ConvertIntToDecimalStringN(gBattleTextBuff1, playerCount, STR_CONV_MODE_LEFT_ALIGN, 1);
-            ConvertIntToDecimalStringN(gBattleTextBuff2, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
-            stringPtr = sText_StadiumSquadBannerBoss;
+            u8 foeRank = GetStadiumTrainerRank(gTrainerBattleOpponent_A);
+            if (foeRank > 0)
+            {
+                static const u8 sMatchSizeFmt[] = _("{B_BUFF1} vs. {B_BUFF2}");
+                u8 playerRank = (gBattleStruct->stadiumPreBattleRank != 0) ? gBattleStruct->stadiumPreBattleRank : GetStadiumPlayerRank();
+
+                ConvertIntToDecimalStringN(gBattleTextBuff1, playerCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                ConvertIntToDecimalStringN(gBattleTextBuff2, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                StringExpandPlaceholders(gBattleTextBuff3, sMatchSizeFmt);
+                ConvertIntToDecimalStringN(gBattleTextBuff1, foeRank, STR_CONV_MODE_LEFT_ALIGN, 3);
+                ConvertIntToDecimalStringN(gBattleTextBuff2, playerRank, STR_CONV_MODE_LEFT_ALIGN, 3);
+                stringPtr = sText_StadiumSquadBannerRanked;
+            }
+            else
+            {
+                ConvertIntToDecimalStringN(gBattleTextBuff1, playerCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                ConvertIntToDecimalStringN(gBattleTextBuff2, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                stringPtr = sText_StadiumSquadBannerBoss;
+            }
         }
         else
         {
-            ConvertIntToDecimalStringN(gBattleTextBuff1, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
-            stringPtr = sText_StadiumSquadBannerTrainer;
+            u8 trainerClass = gTrainers[gTrainerBattleOpponent_A].trainerClass;
+            if (foeCount >= 3
+             || trainerClass == TRAINER_CLASS_COOLTRAINER
+             || trainerClass == TRAINER_CLASS_EXPERT
+             || trainerClass == TRAINER_CLASS_BLACK_BELT
+             || trainerClass == TRAINER_CLASS_DRAGON_TAMER)
+            {
+                ConvertIntToDecimalStringN(gBattleTextBuff1, playerCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                ConvertIntToDecimalStringN(gBattleTextBuff2, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                StringCopy(gBattleTextBuff3, GetStadiumRankTierName(GetStadiumPlayerRankTier()));
+                stringPtr = sText_StadiumRankedBout;
+            }
+            else
+            {
+                ConvertIntToDecimalStringN(gBattleTextBuff1, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                stringPtr = sText_StadiumSquadBannerTrainer;
+            }
+        }
+        break;
+    }
+    case STRINGID_STADIUM_RANK_UP:
+    {
+        u8 oldRank = gBattleStruct->stadiumPreBattleRank;
+        u8 newRank = gBattleStruct->stadiumNewRank;
+
+        if (newRank == 1)
+        {
+            stringPtr = sText_StadiumWorldChamp;
+        }
+        else if (gBattleStruct->stadiumNewTier > gBattleStruct->stadiumPreBattleTier)
+        {
+            StringCopy(gBattleTextBuff1, GetStadiumRankTierName(gBattleStruct->stadiumNewTier));
+            ConvertIntToDecimalStringN(gBattleTextBuff2, newRank, STR_CONV_MODE_LEFT_ALIGN, 3);
+            stringPtr = sText_StadiumTierUp;
+        }
+        else
+        {
+            ConvertIntToDecimalStringN(gBattleTextBuff1, oldRank, STR_CONV_MODE_LEFT_ALIGN, 3);
+            ConvertIntToDecimalStringN(gBattleTextBuff2, newRank, STR_CONV_MODE_LEFT_ALIGN, 3);
+            stringPtr = sText_StadiumRankUp;
         }
         break;
     }

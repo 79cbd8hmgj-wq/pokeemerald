@@ -6628,7 +6628,27 @@ u16 GetBattleBGM(void)
         else if (gBattleTypeFlags & BATTLE_TYPE_TRAINER_HILL)
             trainerClass = TRAINER_CLASS_EXPERT;
         else
+        {
+            switch (gTrainerBattleOpponent_A)
+            {
+            case TRAINER_STADIUM_VERDANTURF_1:
+            case TRAINER_STADIUM_VERDANTURF_2:
+                return MUS_VS_GYM_LEADER;
+            case TRAINER_STADIUM_SPARRING:
+            case TRAINER_STADIUM_ROOKIE_1:
+            case TRAINER_STADIUM_ROOKIE_2:
+                return MUS_VS_RIVAL;
+            case TRAINER_STADIUM_LINEAGE_1:
+            case TRAINER_STADIUM_LINEAGE_2:
+            case TRAINER_STADIUM_FALLARBOR_1:
+            case TRAINER_STADIUM_FALLARBOR_2:
+                return MUS_VS_FRONTIER_BRAIN;
+            case TRAINER_STADIUM_CHAMPION_1:
+            case TRAINER_STADIUM_CHAMPION_2:
+                return MUS_VS_CHAMPION;
+            }
             trainerClass = gTrainers[gTrainerBattleOpponent_A].trainerClass;
+        }
 
         switch (trainerClass)
         {

@@ -86,11 +86,11 @@ EventScript_PkmnCenterNurse_LeadVariant::
 	return
 
 gText_StadiumHubLeadSpark:
-	.string "Next Gym Cap: Lv. {STR_VAR_1}!\n"
+	.string "Rank No.{STR_VAR_3} · Cap Lv. {STR_VAR_1}!\n"
 	.string "Your lead's {STR_VAR_2} spark is shining!$"
 
 gText_StadiumHubLeadVariant:
-	.string "Next Gym Cap: Lv. {STR_VAR_1}!\n"
+	.string "Rank No.{STR_VAR_3} · Cap Lv. {STR_VAR_1}!\n"
 	.string "Your {STR_VAR_2} looks tournament-ready!$"
 
 EventScript_PkmnCenterNurse_PlayerWaitingInUnionRoom::

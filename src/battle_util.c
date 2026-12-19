@@ -24,6 +24,8 @@
 #include "battle_controllers.h"
 #include "event_data.h"
 #include "link.h"
+#include "overworld.h"
+#include "pokedex.h"
 #include "field_weather.h"
 #include "constants/abilities.h"
 #include "constants/battle_anim.h"
@@ -31,6 +33,7 @@
 #include "constants/battle_script_commands.h"
 #include "constants/battle_string_ids.h"
 #include "constants/flags.h"
+#include "constants/game_stat.h"
 #include "constants/hold_effects.h"
 #include "constants/items.h"
 #include "constants/moves.h"
@@ -1081,6 +1084,17 @@ bool8 IsStadiumBossTrainer(u16 trainerId)
     case TRAINER_MAXIE_MAGMA_HIDEOUT:
     case TRAINER_MAXIE_MT_CHIMNEY:
     case TRAINER_MAXIE_MOSSDEEP:
+    case TRAINER_STADIUM_ROOKIE_1:
+    case TRAINER_STADIUM_ROOKIE_2:
+    case TRAINER_STADIUM_LINEAGE_1:
+    case TRAINER_STADIUM_LINEAGE_2:
+    case TRAINER_STADIUM_CHAMPION_1:
+    case TRAINER_STADIUM_CHAMPION_2:
+    case TRAINER_STADIUM_SPARRING:
+    case TRAINER_STADIUM_VERDANTURF_1:
+    case TRAINER_STADIUM_VERDANTURF_2:
+    case TRAINER_STADIUM_FALLARBOR_1:
+    case TRAINER_STADIUM_FALLARBOR_2:
         return TRUE;
     default:
         return FALSE;
@@ -1123,6 +1137,360 @@ u8 GetStadiumLevelCap(void)
             return sStadiumLevelCaps[i].cap;
     }
     return 15;
+}
+
+static bool8 HasFoughtAnyInList(const u16 *ids, u8 count)
+{
+    u8 i;
+    for (i = 0; i < count; i++)
+    {
+        if (HasTrainerBeenFought(ids[i]))
+            return TRUE;
+    }
+    return FALSE;
+}
+
+u8 GetStadiumPlayerRankPoints(void)
+{
+    static const u16 sBadgeFlags[8] = {
+        FLAG_BADGE01_GET, FLAG_BADGE02_GET, FLAG_BADGE03_GET, FLAG_BADGE04_GET,
+        FLAG_BADGE05_GET, FLAG_BADGE06_GET, FLAG_BADGE07_GET, FLAG_BADGE08_GET,
+    };
+    static const u16 sRival110Ids[] = {
+        TRAINER_BRENDAN_ROUTE_110_MUDKIP, TRAINER_BRENDAN_ROUTE_110_TREECKO, TRAINER_BRENDAN_ROUTE_110_TORCHIC,
+        TRAINER_MAY_ROUTE_110_MUDKIP, TRAINER_MAY_ROUTE_110_TREECKO, TRAINER_MAY_ROUTE_110_TORCHIC,
+    };
+    static const u16 sRival119Ids[] = {
+        TRAINER_BRENDAN_ROUTE_119_MUDKIP, TRAINER_BRENDAN_ROUTE_119_TREECKO, TRAINER_BRENDAN_ROUTE_119_TORCHIC,
+        TRAINER_MAY_ROUTE_119_MUDKIP, TRAINER_MAY_ROUTE_119_TREECKO, TRAINER_MAY_ROUTE_119_TORCHIC,
+    };
+    static const u16 sRivalLilycoveIds[] = {
+        TRAINER_BRENDAN_LILYCOVE_MUDKIP, TRAINER_BRENDAN_LILYCOVE_TREECKO, TRAINER_BRENDAN_LILYCOVE_TORCHIC,
+        TRAINER_MAY_LILYCOVE_MUDKIP, TRAINER_MAY_LILYCOVE_TREECKO, TRAINER_MAY_LILYCOVE_TORCHIC,
+    };
+    static const u16 sWallyVrIds[] = {
+        TRAINER_WALLY_VR_1, TRAINER_WALLY_VR_2, TRAINER_WALLY_VR_3, TRAINER_WALLY_VR_4, TRAINER_WALLY_VR_5,
+    };
+    u16 points = 0;
+    u32 trainerWins;
+    u8 i;
+    bool8 gameClear = FlagGet(FLAG_SYS_GAME_CLEAR);
+
+    for (i = 0; i < ARRAY_COUNT(sBadgeFlags); i++)
+    {
+        if (FlagGet(sBadgeFlags[i]))
+            points += 4;
+    }
+
+    if (HasFoughtAnyInList(sRival110Ids, ARRAY_COUNT(sRival110Ids)))
+        points += 2;
+    if (HasFoughtAnyInList(sRival119Ids, ARRAY_COUNT(sRival119Ids)))
+        points += 2;
+    if (HasFoughtAnyInList(sRivalLilycoveIds, ARRAY_COUNT(sRivalLilycoveIds)))
+        points += 2;
+    if (HasFoughtAnyInList(sWallyVrIds, ARRAY_COUNT(sWallyVrIds)) || gameClear)
+        points += 3;
+
+    if (HasTrainerBeenFought(TRAINER_MAXIE_MT_CHIMNEY))
+        points += 2;
+    if (HasTrainerBeenFought(TRAINER_MAXIE_MAGMA_HIDEOUT) || HasTrainerBeenFought(TRAINER_MAXIE_MOSSDEEP))
+        points += 2;
+    if (HasTrainerBeenFought(TRAINER_ARCHIE))
+        points += 2;
+
+    if (HasTrainerBeenFought(TRAINER_SIDNEY) || gameClear)
+        points += 3;
+    if (HasTrainerBeenFought(TRAINER_PHOEBE) || gameClear)
+        points += 3;
+    if (HasTrainerBeenFought(TRAINER_GLACIA) || gameClear)
+        points += 3;
+    if (HasTrainerBeenFought(TRAINER_DRAKE) || gameClear)
+        points += 4;
+    if (HasTrainerBeenFought(TRAINER_WALLACE) || gameClear)
+        points += 6;
+
+    if (FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED))
+        points += 5;
+    if (FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED))
+        points += 5;
+    if (FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED))
+        points += 6;
+    if (FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED))
+        points += 5;
+    if (FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED))
+        points += 5;
+
+    trainerWins = GetGameStat(GAME_STAT_TRAINER_BATTLES) / 5;
+    if (trainerWins > 7)
+        trainerWins = 7;
+    points += trainerWins;
+
+    if (points > 99)
+        points = 99;
+    return (u8)points;
+}
+
+u8 GetStadiumPlayerRank(void)
+{
+    u8 points = GetStadiumPlayerRankPoints();
+    u8 rank = 100 - points;
+    bool8 championClear = FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED);
+    bool8 gameClear = FlagGet(FLAG_SYS_GAME_CLEAR);
+
+    if (gameClear && championClear)
+        return 1;
+    if (rank < 2)
+        rank = 2;
+    return rank;
+}
+
+u8 GetStadiumPlayerRankTier(void)
+{
+    u8 rank = GetStadiumPlayerRank();
+
+    if (rank == 1)
+        return STADIUM_RANK_TIER_CHAMPION;
+    if (rank <= 9)
+        return STADIUM_RANK_TIER_MASTER;
+    if (rank <= 19)
+        return STADIUM_RANK_TIER_ULTRA;
+    if (rank <= 39)
+        return STADIUM_RANK_TIER_GREAT;
+    if (rank <= 64)
+        return STADIUM_RANK_TIER_NORMAL;
+    return STADIUM_RANK_TIER_CHALLENGER;
+}
+
+const u8 *GetStadiumRankTierName(u8 tier)
+{
+    static const u8 sTierChallenger[] = _("CHALLENGER");
+    static const u8 sTierNormal[]     = _("NORMAL");
+    static const u8 sTierGreat[]      = _("GREAT");
+    static const u8 sTierUltra[]      = _("ULTRA");
+    static const u8 sTierMaster[]     = _("MASTER");
+    static const u8 sTierChampion[]   = _("CHAMPION");
+
+    switch (tier)
+    {
+    case STADIUM_RANK_TIER_CHAMPION:   return sTierChampion;
+    case STADIUM_RANK_TIER_MASTER:     return sTierMaster;
+    case STADIUM_RANK_TIER_ULTRA:      return sTierUltra;
+    case STADIUM_RANK_TIER_GREAT:      return sTierGreat;
+    case STADIUM_RANK_TIER_NORMAL:     return sTierNormal;
+    case STADIUM_RANK_TIER_CHALLENGER:
+    default:                           return sTierChallenger;
+    }
+}
+
+u8 GetStadiumTrainerRank(u16 trainerId)
+{
+    switch (NormalizeStadiumTrainerId(trainerId))
+    {
+    case TRAINER_ROXANNE_1:                 return 78;
+    case TRAINER_BRAWLY_1:                  return 68;
+    case TRAINER_WATTSON_1:                 return 58;
+    case TRAINER_FLANNERY_1:                return 48;
+    case TRAINER_NORMAN_1:                  return 38;
+    case TRAINER_WINONA_1:                  return 30;
+    case TRAINER_TATE_AND_LIZA_1:           return 22;
+    case TRAINER_JUAN_1:                    return 15;
+    case TRAINER_MAXIE_MT_CHIMNEY:          return 45;
+    case TRAINER_MAXIE_MAGMA_HIDEOUT:       return 18;
+    case TRAINER_MAXIE_MOSSDEEP:            return 16;
+    case TRAINER_ARCHIE:                    return 14;
+    case TRAINER_WALLY_MAUVILLE:            return 56;
+    case TRAINER_WALLY_VR_1:                return 9;
+    case TRAINER_SIDNEY:                    return 8;
+    case TRAINER_PHOEBE:                    return 6;
+    case TRAINER_GLACIA:                    return 5;
+    case TRAINER_DRAKE:                     return 3;
+    case TRAINER_WALLACE:                   return 1;
+    case TRAINER_BRENDAN_ROUTE_103_MUDKIP:
+    case TRAINER_BRENDAN_ROUTE_103_TREECKO:
+    case TRAINER_BRENDAN_ROUTE_103_TORCHIC:
+    case TRAINER_MAY_ROUTE_103_MUDKIP:
+    case TRAINER_MAY_ROUTE_103_TREECKO:
+    case TRAINER_MAY_ROUTE_103_TORCHIC:
+    case TRAINER_BRENDAN_RUSTBORO_MUDKIP:
+    case TRAINER_BRENDAN_RUSTBORO_TREECKO:
+    case TRAINER_BRENDAN_RUSTBORO_TORCHIC:
+    case TRAINER_MAY_RUSTBORO_MUDKIP:
+    case TRAINER_MAY_RUSTBORO_TREECKO:
+    case TRAINER_MAY_RUSTBORO_TORCHIC:      return 72;
+    case TRAINER_BRENDAN_ROUTE_110_MUDKIP:
+    case TRAINER_BRENDAN_ROUTE_110_TREECKO:
+    case TRAINER_BRENDAN_ROUTE_110_TORCHIC:
+    case TRAINER_MAY_ROUTE_110_MUDKIP:
+    case TRAINER_MAY_ROUTE_110_TREECKO:
+    case TRAINER_MAY_ROUTE_110_TORCHIC:     return 54;
+    case TRAINER_BRENDAN_ROUTE_119_MUDKIP:
+    case TRAINER_BRENDAN_ROUTE_119_TREECKO:
+    case TRAINER_BRENDAN_ROUTE_119_TORCHIC:
+    case TRAINER_MAY_ROUTE_119_MUDKIP:
+    case TRAINER_MAY_ROUTE_119_TREECKO:
+    case TRAINER_MAY_ROUTE_119_TORCHIC:     return 34;
+    case TRAINER_BRENDAN_LILYCOVE_MUDKIP:
+    case TRAINER_BRENDAN_LILYCOVE_TREECKO:
+    case TRAINER_BRENDAN_LILYCOVE_TORCHIC:
+    case TRAINER_MAY_LILYCOVE_MUDKIP:
+    case TRAINER_MAY_LILYCOVE_TREECKO:
+    case TRAINER_MAY_LILYCOVE_TORCHIC:      return 20;
+    case TRAINER_STADIUM_ROOKIE_1:          return 62;
+    case TRAINER_STADIUM_ROOKIE_2:          return 50;
+    case TRAINER_STADIUM_LINEAGE_1:         return 19;
+    case TRAINER_STADIUM_LINEAGE_2:         return 12;
+    case TRAINER_STADIUM_CHAMPION_1:        return 4;
+    case TRAINER_STADIUM_CHAMPION_2:        return 2;
+    case TRAINER_STADIUM_VERDANTURF_1:      return 52;
+    case TRAINER_STADIUM_VERDANTURF_2:      return 42;
+    case TRAINER_STADIUM_FALLARBOR_1:       return 26;
+    case TRAINER_STADIUM_FALLARBOR_2:       return 11;
+    default:                                return 0;
+    }
+}
+
+const u8 *GetStadiumNextRankedTarget(u8 *outRank)
+{
+    static const u8 sTargetRoxanne[]     = _("ROXANNE");
+    static const u8 sTargetBrawly[]      = _("BRAWLY");
+    static const u8 sTargetWattson[]     = _("WATTSON");
+    static const u8 sTargetRookieCup[]   = _("ROOKIE CUP");
+    static const u8 sTargetFlannery[]    = _("FLANNERY");
+    static const u8 sTargetNorman[]      = _("NORMAN");
+    static const u8 sTargetWinona[]      = _("WINONA");
+    static const u8 sTargetLineageCup[]  = _("LINEAGE CUP");
+    static const u8 sTargetTateLiza[]    = _("TATE & LIZA");
+    static const u8 sTargetJuan[]        = _("JUAN");
+    static const u8 sTargetWallace[]     = _("E4 / WALLACE");
+    static const u8 sTargetChampCup[]    = _("CHAMPION CUP");
+    static const u8 sTargetUndisputed[]  = _("UNDISPUTED");
+
+    if (!FlagGet(FLAG_BADGE01_GET)) { if (outRank) *outRank = 78; return sTargetRoxanne; }
+    if (!FlagGet(FLAG_BADGE02_GET)) { if (outRank) *outRank = 68; return sTargetBrawly; }
+    if (!FlagGet(FLAG_BADGE03_GET)) { if (outRank) *outRank = 58; return sTargetWattson; }
+    if (!FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED)) { if (outRank) *outRank = 50; return sTargetRookieCup; }
+    if (!FlagGet(FLAG_BADGE04_GET)) { if (outRank) *outRank = 48; return sTargetFlannery; }
+    if (!FlagGet(FLAG_BADGE05_GET)) { if (outRank) *outRank = 38; return sTargetNorman; }
+    if (!FlagGet(FLAG_BADGE06_GET)) { if (outRank) *outRank = 30; return sTargetWinona; }
+    if (!FlagGet(FLAG_BADGE07_GET)) { if (outRank) *outRank = 22; return sTargetTateLiza; }
+    if (!FlagGet(FLAG_BADGE08_GET)) { if (outRank) *outRank = 15; return sTargetJuan; }
+    if (!FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED)) { if (outRank) *outRank = 12; return sTargetLineageCup; }
+    if (!FlagGet(FLAG_SYS_GAME_CLEAR)) { if (outRank) *outRank = 1; return sTargetWallace; }
+    if (!FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED)) { if (outRank) *outRank = 2; return sTargetChampCup; }
+    if (outRank) *outRank = 1;
+    return sTargetUndisputed;
+}
+
+u8 GetStadiumTierFromRank(u8 rank)
+{
+    if (rank == 1)
+        return STADIUM_RANK_TIER_CHAMPION;
+    if (rank <= 9)
+        return STADIUM_RANK_TIER_MASTER;
+    if (rank <= 19)
+        return STADIUM_RANK_TIER_ULTRA;
+    if (rank <= 39)
+        return STADIUM_RANK_TIER_GREAT;
+    if (rank <= 64)
+        return STADIUM_RANK_TIER_NORMAL;
+    return STADIUM_RANK_TIER_CHALLENGER;
+}
+
+u8 GetStadiumPostWinRank(u16 trainerId)
+{
+    u16 points = GetStadiumPlayerRankPoints();
+    bool8 championClear = FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED);
+    bool8 gameClear = FlagGet(FLAG_SYS_GAME_CLEAR);
+    u16 norm = NormalizeStadiumTrainerId(trainerId);
+    u8 rank;
+
+    switch (norm)
+    {
+    case TRAINER_ROXANNE_1:       if (!FlagGet(FLAG_BADGE01_GET)) points += 4; break;
+    case TRAINER_BRAWLY_1:        if (!FlagGet(FLAG_BADGE02_GET)) points += 4; break;
+    case TRAINER_WATTSON_1:       if (!FlagGet(FLAG_BADGE03_GET)) points += 4; break;
+    case TRAINER_FLANNERY_1:      if (!FlagGet(FLAG_BADGE04_GET)) points += 4; break;
+    case TRAINER_NORMAN_1:        if (!FlagGet(FLAG_BADGE05_GET)) points += 4; break;
+    case TRAINER_WINONA_1:        if (!FlagGet(FLAG_BADGE06_GET)) points += 4; break;
+    case TRAINER_TATE_AND_LIZA_1: if (!FlagGet(FLAG_BADGE07_GET)) points += 4; break;
+    case TRAINER_JUAN_1:          if (!FlagGet(FLAG_BADGE08_GET)) points += 4; break;
+    case TRAINER_MAXIE_MT_CHIMNEY:
+        if (!HasTrainerBeenFought(TRAINER_MAXIE_MT_CHIMNEY)) points += 2;
+        break;
+    case TRAINER_MAXIE_MAGMA_HIDEOUT:
+    case TRAINER_MAXIE_MOSSDEEP:
+        if (!HasTrainerBeenFought(TRAINER_MAXIE_MAGMA_HIDEOUT) && !HasTrainerBeenFought(TRAINER_MAXIE_MOSSDEEP)) points += 2;
+        break;
+    case TRAINER_ARCHIE:
+        if (!HasTrainerBeenFought(TRAINER_ARCHIE)) points += 2;
+        break;
+    case TRAINER_SIDNEY:          if (!HasTrainerBeenFought(TRAINER_SIDNEY) && !gameClear) points += 3; break;
+    case TRAINER_PHOEBE:          if (!HasTrainerBeenFought(TRAINER_PHOEBE) && !gameClear) points += 3; break;
+    case TRAINER_GLACIA:          if (!HasTrainerBeenFought(TRAINER_GLACIA) && !gameClear) points += 3; break;
+    case TRAINER_DRAKE:           if (!HasTrainerBeenFought(TRAINER_DRAKE) && !gameClear) points += 4; break;
+    case TRAINER_WALLACE:
+        if (!HasTrainerBeenFought(TRAINER_WALLACE) && !gameClear) points += 6;
+        gameClear = TRUE;
+        break;
+    case TRAINER_STADIUM_ROOKIE_2:
+        if (!FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED)) points += 5;
+        break;
+    case TRAINER_STADIUM_LINEAGE_2:
+        if (!FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED)) points += 5;
+        break;
+    case TRAINER_STADIUM_CHAMPION_2:
+        if (!FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED)) points += 6;
+        championClear = TRUE;
+        break;
+    case TRAINER_STADIUM_VERDANTURF_2:
+        if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED)) points += 5;
+        break;
+    case TRAINER_STADIUM_FALLARBOR_2:
+        if (!FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED)) points += 5;
+        break;
+    default:
+        if (GetStadiumTrainerRank(trainerId) > 0 && !HasTrainerBeenFought(trainerId))
+            points += 2;
+        break;
+    }
+
+    if (points > 99)
+        points = 99;
+    if (gameClear && championClear)
+        return 1;
+    rank = 100 - (u8)points;
+    if (rank < 2)
+        rank = 2;
+    return rank;
+}
+
+u8 GetStadiumCircuitStage(void)
+{
+    u16 caught = GetNationalPokedexCount(FLAG_GET_CAUGHT);
+
+    if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED) || caught < 10)
+        return 1;
+    if (!FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED) || GetGameStat(GAME_STAT_HATCHED_EGGS) < 1 || caught < 20)
+        return 2;
+    if (!FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED) || !FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED) || caught < 35)
+        return 3;
+    return 4;
+}
+
+const u8 *GetStadiumArcName(u8 stage)
+{
+    static const u8 sArc1[] = _("ARC 1: QUALIFIER");
+    static const u8 sArc2[] = _("ARC 2: LINEAGE");
+    static const u8 sArc3[] = _("ARC 3: GAUNTLET");
+    static const u8 sArc4[] = _("ARC 4: FINALE");
+
+    switch (stage)
+    {
+    case 1:  return sArc1;
+    case 2:  return sArc2;
+    case 3:  return sArc3;
+    default: return sArc4;
+    }
 }
 
 void BattleScriptPush(const u8 *bsPtr)

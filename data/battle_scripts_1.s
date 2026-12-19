@@ -3237,6 +3237,13 @@ BattleScript_StadiumFieldEffect::
 	waitmessage STADIUM_REACTION_HOLD_FRAMES
 	return
 
+BattleScript_StadiumRankUp::
+	fanfare MUS_CONTEST_WINNER
+	printstring STRINGID_STADIUM_RANK_UP
+	waitfanfare
+	waitmessage STADIUM_REACTION_HOLD_FRAMES
+	return
+
 BattleScript_Pausex20::
 	pause B_WAIT_TIME_BRIEF
 	return

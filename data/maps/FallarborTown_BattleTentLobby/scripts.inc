@@ -224,16 +224,93 @@ FallarborTown_BattleTentLobby_Movement_PlayerEnterDoor:
 	step_end
 
 FallarborTown_BattleTentLobby_EventScript_Hiker::
-	msgbox FallarborTown_BattleTentLobby_Text_CameToCampOut, MSGBOX_NPC
+	lock
+	faceplayer
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_lt VAR_RESULT, 3, FallarborTown_BattleTentLobby_EventScript_StageLocked
+	msgbox FallarborTown_BattleTentLobby_Text_TrialWelcome, MSGBOX_DEFAULT
+	msgbox FallarborTown_BattleTentLobby_Text_AskLineageTrial, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, FallarborTown_BattleTentLobby_EventScript_LineageTrial
+	msgbox FallarborTown_BattleTentLobby_Text_AskMasterTrial, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, FallarborTown_BattleTentLobby_EventScript_MasterTrial
+	msgbox FallarborTown_BattleTentLobby_Text_TrialDecline, MSGBOX_DEFAULT
+	release
 	end
+
+FallarborTown_BattleTentLobby_EventScript_StageLocked::
+	msgbox FallarborTown_BattleTentLobby_Text_StageLocked, MSGBOX_DEFAULT
+	release
+	end
+
+FallarborTown_BattleTentLobby_Text_StageLocked:
+	.string "Stage 3 required for this Arena!\n"
+	.string "Need: {STR_VAR_1}.$"
+
+FallarborTown_BattleTentLobby_EventScript_LineageTrial::
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_FALLARBOR_1, FallarborTown_BattleTentLobby_Text_TrialWin
+	special HealPlayerParty
+	msgbox FallarborTown_BattleTentLobby_Text_LineageCleared, MSGBOX_DEFAULT
+	giveitem ITEM_RARE_CANDY, 1
+	release
+	end
+
+FallarborTown_BattleTentLobby_EventScript_MasterTrial::
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_FALLARBOR_2, FallarborTown_BattleTentLobby_Text_TrialWin
+	special HealPlayerParty
+	setflag FLAG_STADIUM_ARENA_FALLARBOR_CLEARED
+	msgbox FallarborTown_BattleTentLobby_Text_TrialCleared, MSGBOX_DEFAULT
+	giveitem ITEM_NUGGET, 1
+	giveitem ITEM_SITRUS_BERRY, 1
+	release
+	end
+
+FallarborTown_BattleTentLobby_Text_TrialWelcome:
+	.string "FALLARBOR LINEAGE TRIAL ARENA!\n"
+	.string "Test your squad against rare\l"
+	.string "lineage variants!$"
+
+FallarborTown_BattleTentLobby_Text_AskLineageTrial:
+	.string "Enter Lineage Trial (4v4, Lv. 42)?\n"
+	.string "(Prize: RARE CANDY)$"
+
+FallarborTown_BattleTentLobby_Text_AskMasterTrial:
+	.string "Enter Master Trial (6v6, Lv. 58)?\n"
+	.string "(Prize: NUGGET + SITRUS BERRY)$"
+
+FallarborTown_BattleTentLobby_Text_TrialWin:
+	.string "What a showcase of lineage power!$"
+
+FallarborTown_BattleTentLobby_Text_LineageCleared:
+	.string "BROADCAST: LINEAGE TRIAL CLEARED!\n"
+	.string "Now aim for the Master Trial!$"
+
+FallarborTown_BattleTentLobby_Text_TrialCleared:
+	.string "BROADCAST: ARC 3 FALLARBOR CLEAR!\n"
+	.string "Clear SLATEPORT's LINEAGE CUP and\l"
+	.string "35 caught to enter ARC 4: FINALE!$"
+
+FallarborTown_BattleTentLobby_Text_TrialDecline:
+	.string "Return anytime to challenge our\n"
+	.string "lineage specialists!$"
 
 FallarborTown_BattleTentLobby_EventScript_LittleBoy::
 	msgbox FallarborTown_BattleTentLobby_Text_MakeThinkImJustKid, MSGBOX_NPC
 	end
 
 FallarborTown_BattleTentLobby_EventScript_Lass::
-	msgbox FallarborTown_BattleTentLobby_Text_FallarborTentMyFavorite, MSGBOX_NPC
+	lock
+	faceplayer
+	special BufferStadiumLeaderboard
+	msgbox FallarborTown_BattleTentLobby_Text_RankScout, MSGBOX_DEFAULT
+	release
 	end
+
+FallarborTown_BattleTentLobby_Text_RankScout:
+	.string "SCOUT: You're Rank No.{STR_VAR_1}\n"
+	.string "in {STR_VAR_2} CLASS!\l"
+	.string "Next big target: {STR_VAR_3}!$"
 
 FallarborTown_BattleTentLobby_EventScript_Scott::
 	lock
@@ -252,8 +329,9 @@ FallarborTown_BattleTentLobby_EventScript_ScottAlreadySpokenTo::
 
 FallarborTown_BattleTentLobby_EventScript_RulesBoard::
 	lockall
-	msgbox BattleFrontier_BattleArenaLobby_Text_RulesAreListed, MSGBOX_DEFAULT
-	goto FallarborTown_BattleTentLobby_EventScript_ReadRulesBoard
+	special ShowStadiumBracketViewer
+	waitstate
+	releaseall
 	end
 
 FallarborTown_BattleTentLobby_EventScript_ReadRulesBoard::
@@ -324,22 +402,17 @@ FallarborTown_BattleTentLobby_Text_CameToCampOut:
 	.string "my hand at battling!$"
 
 FallarborTown_BattleTentLobby_Text_ScottLookingForSomeone:
-	.string "SCOTT: Hi, {PLAYER}{KUN}!\n"
-	.string "So you came out to this BATTLE TENT!\p"
-	.string "The people in these parts tend to be\n"
-	.string "easygoing and laid-back.\p"
-	.string "But, you see, what I'm looking for are\n"
-	.string "people with…\p"
-	.string "How should I say this?\p"
-	.string "Someone bursting with the desire\n"
-	.string "and the drive to win.\p"
-	.string "If there were a TRAINER like that,\n"
-	.string "I'd immediately…\p"
-	.string "Whoops! Never mind!\n"
-	.string "Keep working at it!$"
+	.string "SCOTT: Welcome to ARC 3, {PLAYER}{KUN}!\n"
+	.string "You've reached the CONTENDER'S\l"
+	.string "GAUNTLET!\p"
+	.string "Inside this ARENA, elite specialists\n"
+	.string "field evolved Lineage Variants from\l"
+	.string "across HOENN!\p"
+	.string "Clear both FALLARBOR and SLATEPORT's\n"
+	.string "LINEAGE CUP to reach ARC 4!$"
 
 FallarborTown_BattleTentLobby_Text_ScottMakeChallenge:
-	.string "SCOTT: Instead of wasting your\n"
-	.string "time with the likes of me, why not\l"
-	.string "make a challenge?$"
+	.string "SCOTT: Step into the Master Trial!\n"
+	.string "Show the broadcast cameras what\l"
+	.string "your Lineage squad can do!$"
 

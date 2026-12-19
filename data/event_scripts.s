@@ -702,6 +702,28 @@ Common_EventScript_GymExhibitionDecline::
 	release
 	end
 
+Common_EventScript_StadiumRankChatter::
+	lock
+	faceplayer
+	special BufferStadiumArcBroadcast
+	msgbox Common_Text_StadiumRankChatter, MSGBOX_DEFAULT
+	release
+	end
+
+Common_Text_StadiumRankChatter::
+	.string "{STR_VAR_1}$"
+
+Common_EventScript_GymTrialLocked::
+	lock
+	faceplayer
+	msgbox Common_Text_GymTrialLocked, MSGBOX_DEFAULT
+	release
+	end
+
+Common_Text_GymTrialLocked::
+	.string "TRIAL ENTRY LOCKED:\n"
+	.string "{STR_VAR_1}$"
+
 Common_Text_GymExhibitionPrompt::
 	.string "Want an exhibition match under\n"
 	.string "Stadium League rules?$"

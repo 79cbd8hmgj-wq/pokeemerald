@@ -192,6 +192,9 @@ def test_charter():
     assert list(map(int, cases)) == list(range(15))
     destinations = re.findall(r"^\twarpsilent (MAP_\w+), (\d+), (\d+)$", hub, re.M)
     assert len(destinations) == 15
+    quick = re.findall(r"^\twarp (MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY), (\d+), (\d+)$", hub.split("Common_EventScript_QuickReturnToDrome::", 1)[1].split("Common_EventScript_QuickReturnBlocked::", 1)[0], re.M)
+    assert quick == [("MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY", "6", "6")]
+    destinations += quick
     for name, x, y in destinations:
         x, y = int(x), int(y)
         m = maps[name]
@@ -203,6 +206,160 @@ def test_charter():
         assert not any(o["x"] == x and o["y"] == y for o in m["object_events"] + m["warp_events"]), name
 
 
+
+def test_quick_return():
+    src = read("src/start_menu.c")
+    hub = read("data/maps/SlateportCity_BattleTentLobby/scripts.inc")
+    assert "LockPlayerFieldControls();" in function(src, "void ShowStartMenu(void)")
+    assert "&& gMenuCallback != StartMenuDromeCallback" in function(src, "static bool8 HandleStartMenuInput(void)")
+    assert "FlagGet(FLAG_STADIUM_HUB_OPENING_DONE) && FlagGet(FLAG_SYS_POKEMON_GET)" in function(src, "static void BuildNormalStartMenu(void)")
+    warp = hub.split("Common_EventScript_QuickReturnToDrome::", 1)[1].split("Common_EventScript_QuickReturnBlocked::", 1)[0]
+    assert "VAR_WEATHER_CHANGE_CYCLE" not in warp
+    assert "ResetInitialPlayerAvatarState();" in function(read("src/scrcmd.c"), "bool8 ScrCmd_warp(struct ScriptContext *ctx)")
+    assert "SetSavedWeatherFromCurrMapHeader();" in read("src/overworld.c")
+    compile_run(r"""
+#include <assert.h>
+typedef unsigned char bool8;
+#define TRUE 1
+#define FALSE 0
+#define FLAG_STADIUM_HUB_OPENING_DONE 0
+#define FLAG_SYS_POKEMON_GET 1
+#define FLAG_SYS_CRUISE_MODE 2
+#define VAR_STADIUM_TOURNAMENT_BRACKET 0
+#define MAP_TYPE_UNDERWATER 5
+#define MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY 0x1234
+#define MAP_GROUP(n) ((n) >> 8)
+#define MAP_NUM(n) ((n) & 255)
+#define SE_FAILURE 1
+#define SE_WARP_OUT 2
+static int flags[3], bracket, safari, link, unionRoom, hill, mapType, scriptActive, locked, sound, result;
+static struct { struct { int mapGroup, mapNum; } location; } save, *gSaveBlock1Ptr = &save;
+#define Common_EventScript_QuickReturnToDrome 1
+#define Common_EventScript_QuickReturnBlocked 2
+int FlagGet(int n) { return flags[n]; }
+int VarGet(int n) { return bracket; }
+int GetSafariZoneFlag(void) { return safari; }
+int IsOverworldLinkActive(void) { return link; }
+int InUnionRoom(void) { return unionRoom; }
+int InTrainerHillChallenge(void) { return hill; }
+int GetCurrentMapType(void) { return mapType; }
+int ScriptContext_IsEnabled(void) { return scriptActive; }
+void RemoveExtraStartMenuWindows(void) {}
+void HideStartMenu(void) { locked = 0; }
+void PlaySE(int n) { sound = n; }
+void ScriptContext_SetupScript(int n) { result = n; locked = 1; }
+""" + function(src, "static bool8 StartMenuDromeCallback(void)") + r"""
+static void check(int blocked) {
+    locked = 1; result = sound = 0;
+    assert(StartMenuDromeCallback() == TRUE);
+    assert(result == (blocked ? 2 : 1));
+    assert(sound == (blocked ? SE_FAILURE : SE_WARP_OUT));
+    assert(locked);
+}
+int main(void) {
+    check(1); flags[0]=1; check(1);
+    flags[1]=1; check(0);
+    bracket=1; check(1); bracket=0;
+    safari=1; check(1); safari=0;
+    link=1; check(1); link=0;
+    unionRoom=1; check(1); unionRoom=0;
+    hill=1; check(1); hill=0;
+    flags[2]=1; check(1); flags[2]=0;
+    mapType=MAP_TYPE_UNDERWATER; check(1); mapType=0;
+    scriptActive=1; check(1); scriptActive=0;
+    save.location.mapGroup=MAP_GROUP(MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY);
+    save.location.mapNum=MAP_NUM(MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY); check(1);
+    save.location.mapNum=0; check(0);
+    return 0;
+}
+""")
+
+
+def test_bounty_claims():
+    # Execute the actual script's grant/claim instructions against a small
+    # shared-pocket capacity model (not a full field-script emulator).
+    hub = read("data/maps/SlateportCity_BattleTentLobby/scripts.inc")
+    labels = dict(re.findall(r"^(Common_EventScript_\w+)::\n(.*?)(?=\n\n|\Z)", hub, re.M | re.S))
+    sound = read("src/sound.c")
+    item = function(read("src/item.c"), "bool8 AddBagItem(u16 itemId, u16 count)")
+    assert "if (newItems == NULL)\n            return FALSE;" in item
+
+    def claim(name, capacity, bag, already=False, badges=True, sweep_count=8, fail_item=None):
+        bag = dict(bag)
+        flags = set(re.findall(r"FLAG_BADGE\d+_GET", hub)) if badges else set()
+        label = "Common_EventScript_TryBounty" + name
+        claim_flag = re.search(r"setflag (FLAG_PERIM_BOUNTY_\w+)", labels[label])[1]
+        if already:
+            flags.add(claim_flag)
+        variables = {"VAR_TEMP_2": sweep_count, "VAR_TEMP_3": 0, "VAR_RESULT": 0, "FALSE": 0}
+        money, notices = 0, []
+        def value(x):
+            return variables[x] if x in variables else int(x)
+        for _ in range(10):
+            jumped = False
+            for line in labels[label].splitlines():
+                cmd, _, arg = line.strip().partition(" ")
+                args = arg.split(", ")
+                if cmd == "return":
+                    return bag, claim_flag in flags, money, notices
+                if cmd == "goto" or (cmd == "goto_if_set" and args[0] in flags) or (cmd == "goto_if_unset" and args[0] not in flags) or (cmd == "goto_if_eq" and value(args[0]) == value(args[1])) or (cmd == "goto_if_lt" and value(args[0]) < value(args[1])):
+                    label = args[-1]
+                    jumped = True
+                    break
+                if cmd in ("checkitemspace", "additem"):
+                    available = args[0] in bag or len(bag) < capacity
+                    success = available and not (cmd == "additem" and args[0] == fail_item)
+                    variables["VAR_RESULT"] = int(success)
+                    if success and cmd == "additem":
+                        bag[args[0]] = bag.get(args[0], 0) + int(args[1])
+                elif cmd == "removeitem":
+                    bag[args[0]] -= int(args[1])
+                    if bag[args[0]] == 0:
+                        del bag[args[0]]
+                elif cmd == "setflag":
+                    flags.add(arg)
+                elif cmd == "setvar":
+                    variables[args[0]] = value(args[1])
+                elif cmd == "addvar":
+                    variables[args[0]] += value(args[1])
+                elif cmd == "addmoney":
+                    money += int(args[0])
+                elif cmd == "playfanfare":
+                    assert re.search(r"\{\s*" + arg + r",", sound), arg
+                elif cmd == "msgbox":
+                    notices.append(args[0])
+                else:
+                    assert cmd.startswith("goto_if_") or cmd == "waitfanfare", cmd
+            assert jumped, label
+        raise AssertionError("bounty did not return")
+
+    rewards = {
+        "Roxanne": (3000, {"ITEM_HARD_STONE": 1}),
+        "Brawly": (4000, {"ITEM_BLACK_BELT": 1}),
+        "Wattson": (5000, {"ITEM_MAGNET": 1}),
+        "Flannery": (6000, {"ITEM_CHARCOAL": 1}),
+        "Norman": (7500, {"ITEM_SILK_SCARF": 1, "ITEM_RARE_CANDY": 1}),
+        "Winona": (9000, {"ITEM_SHARP_BEAK": 1}),
+        "TateLiza": (10000, {"ITEM_TWISTED_SPOON": 1, "ITEM_SCOPE_LENS": 1}),
+        "Juan": (12000, {"ITEM_MYSTIC_WATER": 1, "ITEM_RARE_CANDY": 2}),
+        "Sweep": (20000, {"ITEM_PP_MAX": 1}),
+    }
+    for name, (money, items) in rewards.items():
+        assert claim(name, len(items), {})[:3] == (items, True, money), name
+        assert claim(name, 0, {})[:3] == ({}, False, 0), name
+        assert claim(name, 5, items, already=True)[:3] == (items, True, 0), name
+        assert claim(name, 5, {}, fail_item=list(items)[-1])[:3] == ({}, False, 0), name
+        if name != "Sweep":
+            assert claim(name, 5, {}, badges=False)[:3] == ({}, False, 0), name
+        if len(items) == 2:
+            # Both prechecks pass with one empty slot, but the second add
+            # fails; ensure the first item and payout are rolled back.
+            assert claim(name, 1, {})[:3] == ({}, False, 0), name
+            first = next(iter(items))
+            original = {first: 7}
+            assert claim(name, 2, original, fail_item=list(items)[-1])[:3] == (original, False, 0), name
+    assert claim("Sweep", 5, {}, sweep_count=7)[:3] == ({}, False, 0)
+
 if __name__ == "__main__":
     test_party_restore()
     test_hit_dispatch()
@@ -210,4 +367,6 @@ if __name__ == "__main__":
     test_battle_fanfare()
     test_camera_ram()
     test_charter()
-    print("Stadium host regressions passed: party restoration, hit dispatch, field UI bounds, wait-state guards, fanfare, camera RAM placement and 15 Charter destinations.")
+    test_quick_return()
+    test_bounty_claims()
+    print("Stadium host regressions passed: party restoration, hit dispatch, field UI bounds, wait-state guards, fanfare, camera RAM placement, 15 Charter destinations, Quick Return and bounty claims.")

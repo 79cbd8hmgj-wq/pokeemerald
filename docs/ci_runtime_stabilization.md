@@ -86,3 +86,33 @@ is needed for the Drome new-game opening, draft retry, Port Console travel,
 whiteout and return route, plus the prior runtime checklist. The Port Console
 currently lives at the three Tent boards; a general return-to-Drome option from
 Hoenn outside those boards remains a UX/progression issue to address separately.
+
+## Drome quick-return and Perim bounty follow-up (master 0fd3a1a)
+
+The PR #48 merge failed the ROM link in Actions log 136613642761: the
+new quick-return event script referenced the nonexistent
+`VAR_WEATHER_CHANGE_CYCLE`. Vanilla Emerald stores the route weather stage in
+SaveBlock1; normal map loading already sets the destination's weather from its
+header. Remove the invalid reference, preserve the route cycle and clear
+temporary cycling-road, Strength and Flash flags before the warp.
+
+The start-menu control lock is expected and must not reject the DROME action.
+This action now skips the menu's generic black fade (the field warp handles
+its own fade), requires the completed draft, and rejects active tournament,
+Safari, link/Union Room, Trainer Hill, cruise, underwater and scripted states,
+as well as the Drome itself. The normal warp command handles avatar reset.
+The entry tile (6,6) is checked alongside the 15 Charter destinations.
+
+Bounty grants now check actual AddBagItem results, with rollback if the second
+item cannot be added. Only complete grants set the claim flag and pay money.
+This prevents the shared-pocket one-free-slot failure, and retains all original
+items, prices, claim flags and payout amounts. AddBagItem returns false rather
+than dereferencing NULL if its temporary allocation fails. Registered fanfares
+are used. No saved structures, species IDs or persistent flag assignments change.
+
+Verification: host regression suite exercises the real C callback with mocked
+field states, parses the actual reward script with a bounded shared-pocket
+model, and validates entry coordinates; rebalance validator passes. The
+changed C translation units pass the legacy agbcc compiler with asset
+placeholders. Full ROM build is checked separately by GitHub Actions; emulator
+playtesting of the resulting ROM is still required.

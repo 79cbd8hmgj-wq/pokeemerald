@@ -4413,3 +4413,39 @@ u16 CheckStadiumGymReadiness(void)
         return TRUE;
     }
 }
+
+void BufferStadiumArcBroadcast(void)
+{
+    static const u8 sArc1Msg[] = _("ARC 1 · OPEN QUALIFIER (No.{STR_VAR_2}):\nHunt sparks and clear VERDANTURF!");
+    static const u8 sArc2Msg[] = _("ARC 2 · LINEAGE AWAKENING (No.{STR_VAR_2}):\nHatch an Egg for SLATEPORT's Cup!");
+    static const u8 sArc3Msg[] = _("ARC 3 · CONTENDER'S GAUNTLET (No.{STR_VAR_2}):\nA dark horse--hit FALLARBOR next!");
+    static const u8 sArc4Msg[] = _("ARC 4 · UNDISPUTED No.1 (No.{STR_VAR_2}):\nBeat WALLACE and the CHAMP CUP!");
+    static const u8 sCrownedMsg[] = _("SEASON FINALE · WORLD CHAMPION No.1!\nEveryone is celebrating your crown!");
+    u8 stage = GetStadiumCircuitStage();
+    u8 rank = GetStadiumPlayerRank();
+    const u8 *fmt;
+
+    ConvertIntToDecimalStringN(gStringVar2, rank, STR_CONV_MODE_LEFT_ALIGN, 3);
+    if (FlagGet(FLAG_SYS_GAME_CLEAR) && FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED))
+        fmt = sCrownedMsg;
+    else
+    {
+        switch (stage)
+        {
+        case 1:  fmt = sArc1Msg; break;
+        case 2:  fmt = sArc2Msg; break;
+        case 3:  fmt = sArc3Msg; break;
+        default: fmt = sArc4Msg; break;
+        }
+    }
+    StringExpandPlaceholders(gStringVar1, fmt);
+}
+
+u16 CheckStadiumChampionStatus(void)
+{
+    if (FlagGet(FLAG_SYS_GAME_CLEAR) && FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED))
+        return 2;
+    if (FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED))
+        return 1;
+    return 0;
+}

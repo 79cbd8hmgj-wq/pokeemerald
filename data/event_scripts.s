@@ -705,7 +705,7 @@ Common_EventScript_GymExhibitionDecline::
 Common_EventScript_StadiumRankChatter::
 	lock
 	faceplayer
-	special BufferStadiumRankChatter
+	special BufferStadiumArcBroadcast
 	msgbox Common_Text_StadiumRankChatter, MSGBOX_DEFAULT
 	release
 	end

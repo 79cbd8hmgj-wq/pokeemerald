@@ -299,8 +299,9 @@ VerdanturfTown_BattleTentLobby_Text_ArenaRoundWin:
 	.string "Sharp style in the arena!$"
 
 VerdanturfTown_BattleTentLobby_Text_ArenaCleared:
-	.string "Arena cleared! Catch 10 POKéMON\n"
-	.string "total to unlock SLATEPORT's Cups!$"
+	.string "BROADCAST: VERDANTURF ARENA CLEAR!\n"
+	.string "Catch 10 POKéMON total to open\l"
+	.string "ARC 2: LINEAGE in SLATEPORT!$"
 
 VerdanturfTown_BattleTentLobby_Text_ArenaDecline:
 	.string "Come back anytime for ranked\n"
@@ -403,16 +404,16 @@ VerdanturfTown_BattleTentLobby_Text_TaughtWhatKindsOfMoves:
 	.string "heal or protect themselves.$"
 
 VerdanturfTown_BattleTentLobby_Text_ScottCanMeetToughTrainers:
-	.string "SCOTT: Hey there, {PLAYER}{KUN}!\n"
-	.string "I thought I might see you here.\p"
-	.string "A BATTLE TENT's a place where\n"
-	.string "you can meet tough TRAINERS.\p"
-	.string "It doesn't matter what the rules are,\n"
-	.string "or how battles are waged, either.\p"
-	.string "{PLAYER}{KUN}, I expect you to do\n"
-	.string "the best you can!$"
+	.string "SCOTT: Welcome to ARC 1, {PLAYER}{KUN}!\n"
+	.string "I'm scouting rookies for the Open\l"
+	.string "Stadium Circuit!\p"
+	.string "Next door on ROUTE 117, the DAY CARE\n"
+	.string "hatches rare Lineage Eggs from wild\l"
+	.string "biome sparks.\p"
+	.string "Clear this ARENA and catch 10 POKéMON\n"
+	.string "to unlock ARC 2 in SLATEPORT!$"
 
 VerdanturfTown_BattleTentLobby_Text_ScottVisitRegularly:
-	.string "SCOTT: I visit here regularly in hopes\n"
-	.string "of seeing tough TRAINERS in action\l"
-	.string "in whatever the situation.$"
+	.string "SCOTT: Clear VERDANTURF ARENA and hit\n"
+	.string "10 caught POKéMON - that opens ARC 2\l"
+	.string "and SLATEPORT's ROOKIE CUP!$"

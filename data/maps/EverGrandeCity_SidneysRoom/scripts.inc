@@ -65,23 +65,21 @@ EverGrandeCity_SidneysRoom_EventScript_Defeated::
 	end
 
 EverGrandeCity_SidneysRoom_Text_IntroSpeech:
-	.string "Welcome, challenger!\n"
-	.string "I'm SIDNEY of the ELITE FOUR.\p"
-	.string "I like that look you're giving me.\n"
-	.string "I guess you'll give me a good match.\l"
-	.string "That's good! Looking real good!\p"
-	.string "All right! You and me, let's enjoy\n"
-	.string "a battle that can only be staged\l"
-	.string "here in the POKéMON LEAGUE!$"
+	.string "Welcome to MASTER CLASS, challenger!\n"
+	.string "I'm SIDNEY, Rank No.8 of the\nELITE FOUR.\p"
+	.string "Only the sharpest squads survive the\n"
+	.string "ARC 4 FINALE!\p"
+	.string "No Bag items, full stakes, and loud\n"
+	.string "crowds - let's make this broadcast\l"
+	.string "unforgettable!$"
 
 EverGrandeCity_SidneysRoom_Text_Defeat:
-	.string "Well, how do you like that? I lost!\n"
-	.string "Eh, it was fun, so it doesn't matter.$"
+	.string "Haha! What a rush! You tore right\n"
+	.string "through my Rank No.8 squad!$"
 
 EverGrandeCity_SidneysRoom_Text_PostBattleSpeech:
-	.string "Well, listen to what this loser has\n"
-	.string "to say.\p"
-	.string "You've got what it takes to go far.\n"
-	.string "Now, go on to the next room and enjoy\l"
-	.string "your next battle!$"
+	.string "Man, that was pure Stadium heat!\n"
+	.string "You belong in the Top 10, no doubt.\p"
+	.string "Step into the next chamber - the\n"
+	.string "real gauntlet is just starting!$"
 

@@ -250,7 +250,7 @@ FallarborTown_BattleTentLobby_EventScript_LineageTrial::
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_FALLARBOR_1, FallarborTown_BattleTentLobby_Text_TrialWin
 	special HealPlayerParty
-	msgbox FallarborTown_BattleTentLobby_Text_TrialCleared, MSGBOX_DEFAULT
+	msgbox FallarborTown_BattleTentLobby_Text_LineageCleared, MSGBOX_DEFAULT
 	giveitem ITEM_RARE_CANDY, 1
 	release
 	end
@@ -282,8 +282,14 @@ FallarborTown_BattleTentLobby_Text_AskMasterTrial:
 FallarborTown_BattleTentLobby_Text_TrialWin:
 	.string "What a showcase of lineage power!$"
 
+FallarborTown_BattleTentLobby_Text_LineageCleared:
+	.string "BROADCAST: LINEAGE TRIAL CLEARED!\n"
+	.string "Now aim for the Master Trial!$"
+
 FallarborTown_BattleTentLobby_Text_TrialCleared:
-	.string "Trial cleared! Take your reward!$"
+	.string "BROADCAST: ARC 3 FALLARBOR CLEAR!\n"
+	.string "Clear SLATEPORT's LINEAGE CUP and\l"
+	.string "35 caught to enter ARC 4: FINALE!$"
 
 FallarborTown_BattleTentLobby_Text_TrialDecline:
 	.string "Return anytime to challenge our\n"
@@ -395,22 +401,17 @@ FallarborTown_BattleTentLobby_Text_CameToCampOut:
 	.string "my hand at battling!$"
 
 FallarborTown_BattleTentLobby_Text_ScottLookingForSomeone:
-	.string "SCOTT: Hi, {PLAYER}{KUN}!\n"
-	.string "So you came out to this BATTLE TENT!\p"
-	.string "The people in these parts tend to be\n"
-	.string "easygoing and laid-back.\p"
-	.string "But, you see, what I'm looking for are\n"
-	.string "people with…\p"
-	.string "How should I say this?\p"
-	.string "Someone bursting with the desire\n"
-	.string "and the drive to win.\p"
-	.string "If there were a TRAINER like that,\n"
-	.string "I'd immediately…\p"
-	.string "Whoops! Never mind!\n"
-	.string "Keep working at it!$"
+	.string "SCOTT: Welcome to ARC 3, {PLAYER}{KUN}!\n"
+	.string "You've reached the CONTENDER'S\l"
+	.string "GAUNTLET!\p"
+	.string "Inside this ARENA, elite specialists\n"
+	.string "field evolved Lineage Variants from\l"
+	.string "across HOENN!\p"
+	.string "Clear both FALLARBOR and SLATEPORT's\n"
+	.string "LINEAGE CUP to reach ARC 4!$"
 
 FallarborTown_BattleTentLobby_Text_ScottMakeChallenge:
-	.string "SCOTT: Instead of wasting your\n"
-	.string "time with the likes of me, why not\l"
-	.string "make a challenge?$"
+	.string "SCOTT: Step into the Master Trial!\n"
+	.string "Show the broadcast cameras what\l"
+	.string "your Lineage squad can do!$"
 

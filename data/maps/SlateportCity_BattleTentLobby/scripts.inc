@@ -398,19 +398,19 @@ SlateportCity_BattleTentLobby_Text_CupWelcome:
 
 SlateportCity_BattleTentLobby_Text_AskRookieCup:
 	.string "Enter ROOKIE CUP?\n"
-	.string "(3v3 · Lv. 24 cap · HEART SCALE)$"
+	.string "(3v3 Rec: Lv.22+ · HEART SCALE)$"
 
 SlateportCity_BattleTentLobby_Text_AskLineageCup:
 	.string "Enter LINEAGE CUP?\n"
-	.string "(4v4 · Lv. 42 cap · RARE CANDY)$"
+	.string "(4v4 Rec: Lv.40+ · RARE CANDY)$"
 
 SlateportCity_BattleTentLobby_Text_AskChampionCup:
 	.string "Enter CHAMPION'S BRACKET?\n"
-	.string "(6v6 · Lv. 58 cap · NUGGET/LEFTOVERS)$"
+	.string "(6v6 Rec: Lv.55+ · LEFTOVERS)$"
 
 SlateportCity_BattleTentLobby_Text_AskSparring:
 	.string "Quick Ranked Sparring?\n"
-	.string "(3v3 · Lv. 24-28 · HEART SCALE)$"
+	.string "(3v3 Rec: Lv.10+ · HEART SCALE)$"
 
 SlateportCity_BattleTentLobby_Text_CupDecline:
 	.string "Come back anytime to test your\n"
@@ -433,13 +433,13 @@ SlateportCity_BattleTentLobby_Text_CupChampion:
 
 SlateportCity_BattleTentLobby_Text_RookieCleared:
 	.string "BROADCAST: ROOKIE CUP CLEARED!\n"
-	.string "Hatch 1 Egg & catch 20 POKéMON\l"
-	.string "to unlock ARC 3: GAUNTLET!$"
+	.string "ARC 3: GAUNTLET is now open!\l"
+	.string "Port to HOENN for bonus bounties!$"
 
 SlateportCity_BattleTentLobby_Text_LineageCleared:
 	.string "BROADCAST: LINEAGE CUP CLEARED!\n"
-	.string "Clear FALLARBOR ARENA & catch 35\l"
-	.string "to unlock ARC 4: FINALE!$"
+	.string "Clear FALLARBOR ARENA to unlock\l"
+	.string "ARC 4: FINALE!$"
 
 SlateportCity_BattleTentLobby_Text_ChampionCleared:
 	.string "BROADCAST: CHAMPION CUP CLEARED!\n"

@@ -517,3 +517,19 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   - Reframed the 15-sector Charter Desk as the **Port Console** (`DROME HUB` <-> `PORT: ROUTE 101`, `PORT: DAY CARE`, `PORT: BIRCH LAB`, and ranked Hoenn Arenas) with all 15 verified `warpsilent` coordinates unchanged.
   - Opening arrival cutscene explicitly states the loop: fight in **the Drome** to climb `No. 100 -> No. 1`, **Port** out to Hoenn anytime to catch new partners, then **Port** back to battle with them.
 - **No Random Twists / No Extra Giveaways:** Zero random pre-match Broadcast Twists and zero new `ScriptGiveMon` calls outside the opening 36-pick Draft Desk.
+
+## PR #40 — Drome Ladder Polish, Story Continuity & Perim Water/Cave Encounter Pass (`codex/drome-ladder-perim-polish`)
+- **Cleared Stale Dex/Egg Dialogue & Aligned Copy (`SlateportCity_BattleTentLobby/scripts.inc`, `VerdanturfTown_BattleTentLobby/scripts.inc`, `data/text/birch_speech.inc`):**
+  - Removed all 5 leftover `"catch 10/20/35"` and `"Hatch 1 Egg"` gate lines (`RookieCleared`, `LineageCleared`, `ArenaCleared`, `ScottCanMeetToughTrainers`, `ScottVisitRegularly`).
+  - Aligned `birch_speech.inc` `"Charter Desk"` → `"Port Console"`.
+- **Fixed Fallarbor Stage 3 → 4 Gate (`FallarborTown_BattleTentLobby/scripts.inc`):**
+  - `LineageTrial` (`Lv. 40-42`) now also sets `FLAG_STADIUM_ARENA_FALLARBOR_CLEARED` so Stage 4 flows `Lv. 42 -> Lv. 58` cleanly instead of blocking `Champion Cup` (`Lv. 58`) behind `MasterTrial` (`Lv. 58`).
+- **Smoothed Drome Ladder & Added `Rec: Lv.XX+` Notes (`src/data/trainer_parties.h`, all 3 Battle Tent lobbies):**
+  - Lowered `sParty_StadiumSparring` to `Lv. 10-15` (`ELECTRIKE 10`, `SHROOMISH 12`, `NUMEL 15`) for an immediate early repeatable Drome scrimmage.
+  - Added concise `Rec: Lv.XX+` labels on `Sparring`, `Verdanturf`, `Rookie Cup`, `Lineage Cup`, `Lineage Trial`, `Master Trial`, and `Champion's Bracket` prompts.
+- **Strictly Monotonic Target Ranks (`src/battle_util.c`):**
+  - Updated `GetStadiumNextRankedTarget()` early/mid target ranks to climb strictly downward: `78 -> 68 -> 60 -> 54 -> 50 -> 46 -> 38 -> 30 -> 24 -> 18 -> 12 -> 1`.
+- **Perim Water & Cave Encounter Pass (`src/data/wild_encounters.json`):**
+  - Upgraded all **15** `100%`-filler `water_mons` surf tables with Arc-matched level bands (`Lv. 12-22` early, `Lv. 22-33` mid, `Lv. 32-42` late) and distinct Water/Ice/Dragon scouts (`POLIWAG`, `SLOWPOKE`, `CHINCHOU`, `CORPHISH`, `SHELLDER`, `STARYU`, `HORSEA`, `CARVANHA`, `SPHEAL`, `MANTINE`, `SEADRA`, `LANTURN`, `LAPRAS`, `DRATINI`).
+  - Trimmed filler bloat across **15** cave maps (`MAP_RUSTURF_TUNNEL`, `MAP_CAVE_OF_ORIGIN_*`, `MAP_SEAFLOOR_CAVERN_ROOM1-8`, `MAP_DESERT_UNDERPASS`) and added 5% biome cameos (`EEVEE`, `MINDGAR`, `FROSTPERT`, `IRONLEM`).
+  - Regenerated `src/data/wild_encounters.h` via `tools/jsonproc/jsonproc` (byte-identical) while preserving PR #4 `EXPECTED_RATES`.

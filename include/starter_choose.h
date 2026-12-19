@@ -7,7 +7,9 @@ extern const u32 gBirchGrassTilemap[];
 extern const u32 gBirchBagGrass_Gfx[];
 extern const u32 gPokeballSelection_Gfx[];
 
-#define STADIUM_DRAFT_COUNT 9
+#define STADIUM_DRAFT_PER_PAGE 9
+#define STADIUM_DRAFT_PAGES    3
+#define STADIUM_DRAFT_COUNT    (STADIUM_DRAFT_PER_PAGE * STADIUM_DRAFT_PAGES)
 
 u16 GetStarterPokemon(u16 chosenStarterId);
 u16 GetStadiumDraftSpecies(u8 index);

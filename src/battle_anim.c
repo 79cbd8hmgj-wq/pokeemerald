@@ -693,8 +693,13 @@ void TriggerStadiumMoveChoreography(u8 attacker, u8 target, u16 move, u8 moveTyp
         return;
     }
 
-    /* Tier 0: Routine (< 80 BP, neutral) */
-    StartStadiumCameraShake(3, 1);
+    /* Tier 0: Routine (< 80 BP, neutral) - crisp micro-choreography */
+    StartStadiumCameraShake(4, 2);
+    StartStadiumWhipPan(dirToTarget, 8, 6);
+    StartStadiumSpriteZoom(attacker, 106, 8);
+    StartStadiumHitstop(2);
+    if ((moveType != TYPE_NORMAL && power >= 40) || power >= 50)
+        StartStadiumElementalFlash(moveType, 8, (moveType != TYPE_NORMAL) ? 4 : 3);
 }
 
 void ResetStadiumCameraFX(void)

@@ -15,6 +15,7 @@
 #include "link.h"
 #include "menu.h"
 #include "palette.h"
+#include "pokedex.h"
 #include "recorded_battle.h"
 #include "string_util.h"
 #include "strings.h"
@@ -103,6 +104,7 @@ static const u8 sText_WildDefianceSpark[] = _("Its lineage spark flares up!");
 static const u8 sText_HeroicCatchVariant[] = _("Gotcha! A rare lineage\njoined your team!\p");
 static const u8 sText_HeroicCatchSpark[] = _("Gotcha! {B_BUFF1}'s spark\nis yours!\p");
 static const u8 sText_HeroicCatchClutch[] = _("Gotcha! {B_BUFF1} was caught\nin a clutch finish!\p");
+static const u8 sText_HeroicCatchMilestone[] = _("Circuit Dex: {B_BUFF1} / {B_BUFF2} caught!\p");
 static const u8 sText_StadiumSquadBannerBoss[] = _("OFFICIAL MATCH: {B_BUFF1} vs. {B_BUFF2}!\nItems are prohibited!\p");
 static const u8 sText_StadiumSquadBannerTrainer[] = _("MATCH: {B_BUFF1} POKéMON!\p");
 static const u8 sText_AnnouncerFirstKo[] = _("FIRST BLOOD ON THE BOARD!");
@@ -2466,6 +2468,23 @@ void BufferStringBattle(u16 stringID)
             stringPtr = sText_WildDefianceFierce;
         break;
     case STRINGID_STADIUM_HEROIC_CATCH:
+        if (gBattleStruct->stadiumHeroicCatch == 4)
+        {
+            u16 caught = GetNationalPokedexCount(FLAG_GET_CAUGHT);
+            u16 nextGate;
+
+            if (caught < 5)       nextGate = 5;
+            else if (caught < 10) nextGate = 10;
+            else if (caught < 15) nextGate = 15;
+            else if (caught < 20) nextGate = 20;
+            else if (caught < 25) nextGate = 25;
+            else                  nextGate = 35;
+
+            ConvertIntToDecimalStringN(gBattleTextBuff1, caught, STR_CONV_MODE_LEFT_ALIGN, 3);
+            ConvertIntToDecimalStringN(gBattleTextBuff2, nextGate, STR_CONV_MODE_LEFT_ALIGN, 2);
+            stringPtr = sText_HeroicCatchMilestone;
+            break;
+        }
         GetMonData(&gEnemyParty[0], MON_DATA_NICKNAME, gBattleTextBuff1);
         StringGet_Nickname(gBattleTextBuff1);
         if (gBattleStruct->stadiumHeroicCatch == 2)

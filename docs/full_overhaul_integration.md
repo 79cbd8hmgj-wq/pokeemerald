@@ -425,3 +425,16 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   3. **Day Care Sign (`data/maps/Route117/scripts.inc`):** Added `"Hatch 1 Egg to qualify for\nFLANNERY, NORMAN & STAGE 3!"` so players aren't surprised later in Lavaridge.
   4. **May/Brendan `ChampionsRoom` Cameo (`data/maps/EverGrandeCity_ChampionsRoom/scripts.inc`):** Rewrote `MayAdvice`, `MayItsAlreadyOver`, `BrendanAdvice`, and `BrendanYouveWon` to react to the live Stadium broadcast and echo Wallace's handoff to Slateport's `CHAMPION'S BRACKET` for `Rank No.1`.
   5. **Unused Birch-Rescue Line (`data/maps/LittlerootTown/scripts.inc`):** Rewrote `LittlerootTown_Text_YouSavedBirch` to `"Good luck on the Stadium Circuit!\nClimb to Rank No.1!"`.
+
+## PR #35 — Expanded 27-Pick Draft Desk & Early Wild Battle Juice (`codex/expanded-draft-wild-juice`)
+- **27-Pick Paged Draft Desk (`include/starter_choose.h`, `src/starter_choose.c`, `src/field_specials.c`, `data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`):**
+  - Expanded `STADIUM_DRAFT_COUNT` to `27` (`3` pages × `9` choices), navigated with `L`/`R` (`PAGE 1/3`..`3/3`, `SE_SELECT` on flip, `SE_SHINY` on draft, cancel returns `27`):
+    - **Page 1 — Starter Icons:** `TREECKO`, `TORCHIC`, `MUDKIP`, `BULBASAUR`, `CHARMANDER`, `SQUIRTLE`, `CHIKORITA`, `CYNDAQUIL`, `TOTODILE`
+    - **Page 2 — Stadium Classics:** `EEVEE`, `LARVITAR`, `BELDUM`, `RALTS`, `ARON`, `TRAPINCH`, `BAGON`, `SLAKOTH`, `DUSKULL`
+    - **Page 3 — Wildcards & Tactics:** `ABRA`, `GASTLY`, `GROWLITHE`, `MAGNEMITE`, `ELEKID`, `MAGBY`, `DRATINI`, `HERACROSS`, `SCYTHER`
+  - Maps `VAR_STARTER_MON = globalIdx % 3` (`0..2`) for full Brendan/May rival compatibility.
+  - Added `UpgradeStadiumDraftStarterLoadout()` so all 27 Lv. 5 starters leave Birch's Lab with a fun, authentic STAB/signature slot 0–1 loadout (e.g., `EEVEE`: `QUICK ATTACK` + `SAND ATTACK`, `ABRA`: `CONFUSION` + `QUICK ATTACK`, `BELDUM`: `BULLET PUNCH` + `METAL CLAW`).
+- **Early Wild Battle & Catching Juice (`src/battle_anim.c`, `src/battle_message.c`, `src/battle_script_commands.c`):**
+  - Upgraded Tier 0 (`< 80 BP`, neutral) in `TriggerStadiumMoveChoreography()` to a crisp micro-choreography beat: `4px` shake + `8f, 6px` whip-pan + `106%` attacker punch-in zoom + `2f` hitstop.
+  - Lowered subtle elemental flash threshold to `>= 40 BP` non-`NORMAL` (`intensity = 4`, `8f`) and `>= 50 BP` `NORMAL` (`intensity = 3`, `8f`).
+  - Added `StartStadiumSpriteZoom(opp, 110, 12)` + `SE_SHINY` chime on newly caught Spark/Variant wild Pokémon, and live `"Circuit Dex: X / {next_gate} caught!"` milestone feedback (`5, 10, 15, 20, 25, 35`) on standard catches below `35`.

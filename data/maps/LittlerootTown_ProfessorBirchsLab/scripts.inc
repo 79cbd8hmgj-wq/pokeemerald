@@ -288,7 +288,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_AideDraftDesk::
 	end
 
 LittlerootTown_ProfessorBirchsLab_Text_AideDraftDesk:
-	.string "PROF. BIRCH's 9-Pick Draft Desk is\n"
+	.string "PROF. BIRCH's 27-Pick Draft Desk is\n"
 	.string "right ahead! Go register your ace.$"
 
 LittlerootTown_ProfessorBirchsLab_EventScript_AideAlreadyMet::
@@ -491,7 +491,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_StadiumDraftDesk::
 	closemessage
 	special ShowStadiumDraftBoard
 	waitstate
-	goto_if_eq VAR_RESULT, 9, LittlerootTown_ProfessorBirchsLab_EventScript_DraftCancelled
+	goto_if_eq VAR_RESULT, 27, LittlerootTown_ProfessorBirchsLab_EventScript_DraftCancelled
 	playfanfare MUS_OBTAIN_ITEM
 	message LittlerootTown_ProfessorBirchsLab_Text_DraftRegistered
 	waitmessage
@@ -533,7 +533,7 @@ LittlerootTown_ProfessorBirchsLab_Text_DraftWelcome:
 	.string "BIRCH: Welcome to the First Open\n"
 	.string "Stadium Circuit, {PLAYER}!\p"
 	.string "Choose your opening Lv.5 ace at\n"
-	.string "our 9-Pick Draft Desk!$"
+	.string "our 27-Pick Draft Desk!$"
 
 LittlerootTown_ProfessorBirchsLab_Text_DraftRegistered:
 	.string "DRAFTED! {STR_VAR_1} registered\n"

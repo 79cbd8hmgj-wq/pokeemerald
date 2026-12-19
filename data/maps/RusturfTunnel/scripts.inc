@@ -39,9 +39,9 @@ RusturfTunnel_EventScript_WandasBoyfriend::
 	end
 
 RusturfTunnel_Text_VerdanturfAndDayCareEast:
-	.string "The north lane is clear! Walk east\n"
-	.string "to VERDANTURF ARENA and the\l"
-	.string "ROUTE 117 DAY CARE!$"
+	.string "Welcome to the QUALIFIER SHORTCUT!\n"
+	.string "Walk east to VERDANTURF ARENA and\l"
+	.string "the ROUTE 117 DAY CARE!$"
 
 RusturfTunnel_EventScript_ClearTunnelScene::
 	lockall

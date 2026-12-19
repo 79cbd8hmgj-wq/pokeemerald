@@ -50,6 +50,9 @@ EverGrandeCity_ChampionsRoom_EventScript_Defeated::
 	setmetatile 6, 2, METATILE_EliteFour_OpenDoorChampion_Opening, FALSE
 	special DrawWholeMapView
 	msgbox EverGrandeCity_ChampionsRoom_Text_PostBattleSpeech, MSGBOX_DEFAULT
+	specialvar VAR_RESULT, CheckStadiumChampionStatus
+	call_if_eq VAR_RESULT, 0, EverGrandeCity_ChampionsRoom_EventScript_WallaceRemindChampCup
+	call_if_ne VAR_RESULT, 0, EverGrandeCity_ChampionsRoom_EventScript_WallaceCrownUndisputed
 	closemessage
 	playse SE_DOOR
 	checkplayergender
@@ -221,50 +224,45 @@ EverGrandeCity_ChampionsRoom_Movement_BirchArrives:
 
 EverGrandeCity_ChampionsRoom_Text_IntroSpeech:
 	.string "WALLACE: Welcome, {PLAYER}{KUN}.\p"
-	.string "That incident in SOOTOPOLIS CITY…\n"
-	.string "That was superb work, putting an end\l"
-	.string "to that crisis all by yourself.\p"
-	.string "Oops!\p"
-	.string "It wouldn't be fair to say that you\n"
-	.string "alone ended the crisis.\p"
-	.string "You overcame that difficult situation\n"
-	.string "by working as one with your POKéMON.\p"
-	.string "We TRAINERS raise POKéMON by giving\n"
-	.string "them items and by teaching them new\l"
-	.string "techniques for battle.\p"
-	.string "But we ourselves also learn many\n"
-	.string "things from POKéMON.\p"
-	.string "And this is where your achievements\n"
-	.string "are put to the test against what\l"
-	.string "others like you have achieved.\p"
-	.string "Now!\p"
-	.string "Who can most elegantly dance with\n"
-	.string "their POKéMON in HOENN?\p"
-	.string "Show me right here and now!$"
+	.string "At last, the climax of HOENN's First\n"
+	.string "Open Stadium Circuit has arrived.\p"
+	.string "From Rank No.100 through the\n"
+	.string "Lineage Boom, your bond with POKéMON\l"
+	.string "has captivated the entire region.\p"
+	.string "As defending Rank No.1 CHAMPION, I\n"
+	.string "will meet your crescendo head-on!\p"
+	.string "Now - let our finale dance across\n"
+	.string "this stage!$"
 
 EverGrandeCity_ChampionsRoom_Text_Defeat:
-	.string "I, the CHAMPION, fall in defeat…\p"
-	.string "That was wonderful work.\n"
-	.string "You were elegant, infuriatingly so.\l"
-	.string "And yet it was utterly glorious!\p"
-	.string "Kudos to you, {PLAYER}{KUN}!\p"
-	.string "You are a truly noble POKéMON\n"
-	.string "TRAINER!$"
+	.string "I, Rank No.1 WALLACE, fall in defeat…\p"
+	.string "Utterly magnificent, {PLAYER}{KUN}!\n"
+	.string "HOENN has witnessed a new legend!$"
 
 EverGrandeCity_ChampionsRoom_Text_PostBattleSpeech:
-	.string "WALLACE: The POKéMON you sent into\n"
-	.string "battle…\p"
-	.string "At times they danced like a spring\n"
-	.string "breeze, and at times they struck\l"
-	.string "like lightning.\p"
-	.string "It was with light, yet surefooted,\n"
-	.string "elegance that you led your POKéMON.\p"
-	.string "Even I felt bedazzled by your\n"
-	.string "masterful performance!\p"
-	.string "You now stand at the glorious peak\n"
-	.string "of the POKéMON LEAGUE.\p"
-	.string "I now proclaim you to be the new\n"
-	.string "HOENN region…$"
+	.string "WALLACE: Your squad moved like a\n"
+	.string "symphony of sparks and grit!\p"
+	.string "You have conquered the ELITE FOUR\n"
+	.string "and defeated the defending CHAMPION.$"
+
+EverGrandeCity_ChampionsRoom_EventScript_WallaceRemindChampCup::
+	msgbox EverGrandeCity_ChampionsRoom_Text_WallaceRemindChampCup, MSGBOX_DEFAULT
+	return
+
+EverGrandeCity_ChampionsRoom_EventScript_WallaceCrownUndisputed::
+	msgbox EverGrandeCity_ChampionsRoom_Text_WallaceCrownUndisputed, MSGBOX_DEFAULT
+	return
+
+EverGrandeCity_ChampionsRoom_Text_WallaceRemindChampCup:
+	.string "Now only SLATEPORT's CHAMPION'S\n"
+	.string "BRACKET stands between you and\l"
+	.string "undisputed Rank No.1!$"
+
+EverGrandeCity_ChampionsRoom_Text_WallaceCrownUndisputed:
+	.string "Having also won SLATEPORT's\n"
+	.string "CHAMPION'S BRACKET, I now crown you\l"
+	.string "HOENN's undisputed WORLD CHAMPION\l"
+	.string "and Rank No.1!$"
 
 EverGrandeCity_ChampionsRoom_Text_MayAdvice:
 	.string "MAY: {PLAYER}{KUN}!\p"

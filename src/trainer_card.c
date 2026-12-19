@@ -1299,8 +1299,8 @@ static void PrintLinkBattleResultsOnCard(void)
     else if (!sData->isLink)
     {
         static const u8 sNextTargetLabel[] = _("NEXT TARGET");
-        static const u8 sNextTargetFmt[] = _("STG {STR_VAR_1}/4 · {STR_VAR_2} (No.{STR_VAR_3})");
-        static const u8 sTopsUndisputed[] = _("STG 4/4 · No.1 UNDISPUTED");
+        static const u8 sNextTargetFmt[] = _("ARC {STR_VAR_1} · {STR_VAR_2} ({STR_VAR_3})");
+        static const u8 sTopsUndisputed[] = _("ARC 4 · No.1 UNDISPUTED");
         u8 targetRank = 1;
         const u8 *targetName = GetStadiumNextRankedTarget(&targetRank);
         u8 stage = GetStadiumCircuitStage();

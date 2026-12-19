@@ -483,12 +483,12 @@ MauvilleCity_Text_WallyWeCanBeatAnyone:
 
 MauvilleCity_Text_WallyWillYouBattleMe:
 	.string "WALLY: Oh! Hi, {PLAYER}!\p"
-	.string "I've gotten a lot stronger since\n"
-	.string "we met.\p"
-	.string "{PLAYER}, I want you and my UNCLE to\n"
-	.string "understand that.\p"
+	.string "I've been training for the Stadium\n"
+	.string "Circuit since you helped me!\p"
+	.string "Let's test our squads before I head\n"
+	.string "into the WATTSON Qualifier.\p"
 	.string "{PLAYER}, please, will you have\n"
-	.string "a battle with me?$"
+	.string "an official sparring match with me?$"
 
 MauvilleCity_Text_WallyMyUncleWontKnowImStrong:
 	.string "WALLY: Oh… If you won't battle me,\n"

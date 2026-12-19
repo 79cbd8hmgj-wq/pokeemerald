@@ -1477,6 +1477,22 @@ u8 GetStadiumCircuitStage(void)
     return 4;
 }
 
+const u8 *GetStadiumArcName(u8 stage)
+{
+    static const u8 sArc1[] = _("ARC 1: QUALIFIER");
+    static const u8 sArc2[] = _("ARC 2: LINEAGE");
+    static const u8 sArc3[] = _("ARC 3: GAUNTLET");
+    static const u8 sArc4[] = _("ARC 4: FINALE");
+
+    switch (stage)
+    {
+    case 1:  return sArc1;
+    case 2:  return sArc2;
+    case 3:  return sArc3;
+    default: return sArc4;
+    }
+}
+
 void BattleScriptPush(const u8 *bsPtr)
 {
     gBattleResources->battleScriptsStack->ptr[gBattleResources->battleScriptsStack->size++] = bsPtr;

@@ -545,3 +545,5 @@ gSpecials::
 	def_special BufferStadiumRankChatter
 	def_special CheckStadiumCircuitGate
 	def_special CheckStadiumGymReadiness
+	def_special BufferStadiumArcBroadcast
+	def_special CheckStadiumChampionStatus

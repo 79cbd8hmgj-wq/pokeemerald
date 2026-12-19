@@ -120,40 +120,39 @@ VictoryRoad_1F_EventScript_Katelynn::
 
 VictoryRoad_1F_Text_WallyNotGoingToLoseAnymore:
 	.string "WALLY: Hi! {PLAYER}!\p"
-	.string "I bet you're surprised to see me here!\p"
-	.string "I made it all the way here, and it's\n"
-	.string "all thanks to you!\p"
-	.string "{PLAYER}, losing to you that time\n"
-	.string "made me stronger!\p"
-	.string "But I'm not going to lose anymore!\p"
-	.string "I'm going to win! For the POKéMON who\n"
-	.string "gave me courage and strength!\p"
-	.string "Okay… Here I come!$"
+	.string "I'm Rank No.9 in MASTER CLASS now,\n"
+	.string "and it's all thanks to our bouts!\p"
+	.string "The Lineage Boom pushed my team\n"
+	.string "to awaken its true strength!\p"
+	.string "I won't lose anymore - this stage\n"
+	.string "belongs to the POKéMON who carried\l"
+	.string "me all the way to VICTORY ROAD!\p"
+	.string "Ready? Here I come!$"
 
 VictoryRoad_1F_Text_WallyEntranceDefeat:
-	.string "Wow!\n"
-	.string "{PLAYER}, you are strong, after all!$"
+	.string "Incredible! Rank No.1 is really\n"
+	.string "within your reach, {PLAYER}!$"
 
 VictoryRoad_1F_Text_WallyPostEntranceBattle:
-	.string "WALLY: I couldn't beat you today,\n"
-	.string "{PLAYER}, but one of these days, I'll\l"
-	.string "catch up to you!$"
+	.string "WALLY: You topped my Master Class\n"
+	.string "squad fair and square, {PLAYER}.\p"
+	.string "I'll keep training in the Lineage\n"
+	.string "Boom - go claim that No.1 crown!$"
 
 VictoryRoad_1F_Text_WallyIntro:
 	.string "WALLY: Hi! {PLAYER}!\p"
-	.string "I've gotten stronger since that last\n"
-	.string "time! I wanted to show you, {PLAYER}!\p"
-	.string "Okay… Here I come!$"
+	.string "My MASTER CLASS team evolved again!\n"
+	.string "Give me another rematch!$"
 
 VictoryRoad_1F_Text_WallyDefeat:
-	.string "Wow!\n"
-	.string "{PLAYER}, you are strong, after all!$"
+	.string "Wow! You're still steps ahead,\n"
+	.string "{PLAYER}!$"
 
 VictoryRoad_1F_Text_WallyPostBattle:
-	.string "WALLY: I couldn't beat you this time,\n"
-	.string "too… But one of these days, {PLAYER},\l"
-	.string "I'm going to catch up to you…\p"
-	.string "And challenge the POKéMON LEAGUE!$"
+	.string "WALLY: One day I'll topple your\n"
+	.string "record on the HOENN Leaderboard!\p"
+	.string "Until then, show WALLACE everything\n"
+	.string "we learned on this Circuit!$"
 
 VictoryRoad_1F_Text_EdgarIntro:
 	.string "I've made it this far a couple times,\n"

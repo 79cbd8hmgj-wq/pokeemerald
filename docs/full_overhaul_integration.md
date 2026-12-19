@@ -284,3 +284,23 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 1. **Route 116 → Rusturf → Route 117 Wild Curve:** Walk from Route 116 (`Lv. 6–9`) through Rusturf Tunnel (`Lv. 6–9`) into Route 117 (`Lv. 7–11`) and confirm smooth level progression with zero Lv. 16–20 spikes.
 2. **Route 117 Trainers & Verdanturf Arena:** Battle Route 117 trainers (`Lv. 11–14`) and clear Verdanturf Arena (`Lv. 12–19`) at Stage 1 before leaving for Brawly/Slateport.
 3. **Slateport Quick Sparring:** Unlock Stage 2 and battle `TRAINER_STADIUM_SPARRING` (`Lv. 24–28`).
+
+## PR #28 — The Lineage Boom: 4-Arc Narrative, Rival Progression & Broadcast Dialogue Overhaul (`codex/lineage-boom-narrative`)
+- **4-Arc Premise & Season Broadcast Echo (`data/text/birch_speech.inc`, `src/field_specials.c`, `data/specials.inc`, `data/event_scripts.s`):**
+  - Prof. Birch's opening speech introduces the **Lineage Boom** (`43` Lineage Variants emerging across wild habitats and Day Care hatcheries) and Hoenn's **First Open Stadium Circuit** (`No. 100 -> No. 1` across `4 Broadcast Arcs`).
+  - Added `BufferStadiumArcBroadcast` and `CheckStadiumChampionStatus` specials, wiring `Common_EventScript_StadiumRankChatter` and League lobby chatter to broadcast the active Arc (`Arc 1: Open Qualifier`, `Arc 2: Lineage Awakening`, `Arc 3: Contender's Gauntlet`, `Arc 4: Undisputed No. 1`) and post-crown celebrations.
+- **Named 4-Arc Signposting (`include/battle_util.h`, `src/battle_util.c`, `src/trainer_card.c`, `data/maps/*`):**
+  - Added `GetStadiumArcName(u8 stage)` returning `"ARC 1: OPEN QUALIFIER"`, `"ARC 2: LINEAGE AWAKENING"`, `"ARC 3: CONTENDER'S GAUNTLET"`, and `"ARC 4: UNDISPUTED No. 1"`.
+  - Updated Trainer Card back (`ARC X · TARGET (XX)`), `RusturfTunnel` (`QUALIFIER SHORTCUT`), and clear broadcasts at `Verdanturf`, `Slateport`, and `Fallarbor`.
+- **Recurring Cast Arcs (`Scott`, `Brendan`/`May`, `Wally`):**
+  - **Scott (Commissioner):** Guides each Arc transition at `Verdanturf`, `Slateport`, `Fallarbor`, and `EverGrandeCity_PokemonLeague_1F`.
+  - **Brendan / May:** Tracks the ladder climb across `Route 103` (`No. 72`), `Route 110` (`No. 54`), `Route 119` (`No. 34`), and `LilycoveCity` (`No. 20`).
+  - **Wally:** Evolves from eager challenger in `MauvilleCity` to `Rank No. 9 MASTER CLASS` gatekeeper in `VictoryRoad_1F`.
+- **Bosses & After-the-Buzzer Beats (All 8 Gym Trials, Elite Four & Champion Wallace):**
+  - Updated pre-battle, defeat, and post-battle lines for all 8 Gym Leaders (`Roxanne`, `Brawly`, `Wattson`, `Flannery`, `Norman`, `Winona`, `Tate & Liza`, `Juan`), all 4 Elite Four (`Sidney`, `Phoebe`, `Glacias`, `Drake`), and `Wallace` (branching on `CheckStadiumChampionStatus` when the `Champion's Bracket` still remains vs. when crowned Undisputed World Champion `No. 1`).
+
+### PR #28 Emulator Checks
+1. **New Game Premise & Rusturf Signpost:** Confirm Prof. Birch's intro mentions the Lineage Boom / No. 100 start cleanly with no textbox overflow, and check the `QUALIFIER SHORTCUT` sign in Rusturf Tunnel.
+2. **Scott & Rival/Wally Ladder Dialogue:** Talk to Scott across Verdanturf/Slateport/Fallarbor/League 1F and fight May/Brendan (`Route 103`, `110`, `119`, `Lilycove`) and Wally (`Mauville`, `Victory Road`) to confirm clean wrapping and accurate rank references.
+3. **Trainer Card & Broadcast Chatter:** Check the Trainer Card back (`ARC X · TARGET (XX)`) and talk to town Rank Chatter NPCs across Arc transitions.
+4. **Gym / E4 / Wallace Post-Match Beats:** Defeat a Gym Leader, Elite Four member, and Wallace (both before and after clearing the Champion's Bracket) to verify branching post-match dialogue.

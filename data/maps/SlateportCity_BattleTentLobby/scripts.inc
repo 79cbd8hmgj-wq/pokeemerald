@@ -249,7 +249,7 @@ SlateportCity_BattleTentLobby_EventScript_RookieCup::
 	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
 	special HealPlayerParty
 	setflag FLAG_STADIUM_CUP_ROOKIE_CLEARED
-	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
+	msgbox SlateportCity_BattleTentLobby_Text_RookieCleared, MSGBOX_DEFAULT
 	giveitem ITEM_HEART_SCALE, 1
 	release
 	end
@@ -265,7 +265,7 @@ SlateportCity_BattleTentLobby_EventScript_LineageCup::
 	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
 	special HealPlayerParty
 	setflag FLAG_STADIUM_CUP_LINEAGE_CLEARED
-	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
+	msgbox SlateportCity_BattleTentLobby_Text_LineageCleared, MSGBOX_DEFAULT
 	giveitem ITEM_RARE_CANDY, 1
 	release
 	end
@@ -281,7 +281,7 @@ SlateportCity_BattleTentLobby_EventScript_ChampionCup::
 	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
 	special HealPlayerParty
 	setflag FLAG_STADIUM_CUP_CHAMPION_CLEARED
-	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
+	msgbox SlateportCity_BattleTentLobby_Text_ChampionCleared, MSGBOX_DEFAULT
 	giveitem ITEM_NUGGET, 1
 	giveitem ITEM_LEFTOVERS, 1
 	release
@@ -336,9 +336,31 @@ SlateportCity_BattleTentLobby_Text_CupChampion:
 	.string "Bracket cleared! Here is your\n"
 	.string "Stadium Cup prize!$"
 
+SlateportCity_BattleTentLobby_Text_RookieCleared:
+	.string "BROADCAST: ROOKIE CUP CLEARED!\n"
+	.string "Hatch 1 Egg & catch 20 POKéMON\l"
+	.string "to unlock ARC 3: GAUNTLET!$"
+
+SlateportCity_BattleTentLobby_Text_LineageCleared:
+	.string "BROADCAST: LINEAGE CUP CLEARED!\n"
+	.string "Clear FALLARBOR ARENA & catch 35\l"
+	.string "to unlock ARC 4: FINALE!$"
+
+SlateportCity_BattleTentLobby_Text_ChampionCleared:
+	.string "BROADCAST: CHAMPION CUP CLEARED!\n"
+	.string "Dethrone WALLACE at EVER GRANDE\l"
+	.string "to seal undisputed Rank No.1!$"
+
 SlateportCity_BattleTentLobby_EventScript_Girl::
-	msgbox SlateportCity_BattleTentLobby_Text_BattleEvenWithoutToughMons, MSGBOX_NPC
+	msgbox SlateportCity_BattleTentLobby_Text_Arc2Briefing, MSGBOX_NPC
 	end
+
+SlateportCity_BattleTentLobby_Text_Arc2Briefing:
+	.string "SCOTT'S MEMO · ARC 2 (LINEAGE):\n"
+	.string "SLATEPORT hosts all 3 Stadium Cups!\p"
+	.string "Clear ROOKIE CUP, then LINEAGE CUP,\n"
+	.string "and aim for CHAMPION'S BRACKET!\l"
+	.string "Check the Leaderboard anytime!$"
 
 SlateportCity_BattleTentLobby_EventScript_Woman::
 	lock

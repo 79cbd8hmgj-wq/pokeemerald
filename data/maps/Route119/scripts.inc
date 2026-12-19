@@ -476,62 +476,48 @@ Route119_EventScript_ScottWonAtFortreeGymCall::
 	end
 
 Route119_Text_MayIntro:
-	.string "MAY: {PLAYER}{KUN}!\n"
-	.string "Where were you? I was looking for you!\p"
-	.string "How much stronger have you gotten?\n"
-	.string "Let me check for you!\p"
-	.string "Ready with your POKéMON?\n"
-	.string "Of course you are! Go!$"
+	.string "MAY: {PLAYER}{KUN}! I knew you'd\n"
+	.string "make it to ROUTE 119!\p"
+	.string "We're both charging toward GREAT\n"
+	.string "and ULTRA CLASS now.\p"
+	.string "I'm holding Rank No.34 - and I won't\n"
+	.string "hand it over without a fight!$"
 
 Route119_Text_MayDefeat:
-	.string "Achah!\n"
-	.string "{PLAYER}{KUN}, you're strong!\p"
-	.string "I was worried that you might be\n"
-	.string "struggling with your training.$"
+	.string "Achah! You broke right past my\n"
+	.string "Rank No.34 defense, {PLAYER}{KUN}!$"
 
 Route119_Text_MayPresentForYou:
-	.string "MAY: But I had absolutely nothing to\n"
-	.string "worry about! Keep it up!\p"
-	.string "And, here! I have a present for you.$"
+	.string "MAY: You really are a dark horse\n"
+	.string "contender this season!\p"
+	.string "Here - you earned this for ARC 3!$"
 
 Route119_Text_MayExplainFly:
-	.string "MAY: Use FLY, and your POKéMON will\n"
-	.string "instantly carry you to any town you've\l"
-	.string "already visited.\p"
-	.string "But, to use FLY, you have to get\n"
-	.string "the GYM BADGE from FORTREE CITY.\l"
-	.string "That's important, so don't forget.\p"
-	.string "You should FLY home and visit\n"
-	.string "LITTLEROOT for a change.\p"
-	.string "I bet your mom's worried about you,\n"
-	.string "{PLAYER}{KUN}.\p"
-	.string "Well, let's meet again somewhere!$"
+	.string "MAY: With HM02 FLY and WINONA's\n"
+	.string "Badge from SKY PAVILION, you can\l"
+	.string "hop between Circuit Hubs anytime.\p"
+	.string "Next stop: FORTREE's Stage 3 Trial\n"
+	.string "and FALLARBOR's Lineage Arena!$"
 
 Route119_Text_BrendanIntro:
-	.string "BRENDAN: {PLAYER}! So this is where\n"
-	.string "you've been looking for POKéMON?\p"
-	.string "Let me see how good you got.\n"
-	.string "I'll test you!\p"
-	.string "Now!\n"
-	.string "It's a battle, so battle!$"
+	.string "BRENDAN: {PLAYER}! Right on schedule!\n"
+	.string "They're calling you a dark horse.\p"
+	.string "I'm defending Rank No.34 on the\n"
+	.string "ladder right now - let's settle this!$"
 
 Route119_Text_BrendanDefeat:
-	.string "Hmm…\n"
-	.string "You've gotten pretty darn decent.$"
+	.string "Man… You really blew past my\n"
+	.string "Rank No.34 spot.$"
 
 Route119_Text_BrendanIllGiveYouThis:
-	.string "BRENDAN: I'd say you're good enough\n"
-	.string "to search for POKéMON anywhere.\p"
-	.string "Here, I'll give you this.\n"
-	.string "Try it out.$"
+	.string "BRENDAN: Great Class belongs to you\n"
+	.string "now, {PLAYER}. Take this!$"
 
 Route119_Text_BrendanExplainFly:
-	.string "BRENDAN: Use FLY, and your POKéMON\n"
-	.string "instantly carries you to any town\l"
-	.string "you've already visited.\p"
-	.string "But you need the FORTREE GYM BADGE \n"
-	.string "to do that.\p"
-	.string "Anyway, I have to move along.$"
+	.string "BRENDAN: Clear WINONA's Sky Pavilion\n"
+	.string "Trial in FORTREE to use FLY.\p"
+	.string "Catch you in LILYCOVE - I'll be\n"
+	.string "waiting in ULTRA CLASS!$"
 
 Route119_Text_ScottWayToGoBeSeeingYou:
 	.string "SCOTT: Hahahah!\n"

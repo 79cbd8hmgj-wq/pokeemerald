@@ -79,6 +79,7 @@ const u8 *GetStadiumNextRankedTarget(u8 *outRank);
 u8 GetStadiumPostWinRank(u16 trainerId);
 u8 GetStadiumTierFromRank(u8 rank);
 u8 GetStadiumCircuitStage(void);
+const u8 *GetStadiumArcName(u8 stage);
 
 void HandleAction_UseMove(void);
 void HandleAction_Switch(void);

@@ -288,7 +288,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_AideDraftDesk::
 	end
 
 LittlerootTown_ProfessorBirchsLab_Text_AideDraftDesk:
-	.string "PROF. BIRCH's 27-Pick Draft Desk is\n"
+	.string "PROF. BIRCH's 36-Pick Draft Desk is\n"
 	.string "right ahead! Go register your ace.$"
 
 LittlerootTown_ProfessorBirchsLab_EventScript_AideAlreadyMet::
@@ -479,6 +479,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_Birch::
 	lock
 	faceplayer
 	goto_if_unset FLAG_SYS_POKEMON_GET, LittlerootTown_ProfessorBirchsLab_EventScript_StadiumDraftDesk
+	call LittlerootTown_ProfessorBirchsLab_EventScript_CheckSponsorDrop
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 5, LittlerootTown_ProfessorBirchsLab_EventScript_CanHaveAnyOneOfRarePokemon
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 2, LittlerootTown_ProfessorBirchsLab_EventScript_GrassyPatchWaiting
 	goto_if_unset FLAG_HAS_MATCH_CALL, LittlerootTown_ProfessorBirchsLab_EventScript_TryRatePokedexOrRegister
@@ -486,12 +487,34 @@ LittlerootTown_ProfessorBirchsLab_EventScript_Birch::
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_TryRatePokedexOrRegister
 	end
 
+LittlerootTown_ProfessorBirchsLab_EventScript_CheckSponsorDrop::
+	specialvar VAR_RESULT, CheckStadiumSponsorDrop
+	goto_if_eq VAR_RESULT, 5, LittlerootTown_ProfessorBirchsLab_EventScript_SponsorDrop5
+	goto_if_eq VAR_RESULT, 10, LittlerootTown_ProfessorBirchsLab_EventScript_SponsorDrop10
+	goto_if_eq VAR_RESULT, 15, LittlerootTown_ProfessorBirchsLab_EventScript_SponsorDrop15
+	return
+
+LittlerootTown_ProfessorBirchsLab_EventScript_SponsorDrop5::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_Sponsor5, MSGBOX_DEFAULT
+	giveitem ITEM_POKE_BALL, 5
+	return
+
+LittlerootTown_ProfessorBirchsLab_EventScript_SponsorDrop10::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_Sponsor10, MSGBOX_DEFAULT
+	giveitem ITEM_GREAT_BALL, 3
+	return
+
+LittlerootTown_ProfessorBirchsLab_EventScript_SponsorDrop15::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_Sponsor15, MSGBOX_DEFAULT
+	giveitem ITEM_SUPER_POTION, 1
+	return
+
 LittlerootTown_ProfessorBirchsLab_EventScript_StadiumDraftDesk::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_DraftWelcome, MSGBOX_DEFAULT
 	closemessage
 	special ShowStadiumDraftBoard
 	waitstate
-	goto_if_eq VAR_RESULT, 27, LittlerootTown_ProfessorBirchsLab_EventScript_DraftCancelled
+	goto_if_eq VAR_RESULT, 36, LittlerootTown_ProfessorBirchsLab_EventScript_DraftCancelled
 	playfanfare MUS_OBTAIN_ITEM
 	message LittlerootTown_ProfessorBirchsLab_Text_DraftRegistered
 	waitmessage
@@ -515,9 +538,26 @@ LittlerootTown_ProfessorBirchsLab_EventScript_StadiumDraftDesk::
 	checkplayergender
 	call_if_eq VAR_RESULT, MALE, Route101_EventScript_HideMayInBedroom
 	call_if_eq VAR_RESULT, FEMALE, Route101_EventScript_HideBrendanInBedroom
+	call_if_unset FLAG_STADIUM_LAB_SCRIMMAGE_DONE, LittlerootTown_ProfessorBirchsLab_EventScript_LabScrimmage
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_DraftSignpost, MSGBOX_DEFAULT
 	release
 	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_LabScrimmage::
+	setflag FLAG_STADIUM_LAB_SCRIMMAGE_DONE
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_ScrimmageIntro, MSGBOX_DEFAULT
+	trainerbattle_no_intro TRAINER_STADIUM_LAB_AIDE, LittlerootTown_ProfessorBirchsLab_Text_ScrimmageDefeat
+	special HealPlayerParty
+	goto_if_eq VAR_RESULT, 1, LittlerootTown_ProfessorBirchsLab_EventScript_ScrimmageWin
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_ScrimmageLoss, MSGBOX_DEFAULT
+	giveitem ITEM_POKE_BALL, 3
+	return
+
+LittlerootTown_ProfessorBirchsLab_EventScript_ScrimmageWin::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_ScrimmageWin, MSGBOX_DEFAULT
+	giveitem ITEM_POTION, 1
+	giveitem ITEM_POKE_BALL, 5
+	return
 
 LittlerootTown_ProfessorBirchsLab_EventScript_DraftCancelled::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_DraftCancel, MSGBOX_DEFAULT
@@ -532,8 +572,8 @@ LittlerootTown_ProfessorBirchsLab_EventScript_DraftNickname::
 LittlerootTown_ProfessorBirchsLab_Text_DraftWelcome:
 	.string "BIRCH: Welcome to the First Open\n"
 	.string "Stadium Circuit, {PLAYER}!\p"
-	.string "Choose your opening Lv.5 ace at\n"
-	.string "our 27-Pick Draft Desk!$"
+	.string "Pick your Lv.5 ace + held item at\n"
+	.string "our 36-Pick Draft Desk!$"
 
 LittlerootTown_ProfessorBirchsLab_Text_DraftRegistered:
 	.string "DRAFTED! {STR_VAR_1} registered\n"
@@ -543,9 +583,37 @@ LittlerootTown_ProfessorBirchsLab_Text_DraftCancel:
 	.string "BIRCH: Take your time! Talk to me\n"
 	.string "when you're ready to draft.$"
 
+LittlerootTown_ProfessorBirchsLab_Text_ScrimmageIntro:
+	.string "BIRCH: Before you hit ROUTE 101,\n"
+	.string "take a live 1v1 exhibition bout!\l"
+	.string "AIDE, roll the cameras!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_ScrimmageDefeat:
+	.string "WHOA! What a debut performance!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_ScrimmageWin:
+	.string "BIRCH: Winning debut! I healed\n"
+	.string "your partner. Take this bonus!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_ScrimmageLoss:
+	.string "BIRCH: Great hustle! I healed\n"
+	.string "your partner. Keep scouting!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_Sponsor5:
+	.string "SPONSOR DROP! 5 species caught!\n"
+	.string "Take these 5 POKE BALLS!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_Sponsor10:
+	.string "SPONSOR DROP! 10 species caught!\n"
+	.string "Take these 3 GREAT BALLS!$"
+
+LittlerootTown_ProfessorBirchsLab_Text_Sponsor15:
+	.string "SPONSOR DROP! 15 species caught!\n"
+	.string "Take this SUPER POTION!$"
+
 LittlerootTown_ProfessorBirchsLab_Text_DraftSignpost:
 	.string "BIRCH: You're all set with a\n"
-	.string "POKéDEX and 5 POKé BALLS!\p"
+	.string "POKéDEX and POKE BALLS!\p"
 	.string "Head north via OLDALE to ROUTE 103\n"
 	.string "for your rival check, then:\l"
 	.string "RUSTBORO - RUSTURF - VERDANTURF!$"

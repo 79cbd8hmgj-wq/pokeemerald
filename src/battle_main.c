@@ -54,6 +54,7 @@
 #include "constants/battle_string_ids.h"
 #include "constants/hold_effects.h"
 #include "constants/items.h"
+#include "constants/maps.h"
 #include "constants/moves.h"
 #include "constants/party_menu.h"
 #include "constants/rgb.h"
@@ -1862,8 +1863,29 @@ static void CB2_HandleStartMultiBattle(void)
 
 void BattleMainCB2(void)
 {
+    u8 battler;
+    u8 shakenSprites[MAX_BATTLERS_COUNT];
+    u8 shakenCount = 0;
+    s16 shake = GetStadiumImpactShake();
+
     AnimateSprites();
+    if (shake != 0)
+    {
+        for (battler = 0; battler < gBattlersCount; battler++)
+        {
+            u8 spriteId = gBattlerSpriteIds[battler];
+            if (!(gAbsentBattlerFlags & gBitTable[battler])
+             && spriteId < MAX_SPRITES && gSprites[spriteId].inUse
+             && IsBattlerSpriteVisible(battler))
+            {
+                gSprites[spriteId].x2 += shake;
+                shakenSprites[shakenCount++] = spriteId;
+            }
+        }
+    }
     BuildOamBuffer();
+    while (shakenCount != 0)
+        gSprites[shakenSprites[--shakenCount]].x2 -= shake;
     RunTextPrinters();
     UpdatePaletteFade();
     RunTasks();
@@ -2093,7 +2115,7 @@ void VBlankCB_Battle(void)
     SetGpuReg(REG_OFFSET_BG1VOFS, gBattle_BG1_Y);
     SetGpuReg(REG_OFFSET_BG2HOFS, gBattle_BG2_X);
     SetGpuReg(REG_OFFSET_BG2VOFS, gBattle_BG2_Y);
-    SetGpuReg(REG_OFFSET_BG3HOFS, gBattle_BG3_X);
+    SetGpuReg(REG_OFFSET_BG3HOFS, gBattle_BG3_X - GetStadiumImpactShake());
     SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y);
     SetGpuReg(REG_OFFSET_WIN0H, gBattle_WIN0H);
     SetGpuReg(REG_OFFSET_WIN0V, gBattle_WIN0V);
@@ -2102,6 +2124,7 @@ void VBlankCB_Battle(void)
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
+    ApplyStadiumImpactPalette();
     ScanlineEffect_InitHBlankDmaTransfer();
 }
 
@@ -2763,7 +2786,7 @@ void SpriteCB_FaintOpponentMon(struct Sprite *sprite)
         if (unownForm == 0)
             unownSpecies = SPECIES_UNOWN;  // Use the A Unown form.
         else
-            unownSpecies = NUM_SPECIES + unownForm;  // Use one of the other Unown letters.
+            unownSpecies = SPECIES_EGG + unownForm;  // Use one of the other Unown letters.
 
         yOffset = gMonFrontPicCoords[unownSpecies].y_offset;
     }
@@ -2771,7 +2794,7 @@ void SpriteCB_FaintOpponentMon(struct Sprite *sprite)
     {
         yOffset = gCastformFrontSpriteCoords[gBattleMonForms[battler]].y_offset;
     }
-    else if (species > NUM_SPECIES)
+    else if (!IS_VALID_MON_PIC_SPECIES(species))
     {
         yOffset = gMonFrontPicCoords[SPECIES_NONE].y_offset;
     }
@@ -3575,6 +3598,51 @@ static void BattleIntroPrintWildMonAttacked(void)
 {
     if (gBattleControllerExecFlags == 0)
     {
+        if (StadiumPresentationEnabled())
+        {
+            u16 species = GetMonData(&gEnemyParty[0], MON_DATA_SPECIES);
+            u16 mapId = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+
+            if (IsLineageVariantSpecies(species))
+            {
+                gBattleStruct->stadiumArenaMoodFrames = 32;
+                PlaySE(SE_EXP_MAX);
+                PlayBGM(MUS_VS_FRONTIER_BRAIN);
+            }
+            else
+            {
+                if (GetMonLineageType(&gEnemyParty[0]) != TYPE_NONE)
+                    PlaySE(SE_SHINY);
+
+                switch (mapId)
+                {
+                case MAP_MT_PYRE_1F:
+                case MAP_MT_PYRE_2F:
+                case MAP_MT_PYRE_3F:
+                case MAP_MT_PYRE_4F:
+                case MAP_MT_PYRE_5F:
+                case MAP_MT_PYRE_6F:
+                case MAP_MT_PYRE_EXTERIOR:
+                case MAP_MT_PYRE_SUMMIT:
+                case MAP_FIERY_PATH:
+                case MAP_JAGGED_PASS:
+                case MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM:
+                case MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM:
+                case MAP_SHOAL_CAVE_LOW_TIDE_STAIRS_ROOM:
+                case MAP_SHOAL_CAVE_LOW_TIDE_LOWER_ROOM:
+                case MAP_SHOAL_CAVE_HIGH_TIDE_ENTRANCE_ROOM:
+                case MAP_SHOAL_CAVE_HIGH_TIDE_INNER_ROOM:
+                case MAP_SHOAL_CAVE_LOW_TIDE_ICE_ROOM:
+                case MAP_METEOR_FALLS_1F_1R:
+                case MAP_METEOR_FALLS_1F_2R:
+                case MAP_METEOR_FALLS_B1F_1R:
+                case MAP_METEOR_FALLS_B1F_2R:
+                case MAP_METEOR_FALLS_STEVENS_CAVE:
+                    gBattleStruct->stadiumArenaMoodFrames = 24;
+                    break;
+                }
+            }
+        }
         gBattleMainFunc = BattleIntroPrintPlayerSendsOut;
         PrepareStringBattle(STRINGID_INTROMSG, 0);
     }
@@ -3601,6 +3669,19 @@ static void BattleIntroPrintOpponentSendsOut(void)
     else
     {
         position = B_POSITION_OPPONENT_LEFT;
+    }
+
+    if (TryStadiumTrainerReaction(STADIUM_REACTION_INTRO))
+    {
+        gBattleStruct->stadiumArenaMoodFrames = 24;
+        PrepareStringBattle(STRINGID_STADIUM_REACTION, GetBattlerAtPosition(position));
+        gBattleStruct->stadiumIntroDelay = STADIUM_REACTION_HOLD_FRAMES;
+        return;
+    }
+    if (gBattleStruct->stadiumIntroDelay != 0)
+    {
+        gBattleStruct->stadiumIntroDelay--;
+        return;
     }
 
     PrepareStringBattle(STRINGID_INTROSENDOUT, GetBattlerAtPosition(position));
@@ -3731,7 +3812,27 @@ static void BattleIntroPrintPlayerSendsOut(void)
         }
 
         if (!(gBattleTypeFlags & BATTLE_TYPE_SAFARI))
-            PrepareStringBattle(STRINGID_INTROSENDOUT, GetBattlerAtPosition(position));
+        {
+            u8 playerBattler = GetBattlerAtPosition(position);
+            u8 partnerBattler = (gBattleTypeFlags & BATTLE_TYPE_DOUBLE) ? GetBattlerAtPosition(B_POSITION_PLAYER_RIGHT) : playerBattler;
+
+            if ((IsLineageVariantSpecies(gBattleMons[playerBattler].species)
+              || IsLineageVariantSpecies(gBattleMons[partnerBattler].species))
+             && !(gBattleStruct->stadiumReactionMask & (1 << STADIUM_REACTION_VARIANT_REVEAL))
+             && TryStadiumTrainerReaction(STADIUM_REACTION_VARIANT_REVEAL))
+            {
+                PlaySE(SE_SHINY);
+                PrepareStringBattle(STRINGID_STADIUM_REACTION, GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
+                gBattleStruct->stadiumIntroDelay = STADIUM_REACTION_HOLD_FRAMES;
+                return;
+            }
+            if (gBattleStruct->stadiumIntroDelay != 0)
+            {
+                gBattleStruct->stadiumIntroDelay--;
+                return;
+            }
+            PrepareStringBattle(STRINGID_INTROSENDOUT, playerBattler);
+        }
 
         gBattleMainFunc = BattleIntroPlayer1SendsOutMonAnimation;
     }
@@ -4226,6 +4327,14 @@ static void HandleTurnActionSelectionState(void)
                     {
                         RecordedBattle_ClearBattlerAction(gActiveBattler, 1);
                         gSelectionBattleScripts[gActiveBattler] = BattleScript_ActionSelectionItemsCantBeUsed;
+                        gBattleCommunication[gActiveBattler] = STATE_SELECTION_SCRIPT;
+                        *(gBattleStruct->selectionScriptFinished + gActiveBattler) = FALSE;
+                        *(gBattleStruct->stateIdAfterSelScript + gActiveBattler) = STATE_BEFORE_ACTION_CHOSEN;
+                        return;
+                    }
+                    else if (IsStadiumBossBattle())
+                    {
+                        gSelectionBattleScripts[gActiveBattler] = BattleScript_ActionSelectionItemsProhibited;
                         gBattleCommunication[gActiveBattler] = STATE_SELECTION_SCRIPT;
                         *(gBattleStruct->selectionScriptFinished + gActiveBattler) = FALSE;
                         *(gBattleStruct->stateIdAfterSelScript + gActiveBattler) = STATE_BEFORE_ACTION_CHOSEN;

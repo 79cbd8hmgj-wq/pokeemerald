@@ -5,6 +5,7 @@
 #include "battle_message.h"
 #include "battle_setup.h"
 #include "battle_tower.h"
+#include "battle_util.h"
 #include "data.h"
 #include "event_data.h"
 #include "frontier_util.h"
@@ -25,6 +26,7 @@
 #include "constants/frontier_util.h"
 #include "constants/items.h"
 #include "constants/moves.h"
+#include "constants/opponents.h"
 #include "constants/trainers.h"
 #include "constants/trainer_hill.h"
 #include "constants/weather.h"
@@ -51,6 +53,172 @@ static EWRAM_DATA u8 sBattlerAbilities[MAX_BATTLERS_COUNT] = {0};
 EWRAM_DATA struct BattleMsgData *gBattleMsgDataPtr = NULL;
 
 // todo: make some of those names less vague: attacker/target vs pkmn, etc.
+
+// One-line reactions, with a shared set of short lines for less prominent moments.
+// The IDs are ordinary story trainers, not facility trainer indices.
+static const u8 sStadiumRoxanne[] = _("Stand like stone!");
+static const u8 sStadiumBrawly[] = _("Ride the wave!");
+static const u8 sStadiumWattson[] = _("Let sparks fly!");
+static const u8 sStadiumFlannery[] = _("Turn up the heat!");
+static const u8 sStadiumNorman[] = _("Show me your best!");
+static const u8 sStadiumWinona[] = _("Take to the skies!");
+static const u8 sStadiumTwins[] = _("Together, let's go!");
+static const u8 sStadiumJuan[] = _("Let the tide rise!");
+static const u8 sStadiumSidney[] = _("Let's make some noise!");
+static const u8 sStadiumPhoebe[] = _("Time to get spooky!");
+static const u8 sStadiumGlacia[] = _("Brace for the cold!");
+static const u8 sStadiumDrake[] = _("Feel a dragon's might!");
+static const u8 sStadiumWallace[] = _("Let the show begin!");
+static const u8 sStadiumWally[] = _("I won't hold back!");
+static const u8 sStadiumArchie[] = _("Make some waves!");
+static const u8 sStadiumMaxie[] = _("Show our strength!");
+static const u8 sStadiumBrendan[] = _("Let's see how strong you got!");
+static const u8 sStadiumMay[] = _("Show me what you've learned!");
+static const u8 sStadiumLast[] = _("One last chance!");
+static const u8 sStadiumBigHit[] = _("What a hit!");
+static const u8 sStadiumLowHP[] = _("Hang in there!");
+static const u8 sStadiumVariantReveal[] = _("What kind of POKéMON is that?!");
+static const u8 sStadiumVariantRevealPro[] = _("A rare lineage...! Stay focused!");
+static const u8 sStadiumMidBattle[] = _("Alright, I'm done holding back!");
+static const u8 sStadiumMidBattleNorman[] = _("Now the real match begins!");
+static const u8 sStadiumMidBattleWallace[] = _("Watch the tide turn!");
+static const u8 sStadiumMidBattleRival[] = _("I'm giving it everything now!");
+static const u8 sStadiumWallResist[] = _("What?! It didn't even flinch!");
+static const u8 sStadiumMomentum[] = _("It's still standing?!");
+static const u8 sStadiumEmpty[] = _("");
+static const u8 sText_ItemsProhibitedInOfficialMatches[] = _("Items are prohibited in\nofficial matches!\p");
+static const u8 sText_StadiumPostBattleHeal[] = _("Your POKéMON were restored\nto full health!\p");
+static const u8 sText_BossChallengesYou[] = _("{B_TRAINER1_CLASS} {B_TRAINER1_NAME} challenges you!\n({B_BUFF1} POKéMON · {B_BUFF2})\p");
+static const u8 sText_StadiumBondRefuse[] = _("{B_SCR_ACTIVE_NAME_WITH_PREFIX} refuses to fall!");
+static const u8 sText_StadiumBondBrace[] = _("{B_SCR_ACTIVE_NAME_WITH_PREFIX} braced itself for you!");
+static const u8 sText_StadiumBondPush[] = _("{B_SCR_ACTIVE_NAME_WITH_PREFIX} pushed through!");
+static const u8 sText_StadiumBondVariant[] = _("{B_SCR_ACTIVE_NAME_WITH_PREFIX}'s lineage spark\nburned brighter for you!");
+static const u8 sText_StadiumMvpSpotlight[] = _("{B_BUFF1} stole the spotlight!\p");
+static const u8 sText_StadiumMvpClutch[] = _("{B_BUFF1} clutched the final KO!\p");
+static const u8 sText_StadiumMvpVariant[] = _("{B_BUFF1}'s rare lineage\nsealed the victory!\p");
+static const u8 sText_SparkedWildAppeared[] = _("A wild spark crackles around\n{B_OPPONENT_MON1_NAME}!\p");
+static const u8 sText_RareLineageAppeared[] = _("A rare lineage appeared!\nWild {B_OPPONENT_MON1_NAME}!\p");
+static const u8 sText_WildDefianceFierce[] = _("It digs in and glares fiercely!");
+static const u8 sText_WildDefianceSpark[] = _("Its lineage spark flares up!");
+static const u8 sText_HeroicCatchVariant[] = _("Gotcha! A rare lineage\njoined your team!\p");
+static const u8 sText_HeroicCatchSpark[] = _("Gotcha! {B_BUFF1}'s spark\nis yours!\p");
+static const u8 sText_HeroicCatchClutch[] = _("Gotcha! {B_BUFF1} was caught\nin a clutch finish!\p");
+
+struct StadiumTrainerReactions
+{
+    u16 trainerId;
+    const u8 *lines[STADIUM_REACTION_COUNT];
+};
+
+#define REACTIONS(id, intro, variantLine, midLine) \
+    { id, { intro, sStadiumLast, sStadiumBigHit, sStadiumLowHP, variantLine, midLine, sStadiumWallResist, sStadiumMomentum } }
+static const struct StadiumTrainerReactions sStadiumTrainerReactions[] =
+{
+    REACTIONS(TRAINER_ROXANNE_1, sStadiumRoxanne, sStadiumVariantReveal, sStadiumMidBattle),
+    REACTIONS(TRAINER_BRAWLY_1, sStadiumBrawly, sStadiumVariantReveal, sStadiumMidBattle),
+    REACTIONS(TRAINER_WATTSON_1, sStadiumWattson, sStadiumVariantReveal, sStadiumMidBattle),
+    REACTIONS(TRAINER_FLANNERY_1, sStadiumFlannery, sStadiumVariantReveal, sStadiumMidBattle),
+    REACTIONS(TRAINER_NORMAN_1, sStadiumNorman, sStadiumVariantRevealPro, sStadiumMidBattleNorman),
+    REACTIONS(TRAINER_WINONA_1, sStadiumWinona, sStadiumVariantRevealPro, sStadiumMidBattle),
+    REACTIONS(TRAINER_TATE_AND_LIZA_1, sStadiumTwins, sStadiumVariantRevealPro, sStadiumMidBattle),
+    REACTIONS(TRAINER_JUAN_1, sStadiumJuan, sStadiumVariantRevealPro, sStadiumMidBattle),
+    REACTIONS(TRAINER_SIDNEY, sStadiumSidney, sStadiumVariantRevealPro, sStadiumMidBattle),
+    REACTIONS(TRAINER_PHOEBE, sStadiumPhoebe, sStadiumVariantRevealPro, sStadiumMidBattle),
+    REACTIONS(TRAINER_GLACIA, sStadiumGlacia, sStadiumVariantRevealPro, sStadiumMidBattle),
+    REACTIONS(TRAINER_DRAKE, sStadiumDrake, sStadiumVariantRevealPro, sStadiumMidBattle),
+    REACTIONS(TRAINER_WALLACE, sStadiumWallace, sStadiumVariantRevealPro, sStadiumMidBattleWallace),
+    REACTIONS(TRAINER_WALLY_MAUVILLE, sStadiumWally, sStadiumVariantReveal, sStadiumMidBattleRival),
+    REACTIONS(TRAINER_WALLY_VR_1, sStadiumWally, sStadiumVariantRevealPro, sStadiumMidBattleRival),
+    REACTIONS(TRAINER_BRENDAN_ROUTE_103_MUDKIP, sStadiumBrendan, sStadiumVariantReveal, sStadiumMidBattleRival),
+    REACTIONS(TRAINER_MAY_ROUTE_103_MUDKIP, sStadiumMay, sStadiumVariantReveal, sStadiumMidBattleRival),
+    REACTIONS(TRAINER_ARCHIE, sStadiumArchie, sStadiumVariantRevealPro, sStadiumMidBattle),
+    REACTIONS(TRAINER_MAXIE_MAGMA_HIDEOUT, sStadiumMaxie, sStadiumVariantRevealPro, sStadiumMidBattle),
+    REACTIONS(TRAINER_MAXIE_MT_CHIMNEY, sStadiumMaxie, sStadiumVariantRevealPro, sStadiumMidBattle),
+    REACTIONS(TRAINER_MAXIE_MOSSDEEP, sStadiumMaxie, sStadiumVariantRevealPro, sStadiumMidBattle),
+};
+#undef REACTIONS
+
+static const struct StadiumTrainerReactions *GetStadiumTrainerReactions(void)
+{
+    u16 trainerId = gTrainerBattleOpponent_A;
+    u8 i;
+
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER) || !StadiumPresentationEnabled())
+        return NULL;
+
+    // Gym rematches are four contiguous IDs per leader (see opponents.h).
+    if (trainerId >= TRAINER_ROXANNE_2 && trainerId <= TRAINER_JUAN_5)
+        trainerId = TRAINER_ROXANNE_1 + (trainerId - TRAINER_ROXANNE_2) / 4;
+    if (trainerId >= TRAINER_WALLY_VR_2 && trainerId <= TRAINER_WALLY_VR_5)
+        trainerId = TRAINER_WALLY_VR_1;
+
+    switch (trainerId)
+    {
+    case TRAINER_BRENDAN_ROUTE_103_MUDKIP:
+    case TRAINER_BRENDAN_ROUTE_110_MUDKIP:
+    case TRAINER_BRENDAN_ROUTE_119_MUDKIP:
+    case TRAINER_BRENDAN_ROUTE_103_TREECKO:
+    case TRAINER_BRENDAN_ROUTE_110_TREECKO:
+    case TRAINER_BRENDAN_ROUTE_119_TREECKO:
+    case TRAINER_BRENDAN_ROUTE_103_TORCHIC:
+    case TRAINER_BRENDAN_ROUTE_110_TORCHIC:
+    case TRAINER_BRENDAN_ROUTE_119_TORCHIC:
+    case TRAINER_BRENDAN_RUSTBORO_TREECKO:
+    case TRAINER_BRENDAN_RUSTBORO_MUDKIP:
+    case TRAINER_BRENDAN_RUSTBORO_TORCHIC:
+    case TRAINER_BRENDAN_LILYCOVE_MUDKIP:
+    case TRAINER_BRENDAN_LILYCOVE_TREECKO:
+    case TRAINER_BRENDAN_LILYCOVE_TORCHIC:
+        trainerId = TRAINER_BRENDAN_ROUTE_103_MUDKIP;
+        break;
+    case TRAINER_MAY_ROUTE_103_MUDKIP:
+    case TRAINER_MAY_ROUTE_110_MUDKIP:
+    case TRAINER_MAY_ROUTE_119_MUDKIP:
+    case TRAINER_MAY_ROUTE_103_TREECKO:
+    case TRAINER_MAY_ROUTE_110_TREECKO:
+    case TRAINER_MAY_ROUTE_119_TREECKO:
+    case TRAINER_MAY_ROUTE_103_TORCHIC:
+    case TRAINER_MAY_ROUTE_110_TORCHIC:
+    case TRAINER_MAY_ROUTE_119_TORCHIC:
+    case TRAINER_MAY_RUSTBORO_MUDKIP:
+    case TRAINER_MAY_RUSTBORO_TREECKO:
+    case TRAINER_MAY_RUSTBORO_TORCHIC:
+    case TRAINER_MAY_LILYCOVE_MUDKIP:
+    case TRAINER_MAY_LILYCOVE_TREECKO:
+    case TRAINER_MAY_LILYCOVE_TORCHIC:
+        trainerId = TRAINER_MAY_ROUTE_103_MUDKIP;
+        break;
+    }
+
+    for (i = 0; i < ARRAY_COUNT(sStadiumTrainerReactions); i++)
+    {
+        if (sStadiumTrainerReactions[i].trainerId == trainerId)
+            return &sStadiumTrainerReactions[i];
+    }
+    return NULL;
+}
+
+bool8 TryStadiumTrainerReaction(u8 reaction)
+{
+    const struct StadiumTrainerReactions *trainer;
+    u16 turnTag = (u16)(gBattleResults.battleTurnCounter + 1);
+
+    if (reaction >= STADIUM_REACTION_COUNT || (gBattleStruct->stadiumReactionMask & (1 << reaction)))
+        return FALSE;
+
+    if (reaction != STADIUM_REACTION_INTRO && gBattleStruct->stadiumReactionTurn == turnTag)
+        return FALSE;
+
+    trainer = GetStadiumTrainerReactions();
+    if (trainer == NULL || trainer->lines[reaction] == NULL)
+        return FALSE;
+
+    gBattleStruct->stadiumReactionMask |= 1 << reaction;
+    gBattleStruct->stadiumReaction = reaction;
+    if (reaction != STADIUM_REACTION_INTRO)
+        gBattleStruct->stadiumReactionTurn = turnTag;
+    return TRUE;
+}
 
 static const u8 sText_Trainer1LoseText[] = _("{B_TRAINER1_LOSE_TEXT}");
 static const u8 sText_PkmnGainedEXP[] = _("{B_BUFF1} gained{B_BUFF2}\n{B_BUFF3} EXP. Points!\p");
@@ -889,6 +1057,13 @@ const u8 *const gBattleStringsTable[BATTLESTRINGS_COUNT - BATTLESTRINGS_TABLE_ST
     [STRINGID_TRAINER2WINTEXT - BATTLESTRINGS_TABLE_START] = sText_Trainer2WinText,
     [STRINGID_TOXICSPIKESSCATTERED - BATTLESTRINGS_TABLE_START] = sText_ToxicSpikesScattered,
     [STRINGID_TOXICSPIKESABSORBED - BATTLESTRINGS_TABLE_START] = sText_ToxicSpikesAbsorbed,
+    [STRINGID_STADIUM_REACTION - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
+    [STRINGID_ITEMSPROHIBITEDINOFFICIALMATCHES - BATTLESTRINGS_TABLE_START] = sText_ItemsProhibitedInOfficialMatches,
+    [STRINGID_STADIUM_POSTBATTLE_HEAL - BATTLESTRINGS_TABLE_START] = sText_StadiumPostBattleHeal,
+    [STRINGID_STADIUM_BOND_BEAT - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
+    [STRINGID_STADIUM_MVP_SPOTLIGHT - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
+    [STRINGID_STADIUM_WILD_DEFIANCE - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
+    [STRINGID_STADIUM_HEROIC_CATCH - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
 };
 
 const u16 gMissStringIds[] =
@@ -1966,6 +2141,51 @@ static const struct BattleWindowText *const sBattleTextOnWindowsInfo[] =
 
 static const u8 sRecordedBattleTextSpeeds[] = {8, 4, 1, 0};
 
+static const u8 *GetStadiumBossThemeName(u16 trainerId)
+{
+    static const u8 sThemeRock[] = _("ROCK");
+    static const u8 sThemeFighting[] = _("FIGHTING");
+    static const u8 sThemeElectric[] = _("ELECTRIC");
+    static const u8 sThemeFire[] = _("FIRE");
+    static const u8 sThemeNormal[] = _("NORMAL");
+    static const u8 sThemeFlying[] = _("FLYING");
+    static const u8 sThemePsychic[] = _("PSYCHIC");
+    static const u8 sThemeWater[] = _("WATER");
+    static const u8 sThemeDark[] = _("DARK");
+    static const u8 sThemeGhost[] = _("GHOST");
+    static const u8 sThemeIce[] = _("ICE");
+    static const u8 sThemeDragon[] = _("DRAGON");
+    static const u8 sThemeChampion[] = _("CHAMPION");
+    static const u8 sThemeAqua[] = _("AQUA");
+    static const u8 sThemeMagma[] = _("MAGMA");
+    static const u8 sThemeRival[] = _("RIVAL");
+
+    if (trainerId >= TRAINER_ROXANNE_2 && trainerId <= TRAINER_JUAN_5)
+        trainerId = TRAINER_ROXANNE_1 + (trainerId - TRAINER_ROXANNE_2) / 4;
+
+    switch (trainerId)
+    {
+    case TRAINER_ROXANNE_1: return sThemeRock;
+    case TRAINER_BRAWLY_1: return sThemeFighting;
+    case TRAINER_WATTSON_1: return sThemeElectric;
+    case TRAINER_FLANNERY_1: return sThemeFire;
+    case TRAINER_NORMAN_1: return sThemeNormal;
+    case TRAINER_WINONA_1: return sThemeFlying;
+    case TRAINER_TATE_AND_LIZA_1: return sThemePsychic;
+    case TRAINER_JUAN_1: return sThemeWater;
+    case TRAINER_SIDNEY: return sThemeDark;
+    case TRAINER_PHOEBE: return sThemeGhost;
+    case TRAINER_GLACIA: return sThemeIce;
+    case TRAINER_DRAKE: return sThemeDragon;
+    case TRAINER_WALLACE: return sThemeChampion;
+    case TRAINER_ARCHIE: return sThemeAqua;
+    case TRAINER_MAXIE_MAGMA_HIDEOUT:
+    case TRAINER_MAXIE_MT_CHIMNEY:
+    case TRAINER_MAXIE_MOSSDEEP: return sThemeMagma;
+    default: return sThemeRival;
+    }
+}
+
 void BufferStringBattle(u16 stringID)
 {
     s32 i;
@@ -2025,6 +2245,12 @@ void BufferStringBattle(u16 stringID)
                     stringPtr = sText_TwoTrainersWantToBattle;
                 else if (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS)
                     stringPtr = sText_TwoTrainersWantToBattle;
+                else if (IsStadiumBossBattle())
+                {
+                    ConvertIntToDecimalStringN(gBattleTextBuff1, StadiumCountOpponentMons(), STR_CONV_MODE_LEFT_ALIGN, 1);
+                    StringCopy(gBattleTextBuff2, GetStadiumBossThemeName(gTrainerBattleOpponent_A));
+                    stringPtr = sText_BossChallengesYou;
+                }
                 else
                     stringPtr = sText_Trainer1WantsToBattle;
             }
@@ -2037,6 +2263,10 @@ void BufferStringBattle(u16 stringID)
                 stringPtr = sText_TwoWildPkmnAppeared;
             else if (gBattleTypeFlags & BATTLE_TYPE_WALLY_TUTORIAL)
                 stringPtr = sText_WildPkmnAppearedPause;
+            else if (IsLineageVariantSpecies(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES)))
+                stringPtr = sText_RareLineageAppeared;
+            else if (GetMonLineageType(&gEnemyParty[0]) != TYPE_NONE)
+                stringPtr = sText_SparkedWildAppeared;
             else
                 stringPtr = sText_WildPkmnAppeared;
         }
@@ -2161,6 +2391,64 @@ void BufferStringBattle(u16 stringID)
                 }
             }
         }
+        break;
+    case STRINGID_STADIUM_REACTION:
+    {
+        const struct StadiumTrainerReactions *trainer = GetStadiumTrainerReactions();
+        u8 reaction = gBattleStruct->stadiumReaction;
+
+        stringPtr = sStadiumEmpty;
+        if (trainer != NULL && reaction < STADIUM_REACTION_COUNT && trainer->lines[reaction] != NULL)
+            stringPtr = trainer->lines[reaction];
+        break;
+    }
+    case STRINGID_STADIUM_BOND_BEAT:
+        if (IsLineageVariantSpecies(gBattleMons[gBattleScripting.battler].species))
+        {
+            stringPtr = sText_StadiumBondVariant;
+        }
+        else
+        {
+            switch ((gBattleResults.battleTurnCounter + gBattleScripting.battler) % 3)
+            {
+            case 0:
+                stringPtr = sText_StadiumBondRefuse;
+                break;
+            case 1:
+                stringPtr = sText_StadiumBondBrace;
+                break;
+            default:
+                stringPtr = sText_StadiumBondPush;
+                break;
+            }
+        }
+        break;
+    case STRINGID_STADIUM_MVP_SPOTLIGHT:
+        GetMonData(&gPlayerParty[gBattleStruct->stadiumMvpPartyId], MON_DATA_NICKNAME, gBattleTextBuff1);
+        StringGet_Nickname(gBattleTextBuff1);
+        if (gBattleStruct->stadiumMvpFlags & (1 << 1))
+            stringPtr = sText_StadiumMvpClutch;
+        else if (gBattleStruct->stadiumMvpFlags & (1 << 2))
+            stringPtr = sText_StadiumMvpVariant;
+        else
+            stringPtr = sText_StadiumMvpSpotlight;
+        break;
+    case STRINGID_STADIUM_WILD_DEFIANCE:
+        if (IsLineageVariantSpecies(gBattleMons[gActiveBattler].species)
+         || GetMonLineageType(&gEnemyParty[gBattlerPartyIndexes[gActiveBattler]]) != TYPE_NONE)
+            stringPtr = sText_WildDefianceSpark;
+        else
+            stringPtr = sText_WildDefianceFierce;
+        break;
+    case STRINGID_STADIUM_HEROIC_CATCH:
+        GetMonData(&gEnemyParty[0], MON_DATA_NICKNAME, gBattleTextBuff1);
+        StringGet_Nickname(gBattleTextBuff1);
+        if (gBattleStruct->stadiumHeroicCatch == 2)
+            stringPtr = sText_HeroicCatchVariant;
+        else if (gBattleStruct->stadiumHeroicCatch == 1)
+            stringPtr = sText_HeroicCatchSpark;
+        else
+            stringPtr = sText_HeroicCatchClutch;
         break;
     case STRINGID_USEDMOVE: // Pokémon used a move msg
         ChooseMoveUsedParticle(gBattleTextBuff1); // buff1 doesn't appear in the string, leftover from japanese move names

@@ -202,5 +202,11 @@ Route117_Text_RouteSignMauville:
 
 Route117_Text_DayCareSign:
 	.string "POKéMON DAY CARE\n"
-	.string "“Let us raise your POKéMON.”$"
+	.string "“Let us raise your POKéMON.”\p"
+	.string "4 Archetypes: BEAST, BIPED,\n"
+	.string "AQUA and SKY SHELL.\p"
+	.string "20% of wild POKéMON carry biome\n"
+	.string "sparks; 5% rare cameos roam too!\p"
+	.string "Match a spark in breeding to\n"
+	.string "unlock Tier 1 & Tier 2 variants.$"
 

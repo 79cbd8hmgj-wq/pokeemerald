@@ -21,6 +21,7 @@
 #include "money.h"
 #include "bg.h"
 #include "string_util.h"
+#include "script_pokemon_util.h"
 #include "pokemon_icon.h"
 #include "m4a.h"
 #include "mail.h"
@@ -1747,6 +1748,189 @@ static void Cmd_adjustnormaldamage2(void)
     gBattlescriptCurrInstr++;
 }
 
+static bool8 IsStadiumDirectHit(void)
+{
+    return StadiumPresentationEnabled()
+        && gCurrentTurnActionNumber < gBattlersCount
+        && (gHitMarker & HITMARKER_ATTACKSTRING_PRINTED)
+        && gCurrentMove != MOVE_NONE && gCurrentMove < MOVES_COUNT
+        && !(gHitMarker & HITMARKER_PASSIVE_HP_UPDATE)
+        && !(gMoveResultFlags & MOVE_RESULT_NO_EFFECT)
+        && gBattlerAttacker != gBattlerTarget
+        && gBattleMoveDamage > 0
+        && gBattleMons[gBattlerTarget].hp != 0
+        && (!(gBattleMons[gBattlerTarget].status2 & STATUS2_SUBSTITUTE)
+            || gDisableStructs[gBattlerTarget].substituteHP == 0);
+}
+
+static bool8 IsStadiumSignatureMove(void)
+{
+    switch (gCurrentMove)
+    {
+    case MOVE_LEAF_BLADE:
+    case MOVE_BLAZE_KICK:
+    case MOVE_MUDDY_WATER:
+    case MOVE_METEOR_MASH:
+    case MOVE_PSYCHO_BOOST:
+    case MOVE_DOOM_DESIRE:
+        return TRUE;
+    default:
+        return FALSE;
+    }
+}
+
+static u16 GetStadiumPinchBGM(u16 trainerId)
+{
+    switch (trainerId)
+    {
+    case TRAINER_WALLACE:
+        return MUS_VS_RAYQUAZA;
+    case TRAINER_SIDNEY:
+    case TRAINER_PHOEBE:
+    case TRAINER_GLACIA:
+    case TRAINER_DRAKE:
+    case TRAINER_ARCHIE:
+    case TRAINER_MAXIE_MAGMA_HIDEOUT:
+    case TRAINER_MAXIE_MT_CHIMNEY:
+    case TRAINER_MAXIE_MOSSDEEP:
+        return MUS_VS_CHAMPION;
+    default:
+        return MUS_VS_FRONTIER_BRAIN;
+    }
+}
+
+static bool8 IsQuadResistMove(u16 move, u8 battlerTarget)
+{
+    u8 moveType = gBattleMoves[move].type;
+    u8 type1 = gBattleMons[battlerTarget].types[0];
+    u8 type2 = gBattleMons[battlerTarget].types[1];
+    u8 notVeryCount = 0;
+    s32 i = 0;
+
+    if (type1 == type2)
+        return FALSE;
+
+    while (TYPE_EFFECT_ATK_TYPE(i) != TYPE_ENDTABLE)
+    {
+        if (TYPE_EFFECT_ATK_TYPE(i) == TYPE_FORESIGHT)
+            break;
+        if (TYPE_EFFECT_ATK_TYPE(i) == moveType)
+        {
+            u8 defType = TYPE_EFFECT_DEF_TYPE(i);
+            u8 mult = TYPE_EFFECT_MULTIPLIER(i);
+
+            if (defType == type1 || defType == type2)
+            {
+                if (mult == TYPE_MUL_SUPER_EFFECTIVE || mult == TYPE_MUL_NO_EFFECT)
+                    return FALSE;
+                if (mult == TYPE_MUL_NOT_EFFECTIVE)
+                    notVeryCount++;
+            }
+        }
+        i += 3;
+    }
+    return notVeryCount >= 2;
+}
+
+static void PlayStadiumSignatureStinger(u16 move)
+{
+    if (!StadiumPresentationEnabled() || (gHitMarker & HITMARKER_NO_ANIMATIONS))
+        return;
+
+    switch (move)
+    {
+    case MOVE_U_TURN:
+    case MOVE_TOXIC_SPIKES:
+    case MOVE_DRAGON_DANCE:
+    case MOVE_DESTINY_BOND:
+        PlaySE(SE_RG_CARD_FLIP);
+        break;
+    case MOVE_OVERHEAT:
+    case MOVE_FIRE_BLAST:
+    case MOVE_FLAMETHROWER:
+        PlaySE(SE_M_FLAME_WHEEL);
+        break;
+    case MOVE_WATER_SPOUT:
+    case MOVE_HYDRO_PUMP:
+        PlaySE(SE_M_BUBBLE_BEAM);
+        break;
+    case MOVE_SHOCK_WAVE:
+    case MOVE_THUNDERBOLT:
+        PlaySE(SE_M_THUNDERBOLT);
+        break;
+    case MOVE_SKY_UPPERCUT:
+    case MOVE_BRICK_BREAK:
+    case MOVE_HI_JUMP_KICK:
+    case MOVE_ARM_THRUST:
+        PlaySE(SE_M_BRICK_BREAK);
+        break;
+    case MOVE_EARTHQUAKE:
+    case MOVE_ROCK_TOMB:
+    case MOVE_ROCK_SLIDE:
+        PlaySE(SE_M_EARTHQUAKE);
+        break;
+    case MOVE_LEAF_BLADE:
+    case MOVE_BLAZE_KICK:
+    case MOVE_MUDDY_WATER:
+    case MOVE_METEOR_MASH:
+    case MOVE_PSYCHO_BOOST:
+    case MOVE_X_SCISSOR:
+    case MOVE_DRAGON_PULSE:
+    case MOVE_SHADOW_CLAW:
+    case MOVE_ICICLE_CRASH:
+    case MOVE_DRAGON_CLAW:
+    case MOVE_OUTRAGE:
+    case MOVE_PSYCHIC:
+    case MOVE_SHADOW_BALL:
+    case MOVE_FACADE:
+    case MOVE_ICE_BEAM:
+    case MOVE_SHEER_COLD:
+    case MOVE_CRUNCH:
+    case MOVE_SLUDGE_BOMB:
+        PlaySE(SE_SUCCESS);
+        break;
+    }
+}
+
+static bool8 QueueStadiumReaction(u8 reaction)
+{
+    // A reaction must never overflow the existing script stack.
+    if (gBattleResources->battleScriptsStack->size >= ARRAY_COUNT(gBattleResources->battleScriptsStack->ptr)
+     || !TryStadiumTrainerReaction(reaction))
+        return FALSE;
+
+    gBattleStruct->stadiumSavedMessageDisplay = gBattleCommunication[MSG_DISPLAY];
+    BattleScriptPushCursor();
+    if ((reaction == STADIUM_REACTION_VARIANT_REVEAL
+      || reaction == STADIUM_REACTION_MID_BATTLE
+      || reaction == STADIUM_REACTION_LAST_MON)
+     && gBattleMons[GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)].hp == 0)
+        gBattlescriptCurrInstr = BattleScript_StadiumReactionCutIn;
+    else
+        gBattlescriptCurrInstr = BattleScript_StadiumReaction;
+    return TRUE;
+}
+
+static bool8 TryQueueStadiumBondBeat(u8 battler)
+{
+    u16 turnTag = (u16)(gBattleResults.battleTurnCounter + 1);
+
+    if (gBattleResources->battleScriptsStack->size >= ARRAY_COUNT(gBattleResources->battleScriptsStack->ptr)
+     || !IsStadiumBossBattle()
+     || gBattleStruct->stadiumBondBeatShown
+     || GetBattlerSide(battler) != B_SIDE_PLAYER
+     || gBattleStruct->stadiumReactionTurn == turnTag)
+        return FALSE;
+
+    gBattleStruct->stadiumBondBeatShown = TRUE;
+    gBattleStruct->stadiumReactionTurn = turnTag;
+    gBattleScripting.battler = battler;
+    gBattleStruct->stadiumSavedMessageDisplay = gBattleCommunication[MSG_DISPLAY];
+    BattleScriptPushCursor();
+    gBattlescriptCurrInstr = BattleScript_StadiumBondBeat;
+    return TRUE;
+}
+
 static void Cmd_attackanimation(void)
 {
     if (gBattleControllerExecFlags)
@@ -1792,6 +1976,7 @@ static void Cmd_attackanimation(void)
             }
 
             BtlController_EmitMoveAnimation(B_COMM_TO_CONTROLLER, gCurrentMove, gBattleScripting.animTurn, gBattleMovePower, gBattleMoveDamage, gBattleMons[gBattlerAttacker].friendship, &gDisableStructs[gBattlerAttacker], multihit);
+            PlayStadiumSignatureStinger(gCurrentMove);
             gBattleScripting.animTurn++;
             gBattleScripting.animTargetsHit++;
             MarkBattlerForControllerExec(gBattlerAttacker);
@@ -1851,6 +2036,9 @@ static void Cmd_healthbarupdate(void)
 static void Cmd_datahpupdate(void)
 {
     u32 moveType;
+    bool8 directHit = FALSE;
+    bool8 opponentDamaged = FALSE;
+    u16 oldHp = 0;
 
     if (gBattleControllerExecFlags)
         return;
@@ -1899,6 +2087,9 @@ static void Cmd_datahpupdate(void)
         }
         else
         {
+            opponentDamaged = gBattleMoveDamage > 0 && GetBattlerSide(gActiveBattler) == B_SIDE_OPPONENT;
+            directHit = opponentDamaged && gBattlescriptCurrInstr[1] == BS_TARGET && IsStadiumDirectHit();
+            oldHp = gBattleMons[gActiveBattler].hp;
             gHitMarker &= ~HITMARKER_IGNORE_SUBSTITUTE;
             if (gBattleMoveDamage < 0)
             {
@@ -1990,6 +2181,50 @@ static void Cmd_datahpupdate(void)
             gSpecialStatuses[gActiveBattler].shellBellDmg = IGNORE_SHELL_BELL;
     }
     gBattlescriptCurrInstr += 2;
+
+    if (opponentDamaged && gBattleMons[gActiveBattler].hp != 0)
+    {
+        if (directHit && gCritMultiplier == 2 && (gMoveResultFlags & MOVE_RESULT_SUPER_EFFECTIVE)
+         && QueueStadiumReaction(STADIUM_REACTION_BIG_HIT))
+            return;
+
+        if ((StadiumCountOpponentMons() == 1 || gBattlerPartyIndexes[gActiveBattler] == StadiumCountTotalOpponentMons() - 1)
+         && oldHp * 2 > gBattleMons[gActiveBattler].maxHP
+         && gBattleMons[gActiveBattler].hp * 2 <= gBattleMons[gActiveBattler].maxHP
+         && QueueStadiumReaction(STADIUM_REACTION_MID_BATTLE))
+            return;
+
+        if (oldHp * 4 > gBattleMons[gActiveBattler].maxHP
+         && gBattleMons[gActiveBattler].hp * 4 <= gBattleMons[gActiveBattler].maxHP)
+        {
+            if (QueueStadiumReaction(STADIUM_REACTION_LOW_HP))
+                return;
+
+            if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+             && StadiumPresentationEnabled()
+             && !gBattleStruct->stadiumWildDefianceShown
+             && gBattleResources->battleScriptsStack->size < ARRAY_COUNT(gBattleResources->battleScriptsStack->ptr)
+             && (IsLineageVariantSpecies(gBattleMons[gActiveBattler].species)
+              || GetMonLineageType(&gEnemyParty[gBattlerPartyIndexes[gActiveBattler]]) != TYPE_NONE
+              || gSpeciesInfo[gBattleMons[gActiveBattler].species].catchRate <= 75))
+            {
+                gBattleStruct->stadiumWildDefianceShown = TRUE;
+                gBattleStruct->stadiumSavedMessageDisplay = gBattleCommunication[MSG_DISPLAY];
+                BattleScriptPushCursor();
+                gBattlescriptCurrInstr = BattleScript_StadiumWildDefiance;
+                return;
+            }
+        }
+    }
+    else if (directHit && GetBattlerSide(gActiveBattler) == B_SIDE_PLAYER
+          && oldHp > 0 && gBattleMons[gActiveBattler].hp > 0
+          && gBattleMons[gActiveBattler].hp * 10 <= gBattleMons[gActiveBattler].maxHP
+          && GetBattlerSide(gBattlerAttacker) == B_SIDE_OPPONENT
+          && IsStadiumBossBattle())
+    {
+        if (!TryQueueStadiumBondBeat(gActiveBattler))
+            QueueStadiumReaction(STADIUM_REACTION_MOMENTUM);
+    }
 }
 
 static void Cmd_critmessage(void)
@@ -2011,6 +2246,27 @@ static void Cmd_effectivenesssound(void)
         return;
 
     gActiveBattler = gBattlerTarget;
+
+    if (IsStadiumDirectHit())
+    {
+        u16 sound = 0;
+
+        if ((gMoveResultFlags & MOVE_RESULT_ONE_HIT_KO)
+         || (gBattleMons[gBattlerTarget].hp == gBattleMons[gBattlerTarget].maxHP
+          && gBattleMoveDamage >= gBattleMons[gBattlerTarget].hp))
+            sound = SE_BANG;
+        else if (gCritMultiplier == 2)
+            sound = (gMoveResultFlags & MOVE_RESULT_SUPER_EFFECTIVE) ? SE_SUPER_EFFECTIVE : SE_M_COMET_PUNCH;
+
+        if (sound != 0)
+        {
+            BtlController_EmitPlaySE(B_COMM_TO_CONTROLLER, sound);
+            MarkBattlerForControllerExec(gActiveBattler);
+            gBattlescriptCurrInstr++;
+            return;
+        }
+    }
+
     if (!(gMoveResultFlags & MOVE_RESULT_MISSED))
     {
         switch (gMoveResultFlags & (u8)(~MOVE_RESULT_MISSED))
@@ -2139,6 +2395,15 @@ static void Cmd_resultmessage(void)
         PrepareStringBattle(stringId, gBattlerAttacker);
 
     gBattlescriptCurrInstr++;
+
+    if (IsStadiumBossBattle()
+     && GetBattlerSide(gBattlerAttacker) == B_SIDE_OPPONENT
+     && GetBattlerSide(gBattlerTarget) == B_SIDE_PLAYER)
+    {
+        if ((gMoveResultFlags & MOVE_RESULT_DOESNT_AFFECT_FOE)
+         || ((gMoveResultFlags & MOVE_RESULT_NOT_VERY_EFFECTIVE) && IsQuadResistMove(gCurrentMove, gBattlerTarget)))
+            QueueStadiumReaction(STADIUM_REACTION_WALL_RESIST);
+    }
 }
 
 static void Cmd_printstring(void)
@@ -2146,6 +2411,70 @@ static void Cmd_printstring(void)
     if (gBattleControllerExecFlags == 0)
     {
         u16 var = T2_READ_16(gBattlescriptCurrInstr + 1);
+
+        if (var == STRINGID_SWITCHINMON
+         && GetBattlerSide(gBattleScripting.battler) == B_SIDE_OPPONENT
+         && StadiumPresentationEnabled() && (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+         && StadiumCountOpponentMons() == 1
+         && QueueStadiumReaction(STADIUM_REACTION_LAST_MON))
+            return;
+
+        if (var == STRINGID_SWITCHINMON
+         && GetBattlerSide(gBattleScripting.battler) == B_SIDE_PLAYER
+         && IsStadiumBossBattle()
+         && IsLineageVariantSpecies(gBattleMons[gBattleScripting.battler].species)
+         && QueueStadiumReaction(STADIUM_REACTION_VARIANT_REVEAL))
+        {
+            PlaySE(SE_SHINY);
+            return;
+        }
+
+        if ((var == STRINGID_TOXICSPIKESSCATTERED || (gCurrentMove == MOVE_U_TURN && var == STRINGID_SWITCHINMON))
+         && GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER
+         && IsStadiumBossBattle()
+         && QueueStadiumReaction(STADIUM_REACTION_MOMENTUM))
+            return;
+
+        if ((var == STRINGID_PKMNHEALEDCONFUSION || var == STRINGID_PKMNWOKEUP)
+         && GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER
+         && TryQueueStadiumBondBeat(gBattlerAttacker))
+            return;
+
+        if ((var == STRINGID_ATTACKERFAINTED && GetBattlerSide(gBattlerAttacker) == B_SIDE_OPPONENT)
+         || (var == STRINGID_TARGETFAINTED && GetBattlerSide(gBattlerTarget) == B_SIDE_OPPONENT))
+        {
+            if (IsStadiumBossBattle())
+            {
+                u8 mvpBattler = (GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER) ? gBattlerAttacker : GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+                gBattleStruct->stadiumMvpPartyId = gBattlerPartyIndexes[mvpBattler];
+                gBattleStruct->stadiumMvpFlags = (1 << 0);
+                if (gBattleMons[mvpBattler].hp > 0 && gBattleMons[mvpBattler].hp * 4 <= gBattleMons[mvpBattler].maxHP)
+                    gBattleStruct->stadiumMvpFlags |= (1 << 1);
+                if (IsLineageVariantSpecies(gBattleMons[mvpBattler].species))
+                    gBattleStruct->stadiumMvpFlags |= (1 << 2);
+            }
+
+            // Doubles can reach the last remaining foe without a replacement send-out.
+            if ((gBattleTypeFlags & BATTLE_TYPE_DOUBLE) && StadiumPresentationEnabled()
+             && (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumCountOpponentMons() == 1
+             && QueueStadiumReaction(STADIUM_REACTION_LAST_MON))
+                return;
+
+            if (gBattleResults.opponentFaintCounter == 1 && QueueStadiumReaction(STADIUM_REACTION_BIG_HIT))
+                return;
+
+            if (StadiumCountTotalOpponentMons() >= 4 && StadiumCountOpponentMons() == 2
+             && QueueStadiumReaction(STADIUM_REACTION_MID_BATTLE))
+                return;
+
+            if (StadiumCountOpponentMons() == 0)
+            {
+                u8 mvpBattler = (GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER) ? gBattlerAttacker : GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+                if (TryQueueStadiumBondBeat(mvpBattler))
+                    return;
+            }
+        }
+
         PrepareStringBattle(var, gBattlerAttacker);
         gBattlescriptCurrInstr += 3;
         gBattleCommunication[MSG_DISPLAY] = 1;
@@ -2174,6 +2503,11 @@ static void Cmd_waitmessage(void)
         else
         {
             u16 toWait = T2_READ_16(gBattlescriptCurrInstr + 1);
+            if (toWait == B_WAIT_TIME_RESULT && !StadiumPresentationEnabled())
+                toWait = B_WAIT_TIME_LONG;
+            else if (toWait == B_WAIT_TIME_LONG && StadiumPresentationEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+                  && (gBattleOutcome == B_OUTCOME_WON || gBattleOutcome == B_OUTCOME_RAN))
+                toWait = 24;
             if (++gPauseCounterBattle >= toWait)
             {
                 gPauseCounterBattle = 0;
@@ -3412,6 +3746,37 @@ static void Cmd_getexp(void)
                         i = STRINGID_EMPTYSTRING4;
                     }
 
+                    {
+                        struct Pokemon *mon = &gPlayerParty[gBattleStruct->expGetterMonId];
+                        u8 monLevel = GetMonData(mon, MON_DATA_LEVEL);
+                        u8 levelCap = GetStadiumLevelCap();
+
+                        if (monLevel >= levelCap)
+                        {
+                            gBattleMoveDamage = 0;
+                        }
+                        else if (levelCap < MAX_LEVEL)
+                        {
+                            u8 growthRate = gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES)].growthRate;
+                            u32 capExp = gExperienceTables[growthRate][levelCap];
+                            u32 curExp = GetMonData(mon, MON_DATA_EXP);
+
+                            if (curExp >= capExp)
+                                gBattleMoveDamage = 0;
+                            else if (curExp + (u32)gBattleMoveDamage > capExp)
+                                gBattleMoveDamage = capExp - curExp;
+                        }
+
+                        MonGainEVs(mon, gBattleMons[gBattlerFainted].species);
+                    }
+
+                    if (gBattleMoveDamage == 0)
+                    {
+                        gBattleStruct->sentInPokes >>= 1;
+                        gBattleScripting.getexpState = 5;
+                        break;
+                    }
+
                     // get exp getter battler
                     if (gBattleTypeFlags & BATTLE_TYPE_DOUBLE)
                     {
@@ -3433,7 +3798,6 @@ static void Cmd_getexp(void)
                     PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff3, 5, gBattleMoveDamage);
 
                     PrepareStringBattle(STRINGID_PKMNGAINEDEXP, gBattleStruct->expGetterBattlerId);
-                    MonGainEVs(&gPlayerParty[gBattleStruct->expGetterMonId], gBattleMons[gBattlerFainted].species);
                 }
                 gBattleStruct->sentInPokes >>= 1;
                 gBattleScripting.getexpState++;
@@ -3932,6 +4296,8 @@ static void Cmd_pause(void)
     if (gBattleControllerExecFlags == 0)
     {
         u16 value = T2_READ_16(gBattlescriptCurrInstr + 1);
+        if (value == B_WAIT_TIME_BRIEF && !StadiumPresentationEnabled())
+            value = B_WAIT_TIME_SHORT;
         if (++gPauseCounterBattle >= value)
         {
             gPauseCounterBattle = 0;
@@ -3960,6 +4326,8 @@ static void Cmd_healthbar_update(void)
 
 static void Cmd_return(void)
 {
+    if (gBattlescriptCurrInstr == BattleScript_StadiumReactionReturn)
+        gBattleCommunication[MSG_DISPLAY] = gBattleStruct->stadiumSavedMessageDisplay;
     BattleScriptPop();
 }
 
@@ -4703,6 +5071,20 @@ static void Cmd_switchinanim(void)
         HandleSetPokedexFlag(SpeciesToNationalPokedexNum(gBattleMons[gActiveBattler].species), FLAG_SET_SEEN, gBattleMons[gActiveBattler].personality);
 
     gAbsentBattlerFlags &= ~(gBitTable[gActiveBattler]);
+    gBattleStruct->stadiumArenaMoodFrames = 0;
+
+    if (GetBattlerSide(gActiveBattler) == B_SIDE_OPPONENT
+     && (gBattleTypeFlags & BATTLE_TYPE_TRAINER) && StadiumPresentationEnabled()
+     && !gBattleStruct->stadiumLastMonSound && StadiumCountOpponentMons() == 1)
+    {
+        PlaySE(SE_PIN);
+        gBattleStruct->stadiumLastMonSound = TRUE;
+        if (IsStadiumBossBattle() && !gBattleStruct->stadiumPinchBgmPlayed)
+        {
+            gBattleStruct->stadiumPinchBgmPlayed = TRUE;
+            PlayBGM(GetStadiumPinchBGM(gTrainerBattleOpponent_A));
+        }
+    }
 
     BtlController_EmitSwitchInAnim(B_COMM_TO_CONTROLLER, gBattlerPartyIndexes[gActiveBattler], gBattlescriptCurrInstr[2]);
     MarkBattlerForControllerExec(gActiveBattler);
@@ -5622,6 +6004,33 @@ static void Cmd_yesnoboxstoplearningmove(void)
 static void Cmd_hitanimation(void)
 {
     gActiveBattler = GetBattlerForBattleScript(gBattlescriptCurrInstr[1]);
+
+    // Hold this script instruction only; damage calculations and animation tasks are untouched.
+    // The move animation has completed, and the normal hit animation / HP drain follow.
+    if (gBattleStruct->stadiumImpactFrames != 0)
+    {
+        if (--gBattleStruct->stadiumImpactFrames != 0)
+            return;
+        gBattleStruct->stadiumImpactDarken = FALSE;
+    }
+    else if (gBattlescriptCurrInstr[1] == BS_TARGET && IsStadiumDirectHit()
+          && !(gHitMarker & HITMARKER_NO_ANIMATIONS))
+    {
+        bool8 heavy = gBattleMoves[gCurrentMove].power >= 100 || IsStadiumSignatureMove();
+        bool8 critical = gCritMultiplier == 2;
+        bool8 effective = (gMoveResultFlags & MOVE_RESULT_SUPER_EFFECTIVE) != 0;
+
+        if (heavy || critical || effective)
+        {
+            if (gBattleControllerExecFlags != 0)
+                return;
+
+            gBattleStruct->stadiumImpactFrames = heavy || critical ? 6 : 4;
+            gBattleStruct->stadiumImpactStrength = heavy || effective ? 3 : 2;
+            gBattleStruct->stadiumImpactDarken = heavy;
+            return;
+        }
+    }
 
     if (gMoveResultFlags & MOVE_RESULT_NO_EFFECT)
     {
@@ -9851,6 +10260,31 @@ static void Cmd_pickup(void)
     }
 
     gBattlescriptCurrInstr++;
+    if (IsStadiumBossBattle() && !gBattleStruct->stadiumPostBattleHealed)
+    {
+        bool8 hasMvp = (gBattleStruct->stadiumMvpFlags & (1 << 0)) != 0;
+        bool8 doHeal = IsStadiumGymLeaderOrRivalTrainer(gTrainerBattleOpponent_A);
+
+        gBattleStruct->stadiumPostBattleHealed = TRUE;
+        if (doHeal)
+            HealPlayerParty();
+
+        if (hasMvp && doHeal)
+        {
+            BattleScriptPushCursor();
+            gBattlescriptCurrInstr = BattleScript_StadiumMvpAndHeal;
+        }
+        else if (hasMvp)
+        {
+            BattleScriptPushCursor();
+            gBattlescriptCurrInstr = BattleScript_StadiumMvpSpotlight;
+        }
+        else if (doHeal)
+        {
+            BattleScriptPushCursor();
+            gBattlescriptCurrInstr = BattleScript_StadiumPostBattleHeal;
+        }
+    }
 }
 
 static void Cmd_docastformchangeanimation(void)
@@ -10147,8 +10581,12 @@ static void Cmd_handleballthrow(void)
             }
         }
 
+        gBattleStruct->stadiumCritCapture = FALSE;
+
         if (odds > 254) // mon caught
         {
+            if (gLastUsedItem != ITEM_MASTER_BALL && (Random() % 4 == 0))
+                gBattleStruct->stadiumCritCapture = TRUE;
             BtlController_EmitBallThrowAnim(B_COMM_TO_CONTROLLER, BALL_3_SHAKES_SUCCESS);
             MarkBattlerForControllerExec(gActiveBattler);
             gBattlescriptCurrInstr = BattleScript_SuccessBallThrow;
@@ -10163,6 +10601,7 @@ static void Cmd_handleballthrow(void)
         else // mon may be caught, calculate shakes
         {
             u8 shakes;
+            u32 rawOdds = odds;
 
             odds = Sqrt(Sqrt(16711680 / odds));
             odds = 1048560 / odds;
@@ -10171,6 +10610,13 @@ static void Cmd_handleballthrow(void)
 
             if (gLastUsedItem == ITEM_MASTER_BALL)
                 shakes = BALL_3_SHAKES_SUCCESS; // why calculate the shakes before that check?
+
+            if (shakes == BALL_3_SHAKES_SUCCESS && gLastUsedItem != ITEM_MASTER_BALL
+             && (rawOdds > 120 || (gBattleMons[gBattlerTarget].hp * 4 <= gBattleMons[gBattlerTarget].maxHP && gBattleMons[gBattlerTarget].status1 != 0))
+             && (Random() % 4 == 0))
+            {
+                gBattleStruct->stadiumCritCapture = TRUE;
+            }
 
             BtlController_EmitBallThrowAnim(B_COMM_TO_CONTROLLER, shakes);
             MarkBattlerForControllerExec(gActiveBattler);
@@ -10197,18 +10643,21 @@ static void Cmd_handleballthrow(void)
 
 static void Cmd_givecaughtmon(void)
 {
-    if (GiveMonToPlayer(&gEnemyParty[gBattlerPartyIndexes[BATTLE_OPPOSITE(gBattlerAttacker)]]) != MON_GIVEN_TO_PARTY)
+    struct Pokemon *caughtMon = &gEnemyParty[gBattlerPartyIndexes[BATTLE_OPPOSITE(gBattlerAttacker)]];
+    u16 caughtSpecies = GetMonData(caughtMon, MON_DATA_SPECIES, NULL);
+
+    if (GiveMonToPlayer(caughtMon) != MON_GIVEN_TO_PARTY)
     {
         if (!ShouldShowBoxWasFullMessage())
         {
             gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_SENT_SOMEONES_PC;
             StringCopy(gStringVar1, GetBoxNamePtr(VarGet(VAR_PC_BOX_TO_SEND_MON)));
-            GetMonData(&gEnemyParty[gBattlerPartyIndexes[BATTLE_OPPOSITE(gBattlerAttacker)]], MON_DATA_NICKNAME, gStringVar2);
+            GetMonData(caughtMon, MON_DATA_NICKNAME, gStringVar2);
         }
         else
         {
             StringCopy(gStringVar1, GetBoxNamePtr(VarGet(VAR_PC_BOX_TO_SEND_MON))); // box the mon was sent to
-            GetMonData(&gEnemyParty[gBattlerPartyIndexes[BATTLE_OPPOSITE(gBattlerAttacker)]], MON_DATA_NICKNAME, gStringVar2);
+            GetMonData(caughtMon, MON_DATA_NICKNAME, gStringVar2);
             StringCopy(gStringVar3, GetBoxNamePtr(GetPCBoxToSendMon())); //box the mon was going to be sent to
             gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_SOMEONES_BOX_FULL;
         }
@@ -10218,11 +10667,28 @@ static void Cmd_givecaughtmon(void)
             gBattleCommunication[MULTISTRING_CHOOSER]++;
     }
 
-    gBattleResults.caughtMonSpecies = GetMonData(&gEnemyParty[gBattlerPartyIndexes[BATTLE_OPPOSITE(gBattlerAttacker)]], MON_DATA_SPECIES, NULL);
-    GetMonData(&gEnemyParty[gBattlerPartyIndexes[BATTLE_OPPOSITE(gBattlerAttacker)]], MON_DATA_NICKNAME, gBattleResults.caughtMonNick);
-    gBattleResults.caughtMonBall = GetMonData(&gEnemyParty[gBattlerPartyIndexes[BATTLE_OPPOSITE(gBattlerAttacker)]], MON_DATA_POKEBALL, NULL);
+    gBattleResults.caughtMonSpecies = caughtSpecies;
+    GetMonData(caughtMon, MON_DATA_NICKNAME, gBattleResults.caughtMonNick);
+    gBattleResults.caughtMonBall = GetMonData(caughtMon, MON_DATA_POKEBALL, NULL);
 
     gBattlescriptCurrInstr++;
+    if (StadiumPresentationEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_WALLY_TUTORIAL))
+    {
+        u8 catchType = 0;
+        if (IsLineageVariantSpecies(caughtSpecies))
+            catchType = 2;
+        else if (GetMonLineageType(caughtMon) != TYPE_NONE)
+            catchType = 1;
+        else if (GetMonData(caughtMon, MON_DATA_HP) * 4 <= GetMonData(caughtMon, MON_DATA_MAX_HP))
+            catchType = 3;
+
+        if (catchType != 0)
+        {
+            gBattleStruct->stadiumHeroicCatch = catchType;
+            BattleScriptPushCursor();
+            gBattlescriptCurrInstr = BattleScript_StadiumHeroicCatch;
+        }
+    }
 }
 
 static void Cmd_trysetcaughtmondexflags(void)

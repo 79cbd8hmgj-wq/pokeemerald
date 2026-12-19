@@ -1,6 +1,21 @@
 #ifndef GUARD_BATTLE_MESSAGE_H
 #define GUARD_BATTLE_MESSAGE_H
 
+enum
+{
+    STADIUM_REACTION_INTRO,
+    STADIUM_REACTION_LAST_MON,
+    STADIUM_REACTION_BIG_HIT,
+    STADIUM_REACTION_LOW_HP,
+    STADIUM_REACTION_VARIANT_REVEAL,
+    STADIUM_REACTION_MID_BATTLE,
+    STADIUM_REACTION_WALL_RESIST,
+    STADIUM_REACTION_MOMENTUM,
+    STADIUM_REACTION_COUNT,
+};
+
+bool8 TryStadiumTrainerReaction(u8 reaction);
+
 // This buffer can hold many different things. Some of the things it can hold
 // that have explicit sizes are listed below to ensure it can contain them.
 #define TEXT_BUFF_ARRAY_COUNT   max(16, \

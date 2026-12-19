@@ -1108,6 +1108,13 @@ bool8 IsStadiumBossBattle(void)
     return IsStadiumBossTrainer(gTrainerBattleOpponent_A);
 }
 
+bool8 IsOfficialDromeTournamentBattle(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
+        return FALSE;
+    return (VarGet(VAR_STADIUM_TOURNAMENT_BRACKET) != 0);
+}
+
 struct StadiumLevelCapEntry
 {
     u16 flag;

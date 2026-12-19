@@ -87,7 +87,7 @@ static const u8 sStadiumMidBattleRival[] = _("I'm giving it everything now!");
 static const u8 sStadiumWallResist[] = _("What?! It didn't even flinch!");
 static const u8 sStadiumMomentum[] = _("DOWN GOES THE ACE!");
 static const u8 sStadiumEmpty[] = _("");
-static const u8 sText_ItemsProhibitedInOfficialMatches[] = _("Items are prohibited in\nofficial matches!\p");
+static const u8 sText_ItemsProhibitedInOfficialMatches[] = _("DROME RULE: Bag items are locked!\p");
 static const u8 sText_StadiumPostBattleHeal[] = _("Your POKéMON were restored\nto full health!\p");
 static const u8 sText_BossChallengesYou[] = _("{B_TRAINER1_CLASS} {B_TRAINER1_NAME} challenges you!\n({B_BUFF1} POKéMON · {B_BUFF2})\p");
 static const u8 sText_StadiumBondRefuse[] = _("{B_SCR_ACTIVE_NAME_WITH_PREFIX} refuses to fall!");
@@ -123,6 +123,12 @@ static const u8 sText_FieldWattsonCharged[] = _("Static electricity crackles\nac
 static const u8 sText_FieldBiomeEmbers[] = _("Volcanic embers heat the air!");
 static const u8 sText_FieldBiomeIce[] = _("A freezing chill fills the cavern!");
 static const u8 sText_FieldBiomeMist[] = _("An eerie mist shrouds the peak!");
+static const u8 sText_FieldDromeHypeSurge[] = _("MUTATOR: HYPE SURGE!\nCrowd hype builds faster!");
+static const u8 sText_FieldDromeDoubles[] = _("MUTATOR: DOUBLES SPOTLIGHT!\n2v2 stage · boosted payouts!");
+static const u8 sText_FieldDromeClimateSun[] = _("MUTATOR: CLIMATE STAGE!\nHarsh sunlight fills the Drome!");
+static const u8 sText_FieldDromeClimateRain[] = _("MUTATOR: CLIMATE STAGE!\nHeavy rain floods the Drome!");
+static const u8 sText_FieldDromeClimateSand[] = _("MUTATOR: CLIMATE STAGE!\nSandstorm sweeps the Drome!");
+static const u8 sText_FieldDromeOverdrive[] = _("MUTATOR: CHAMPION OVERDRIVE!\nWeather active · 2x Fever bonus!");
 static const u8 sText_StadiumLeadBond[] = _("{B_SCR_ACTIVE_NAME_WITH_PREFIX} steps up\nwith fierce determination!\p");
 static const u8 sText_StadiumSquadBannerRanked[] = _("LIVE: No.{B_BUFF1} vs No.{B_BUFF2} ({B_BUFF3})\nOfficial Match - No Bag Items!\p");
 static const u8 sText_StadiumRankUp[] = _("RANK UP! You climbed from\nNo.{B_BUFF1} to No.{B_BUFF2}!\p");
@@ -2644,6 +2650,24 @@ void BufferStringBattle(u16 stringID)
             break;
         case STADIUM_FIELD_BIOME_ICE:
             stringPtr = sText_FieldBiomeIce;
+            break;
+        case STADIUM_FIELD_DROME_HYPE_SURGE:
+            stringPtr = sText_FieldDromeHypeSurge;
+            break;
+        case STADIUM_FIELD_DROME_DOUBLES:
+            stringPtr = sText_FieldDromeDoubles;
+            break;
+        case STADIUM_FIELD_DROME_CLIMATE_SUN:
+            stringPtr = sText_FieldDromeClimateSun;
+            break;
+        case STADIUM_FIELD_DROME_CLIMATE_RAIN:
+            stringPtr = sText_FieldDromeClimateRain;
+            break;
+        case STADIUM_FIELD_DROME_CLIMATE_SAND:
+            stringPtr = sText_FieldDromeClimateSand;
+            break;
+        case STADIUM_FIELD_DROME_OVERDRIVE:
+            stringPtr = sText_FieldDromeOverdrive;
             break;
         case STADIUM_FIELD_BIOME_MIST:
         default:

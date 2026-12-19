@@ -57,6 +57,7 @@ u8 StadiumCountTotalOpponentMons(void);
 bool8 IsLineageVariantSpecies(u16 species);
 bool8 IsStadiumBossTrainer(u16 trainerId);
 bool8 IsStadiumBossBattle(void);
+bool8 IsOfficialDromeTournamentBattle(void);
 bool8 IsStadiumGymLeaderOrRivalTrainer(u16 trainerId);
 u8 GetStadiumLevelCap(void);
 

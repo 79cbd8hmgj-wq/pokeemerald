@@ -116,6 +116,7 @@ SlateportCity_BattleTentBattleRoom_EventScript_StagedTournament::
 	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 
 SlateportCity_BattleTentBattleRoom_EventScript_BracketRookie::
+	msgbox SlateportCity_BattleTentBattleRoom_Text_RuleRookie, MSGBOX_DEFAULT
 	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentBattleRoom_Text_RoundWin
@@ -133,6 +134,7 @@ SlateportCity_BattleTentBattleRoom_EventScript_BracketRookie::
 	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
 
 SlateportCity_BattleTentBattleRoom_EventScript_BracketMidtier::
+	msgbox SlateportCity_BattleTentBattleRoom_Text_RuleMidtier, MSGBOX_DEFAULT
 	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_1, SlateportCity_BattleTentBattleRoom_Text_RoundWin
@@ -149,6 +151,7 @@ SlateportCity_BattleTentBattleRoom_EventScript_BracketMidtier::
 	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
 
 SlateportCity_BattleTentBattleRoom_EventScript_BracketLineage::
+	msgbox SlateportCity_BattleTentBattleRoom_Text_RuleLineage, MSGBOX_DEFAULT
 	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_MIDTIER, SlateportCity_BattleTentBattleRoom_Text_RoundWin
@@ -166,6 +169,7 @@ SlateportCity_BattleTentBattleRoom_EventScript_BracketLineage::
 	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
 
 SlateportCity_BattleTentBattleRoom_EventScript_BracketChampion::
+	msgbox SlateportCity_BattleTentBattleRoom_Text_RuleChampion, MSGBOX_DEFAULT
 	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_FALLARBOR_2, SlateportCity_BattleTentBattleRoom_Text_RoundWin
@@ -223,3 +227,19 @@ SlateportCity_BattleTentBattleRoom_Text_BracketClear:
 SlateportCity_BattleTentBattleRoom_Text_BracketLoss:
 	.string "Tough run! Team healed.\n"
 	.string "Back to the Drome Hub!$"
+
+SlateportCity_BattleTentBattleRoom_Text_RuleRookie:
+	.string "RULE: HYPE SURGE! No Bag items.\n"
+	.string "Crowd hype charges faster!$"
+
+SlateportCity_BattleTentBattleRoom_Text_RuleMidtier:
+	.string "RULE: DOUBLES 2v2! No Bag items.\n"
+	.string "Boosted broadcast payouts!$"
+
+SlateportCity_BattleTentBattleRoom_Text_RuleLineage:
+	.string "RULE: CLIMATE STAGE! No Bag items.\n"
+	.string "Rotating weather each round!$"
+
+SlateportCity_BattleTentBattleRoom_Text_RuleChampion:
+	.string "RULE: OVERDRIVE! No Bag items.\n"
+	.string "Weather active · 2x Fever bonus!$"

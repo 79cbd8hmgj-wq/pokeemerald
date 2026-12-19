@@ -1987,6 +1987,7 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
     u8 fixedIV;
     s32 i, j;
     u8 monsCount;
+    u8 levelBonus = 0;
 
     if (trainerNum == TRAINER_SECRET_BASE)
         return 0;
@@ -2010,8 +2011,52 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
             monsCount = gTrainers[trainerNum].partySize;
         }
 
+        if (IsOfficialDromeTournamentBattle())
+        {
+            u8 playerMaxLv = 0;
+            u8 oppMaxLv = 0;
+
+            for (i = 0; i < PARTY_SIZE; i++)
+            {
+                u16 species = GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG);
+                if (species != SPECIES_NONE && species != SPECIES_EGG)
+                {
+                    u8 lv = GetMonData(&gPlayerParty[i], MON_DATA_LEVEL);
+                    if (lv > playerMaxLv)
+                        playerMaxLv = lv;
+                }
+            }
+            if (playerMaxLv > MAX_LEVEL)
+                playerMaxLv = MAX_LEVEL;
+
+            for (i = 0; i < monsCount; i++)
+            {
+                u8 lv = 0;
+                switch (gTrainers[trainerNum].partyFlags)
+                {
+                case 0:
+                    lv = gTrainers[trainerNum].party.NoItemDefaultMoves[i].lvl;
+                    break;
+                case F_TRAINER_PARTY_CUSTOM_MOVESET:
+                    lv = gTrainers[trainerNum].party.NoItemCustomMoves[i].lvl;
+                    break;
+                case F_TRAINER_PARTY_HELD_ITEM:
+                    lv = gTrainers[trainerNum].party.ItemDefaultMoves[i].lvl;
+                    break;
+                case F_TRAINER_PARTY_CUSTOM_MOVESET | F_TRAINER_PARTY_HELD_ITEM:
+                    lv = gTrainers[trainerNum].party.ItemCustomMoves[i].lvl;
+                    break;
+                }
+                if (lv > oppMaxLv)
+                    oppMaxLv = lv;
+            }
+            if (playerMaxLv > oppMaxLv)
+                levelBonus = playerMaxLv - oppMaxLv;
+        }
+
         for (i = 0; i < monsCount; i++)
         {
+            u16 scaledLvl;
 
             if (gTrainers[trainerNum].doubleBattle == TRUE)
                 personalityValue = 0x80;
@@ -2034,7 +2079,10 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
 
                 personalityValue += nameHash << 8;
                 fixedIV = partyData[i].iv * MAX_PER_STAT_IVS / 255;
-                CreateMon(&party[i], partyData[i].species, partyData[i].lvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
+                scaledLvl = (u16)partyData[i].lvl + levelBonus;
+                if (scaledLvl > MAX_LEVEL)
+                    scaledLvl = MAX_LEVEL;
+                CreateMon(&party[i], partyData[i].species, (u8)scaledLvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
                 break;
             }
             case F_TRAINER_PARTY_CUSTOM_MOVESET:
@@ -2046,7 +2094,10 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
 
                 personalityValue += nameHash << 8;
                 fixedIV = partyData[i].iv * MAX_PER_STAT_IVS / 255;
-                CreateMon(&party[i], partyData[i].species, partyData[i].lvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
+                scaledLvl = (u16)partyData[i].lvl + levelBonus;
+                if (scaledLvl > MAX_LEVEL)
+                    scaledLvl = MAX_LEVEL;
+                CreateMon(&party[i], partyData[i].species, (u8)scaledLvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
 
                 for (j = 0; j < MAX_MON_MOVES; j++)
                 {
@@ -2064,7 +2115,10 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
 
                 personalityValue += nameHash << 8;
                 fixedIV = partyData[i].iv * MAX_PER_STAT_IVS / 255;
-                CreateMon(&party[i], partyData[i].species, partyData[i].lvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
+                scaledLvl = (u16)partyData[i].lvl + levelBonus;
+                if (scaledLvl > MAX_LEVEL)
+                    scaledLvl = MAX_LEVEL;
+                CreateMon(&party[i], partyData[i].species, (u8)scaledLvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
 
                 SetMonData(&party[i], MON_DATA_HELD_ITEM, &partyData[i].heldItem);
                 break;
@@ -2078,7 +2132,10 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
 
                 personalityValue += nameHash << 8;
                 fixedIV = partyData[i].iv * MAX_PER_STAT_IVS / 255;
-                CreateMon(&party[i], partyData[i].species, partyData[i].lvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
+                scaledLvl = (u16)partyData[i].lvl + levelBonus;
+                if (scaledLvl > MAX_LEVEL)
+                    scaledLvl = MAX_LEVEL;
+                CreateMon(&party[i], partyData[i].species, (u8)scaledLvl, fixedIV, TRUE, personalityValue, OT_ID_RANDOM_NO_SHINY, 0);
 
                 SetMonData(&party[i], MON_DATA_HELD_ITEM, &partyData[i].heldItem);
 
@@ -2093,6 +2150,8 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
         }
 
         gBattleTypeFlags |= gTrainers[trainerNum].doubleBattle;
+        if (IsOfficialDromeTournamentBattle() && VarGet(VAR_STADIUM_TOURNAMENT_BRACKET) == 2)
+            gBattleTypeFlags |= BATTLE_TYPE_DOUBLE;
     }
 
     return gTrainers[trainerNum].partySize;
@@ -3599,6 +3658,25 @@ static u8 GetStadiumArenaFieldEffect(void)
 {
     u16 mapId = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
 
+    if (IsOfficialDromeTournamentBattle())
+    {
+        switch (VarGet(VAR_STADIUM_TOURNAMENT_BRACKET))
+        {
+        case 1:
+            return STADIUM_FIELD_DROME_HYPE_SURGE;
+        case 2:
+            return STADIUM_FIELD_DROME_DOUBLES;
+        case 3:
+            if (gTrainerBattleOpponent_A == TRAINER_STADIUM_MIDTIER)
+                return STADIUM_FIELD_DROME_CLIMATE_SUN;
+            if (gTrainerBattleOpponent_A == TRAINER_STADIUM_LINEAGE_1)
+                return STADIUM_FIELD_DROME_CLIMATE_RAIN;
+            return STADIUM_FIELD_DROME_CLIMATE_SAND;
+        case 4:
+            return STADIUM_FIELD_DROME_OVERDRIVE;
+        }
+    }
+
     if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
     {
         switch (gTrainerBattleOpponent_A)
@@ -3655,14 +3733,32 @@ static void ApplyStadiumArenaFieldEffect(u8 fieldEffect)
 {
     if (gBattleWeather == 0)
     {
-        if (fieldEffect == STADIUM_FIELD_FLANNERY_SUN || fieldEffect == STADIUM_FIELD_BIOME_EMBERS)
+        if (fieldEffect == STADIUM_FIELD_FLANNERY_SUN
+         || fieldEffect == STADIUM_FIELD_BIOME_EMBERS
+         || fieldEffect == STADIUM_FIELD_DROME_CLIMATE_SUN)
         {
             gBattleWeather = B_WEATHER_SUN_TEMPORARY;
             gWishFutureKnock.weatherDuration = 5;
         }
-        else if (fieldEffect == STADIUM_FIELD_JUAN_RAIN)
+        else if (fieldEffect == STADIUM_FIELD_JUAN_RAIN
+              || fieldEffect == STADIUM_FIELD_DROME_CLIMATE_RAIN)
         {
             gBattleWeather = B_WEATHER_RAIN_TEMPORARY;
+            gWishFutureKnock.weatherDuration = 5;
+        }
+        else if (fieldEffect == STADIUM_FIELD_DROME_CLIMATE_SAND)
+        {
+            gBattleWeather = B_WEATHER_SANDSTORM_TEMPORARY;
+            gWishFutureKnock.weatherDuration = 5;
+        }
+        else if (fieldEffect == STADIUM_FIELD_DROME_OVERDRIVE)
+        {
+            if (gTrainerBattleOpponent_A == TRAINER_STADIUM_FALLARBOR_2)
+                gBattleWeather = B_WEATHER_SUN_TEMPORARY;
+            else if (gTrainerBattleOpponent_A == TRAINER_STADIUM_CHAMPION_1)
+                gBattleWeather = B_WEATHER_RAIN_TEMPORARY;
+            else
+                gBattleWeather = B_WEATHER_SANDSTORM_TEMPORARY;
             gWishFutureKnock.weatherDuration = 5;
         }
         else if (fieldEffect == STADIUM_FIELD_BIOME_ICE)
@@ -4486,7 +4582,8 @@ static void HandleTurnActionSelectionState(void)
                         *(gBattleStruct->stateIdAfterSelScript + gActiveBattler) = STATE_BEFORE_ACTION_CHOSEN;
                         return;
                     }
-                    else if (IsStadiumBossBattle())
+                    else if (IsOfficialDromeTournamentBattle()
+                          || (IsStadiumBossBattle() && gTrainerBattleOpponent_A != TRAINER_STADIUM_SPARRING))
                     {
                         gSelectionBattleScripts[gActiveBattler] = BattleScript_ActionSelectionItemsProhibited;
                         gBattleCommunication[gActiveBattler] = STATE_SELECTION_SCRIPT;

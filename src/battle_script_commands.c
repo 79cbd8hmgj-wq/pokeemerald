@@ -10499,6 +10499,14 @@ static void Cmd_pickup(void)
                 gBattleStruct->stadiumHypeBonus = peak * mult;
                 if (GetStadiumCircuitStage() >= 3)
                     gBattleStruct->stadiumHypeBonus = (gBattleStruct->stadiumHypeBonus * 5) / 4;
+                if (IsOfficialDromeTournamentBattle())
+                {
+                    u8 bracket = VarGet(VAR_STADIUM_TOURNAMENT_BRACKET);
+                    if (bracket == 2)
+                        gBattleStruct->stadiumHypeBonus = (gBattleStruct->stadiumHypeBonus * 3) / 2;
+                    else if (bracket == 4)
+                        gBattleStruct->stadiumHypeBonus *= 2;
+                }
                 if (gBattleStruct->stadiumHypeBonus != 0)
                     AddMoney(&gSaveBlock1Ptr->money, gBattleStruct->stadiumHypeBonus);
             }

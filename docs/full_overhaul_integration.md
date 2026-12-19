@@ -602,3 +602,19 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   - **100% Lose-Safe (`src/battle_setup.c`):** Added `IsStadiumLoseSafeTrainer()` covering all 13 Stadium Drome trainers so any defeat returns `gSpecialVar_Result = 0`, heals the party, signs off, resets `VAR_STADIUM_TOURNAMENT_BRACKET = 0`, and warps cleanly back to `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6`.
 - **Drome-First Campaign (`src/battle_util.c`):**
   - Decoupled `GetStadiumNextRankedTarget()` completely from the 8 vanilla Gyms (`VERDANTURF (75)` → `ROOKIE CUP (58)` → `LINEAGE CUP (32)` → `FALLARBOR (18)` → `CHAMPION CUP (5)` → `WALLACE (1)` → `UNDISPUTED (1)`). All 8 Hoenn Gyms stay playable as optional Perim Qualifiers.
+
+## PR #46 — True Stadium Combat Ruleset (`codex/stadium-combat-ruleset`)
+- **Official Drome Bag Lock (`include/battle_util.h`, `src/battle_util.c`, `src/battle_controller_player.c`, `src/battle_main.c`, `src/battle_message.c`):**
+  - Added `IsOfficialDromeTournamentBattle()` returning `TRUE` when `(gBattleTypeFlags & BATTLE_TYPE_TRAINER)` and `VarGet(VAR_STADIUM_TOURNAMENT_BRACKET) != 0`.
+  - Selecting `BAG` in any of the 4 official Drome brackets plays `SE_FAILURE`, prints `"DROME RULE: Bag items are locked!"`, and returns cleanly to the action menu without consuming a turn or hanging.
+  - Casual `Sparring` (`TRAINER_STADIUM_SPARRING` outside a bracket) and Hoenn/Perim wild battles continue to allow Bag items as normal.
+- **Dynamic Opponent Level Scaling (`src/battle_main.c`):**
+  - In `CreateNPCTrainerParty()`, official Drome tournament opponents compute `playerMaxLv` (non-egg party max, clamped to `100`) and `oppMaxLv` (opponent ace level). If `playerMaxLv > oppMaxLv`, every opponent Pokémon scales up by the difference (clamped to `100`) while preserving relative level offsets. Base levels remain the bracket floor.
+- **Doubles Format & 1-Mon Safety Guard (`src/battle_main.c`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Bracket `2` (**Mid-Tier Bracket**) runs all 3 rounds as `BATTLE_TYPE_DOUBLE` (`ROOKIE_1`, `ROOKIE_2`, `MIDTIER`, each with 3 Pokémon).
+  - Lobby entry checks `HasEnoughMonsForDoubleBattle`; players without `2+` usable partners see `"DOUBLES BRACKET: Bring 2+ partners!"` and return cleanly to the lobby.
+- **Per-Bracket Stage Mutators (`include/battle_message.h`, `src/battle_message.c`, `src/battle_main.c`, `src/battle_anim.c`, `src/battle_script_commands.c`, `data/maps/SlateportCity_BattleTentBattleRoom/scripts.inc`):**
+  - **1 — Rookie Cup (Hype Surge):** `+50%` faster Hype Meter charge.
+  - **2 — Mid-Tier Bracket (Doubles Spotlight):** Official `2v2` Doubles format + `1.5x` broadcast recap payout.
+  - **3 — Lineage Cup (Climate Stage):** Deterministic rotating turn-1 weather per round (`MIDTIER` Sun, `LINEAGE_1` Rain, `LINEAGE_2` Sandstorm, 5 turns).
+  - **4 — Champion's Bracket (Championship Overdrive):** `+25%` Hype charge, `+1 Speed` on Fever trigger, rotating turn-1 weather (`FALLARBOR_2` Sun, `CHAMPION_1` Rain, `CHAMPION_2` Sandstorm), and `2x` broadcast Fever recap payout.

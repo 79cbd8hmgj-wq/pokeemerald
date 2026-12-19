@@ -8,6 +8,7 @@
 #include "battle_message.h"
 #include "battle_setup.h"
 #include "battle_tv.h"
+#include "battle_util.h"
 #include "bg.h"
 #include "data.h"
 #include "item.h"
@@ -244,7 +245,10 @@ static void HandleInputChooseAction(void)
 
     if (JOY_NEW(A_BUTTON))
     {
-        PlaySE(SE_SELECT);
+        if (gActionSelectionCursor[gActiveBattler] == 1 && IsOfficialDromeTournamentBattle())
+            PlaySE(SE_FAILURE);
+        else
+            PlaySE(SE_SELECT);
 
         switch (gActionSelectionCursor[gActiveBattler])
         {

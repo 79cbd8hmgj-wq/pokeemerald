@@ -4275,6 +4275,7 @@ u16 GetStadiumHubStatus(void)
     u8 i;
 
     ConvertIntToDecimalStringN(gStringVar1, GetStadiumLevelCap(), STR_CONV_MODE_LEFT_ALIGN, 3);
+    ConvertIntToDecimalStringN(gStringVar3, GetStadiumPlayerRank(), STR_CONV_MODE_LEFT_ALIGN, 3);
     for (i = 0; i < PARTY_SIZE; i++)
     {
         u16 species = GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG);
@@ -4297,4 +4298,27 @@ u16 GetStadiumHubStatus(void)
         }
     }
     return 0;
+}
+
+void BufferStadiumLeaderboard(void)
+{
+    static const u8 sTargetFmt[] = _("{STR_VAR_1} (No.{STR_VAR_2})");
+    static const u8 sUndisputed[] = _("No.1 UNDISPUTED");
+    u8 rank = GetStadiumPlayerRank();
+    u8 tier = GetStadiumPlayerRankTier();
+    u8 targetRank = 1;
+    const u8 *targetName = GetStadiumNextRankedTarget(&targetRank);
+
+    if (rank == 1)
+    {
+        StringCopy(gStringVar3, sUndisputed);
+    }
+    else
+    {
+        StringCopy(gStringVar1, targetName);
+        ConvertIntToDecimalStringN(gStringVar2, targetRank, STR_CONV_MODE_LEFT_ALIGN, 2);
+        StringExpandPlaceholders(gStringVar3, sTargetFmt);
+    }
+    ConvertIntToDecimalStringN(gStringVar1, rank, STR_CONV_MODE_LEFT_ALIGN, 3);
+    StringCopy(gStringVar2, GetStadiumRankTierName(tier));
 }

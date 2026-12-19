@@ -180,3 +180,35 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 3. **Arena Palette Tints & Restores:** Enter Roxanne, Flannery, Juan, Tate & Liza, E4/Champion, `FieryPath`, `MtPyre`, and `ShoalCave` battles; confirm terrain palettes tint cleanly without affecting UI/sprites and overworld palettes restore on exit.
 4. **Variant Choreography:** Send out a custom lineage variant (`IDs 440–482`) and use `Sludge Bomb` / signature finishers to confirm the brief BG accent flash.
 5. **Stadium Cup Hub:** Speak to the Cup Host in `SlateportCity_BattleTentLobby`, clear each of the 3 brackets, and confirm healing between rounds and repeatable item rewards.
+
+## PR #24 — Road to #1: Hoenn Ranking Tracker, Tier Ladder & Leaderboard Overhaul
+
+- **Core Ranking Engine (`include/battle_util.h`, `src/battle_util.c`):**
+  - Dynamic, save-safe `100` → `1` ranking derived from: 8 Badges (`5 pts` each = `40`), Rivals (`2+2+2+3 = 9`), Evil Team Bosses (`2+2+2 = 6`), E4 + Wallace (`3+3+3+4+6 = 19`), Slateport Stadium Cups (`6+6+6 = 18`), and general trainer battles (`min(wins / 5, 7) = 7`), max `99 pts`.
+  - Undisputed **Rank `#1`** requires both `FLAG_SYS_GAME_CLEAR` (Wallace) and `FLAG_STADIUM_CUP_CHAMPION_CLEARED` (Champion's Bracket); completing only one clamps rank to `>= 2`.
+  - **Cup Clear Flags (`include/constants/flags.h`):** Reused verified unused flags `0x27` (`FLAG_STADIUM_CUP_ROOKIE_CLEARED`), `0x28` (`FLAG_STADIUM_CUP_LINEAGE_CLEARED`), and `0x29` (`FLAG_STADIUM_CUP_CHAMPION_CLEARED`).
+
+| Tier | Ranks | Canonical Ranked Bosses & Milestones |
+| :--- | :--- | :--- |
+| `CHALLENGER` | `#100–#65` | Start (`#100`), Roxanne (`#78`), Route 103/Rustboro Rival (`#72`), Brawly (`#68`) |
+| `NORMAL` | `#64–#40` | Rookie Cup (`#62`/`#50`), Wattson (`#58`), Wally Mauville (`#56`), Route 110 Rival (`#54`), Flannery (`#48`), Maxie Chimney (`#45`) |
+| `GREAT` | `#39–#20` | Norman (`#38`), Route 119 Rival (`#34`), Winona (`#30`), Tate & Liza (`#22`), Lilycove Rival (`#20`) |
+| `ULTRA` | `#19–#10` | Lineage Cup (`#19`/`#12`), Maxie Hideout (`#18`), Maxie Mossdeep (`#16`), Juan (`#15`), Archie (`#14`) |
+| `MASTER` | `#9–#2` | Wally VR (`#9`), Sidney (`#8`), Phoebe (`#6`), Glacia (`#5`), Champion's Bracket (`#4`/`#2`), Drake (`#3`) |
+| `CHAMPION` | `#1` | Wallace (`#1`) + Champion's Bracket Cleared = Undisputed `#1` |
+
+- **Trainer Card Layout Coordinates (`src/trainer_card.c`):**
+  - Front Line 1 (`x=8, y=yOffsetsLine1[isHoenn]` = `104` on Hoenn): `CAP: Lv.XX · BOSS` (or `CAP: MAX · CLEAR`) in `FONT_SMALL`.
+  - Front Line 2 (`x=8, y=yOffsetsLine2[isHoenn]` = `120` on Hoenn): `RANK #XX · TIER` (`CHAMP` at `#1`) in `FONT_SMALL` — zero overlap with Money (`y=57`), Pokédex (`y=73`), Time (`y=89`), or Badges.
+  - Card Back (`top=1`, `y=49` when `!hasLinkResults`): `NEXT TARGET` / `BOSS (#XX)` (or `#1 UNDISPUTED`).
+- **Pre-Match Rank Framing & `RANK UP!` Broadcast (`include/battle.h`, `src/battle_main.c`, `src/battle_message.c`, `src/battle_script_commands.c`, `data/battle_scripts_1.s`):**
+  - Snapshots `stadiumPreBattleRank` / `stadiumPreBattleTier` at battle start; ranked bosses display `"RANK #{FOE} {NAME} vs. #{PLAYER}! OFFICIAL MATCH ({N} vs. {N})!"`.
+  - On win, `GetStadiumPostWinRank()` detects rank climbs and triggers `BattleScript_StadiumRankUp` (`SE_EXP_MAX` + `RANK UP!` / `TIER UP!` / `WORLD CHAMPION!`) cleanly alongside MVP spotlight and auto-heal.
+- **Overworld Rebrand & Leaderboard (`data/text/birch_speech.inc`, `src/field_specials.c`, `data/specials.inc`, `data/scripts/pkmn_center_nurse.inc`, `data/maps/*_Gym*/scripts.inc`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Updated Birch intro (`#100` → `#1`), Pokémon Center hub status (`Rank #X · Cap Lv. Y!`), all 8 Gym Guide briefings with canonical ranks, and Slateport Battle Tent's Leaderboard Host (`BufferStadiumLeaderboard`).
+
+### PR #24 Emulator Checks
+1. **Rank Progression:** Check Trainer Card at start (`#100 · CHALLENGER`), after Roxanne/Brawly/Wattson/Flannery/Norman/Winona/Juan, after Wallace (`#2 · MASTER`), and after clearing Champion's Bracket (`#1 · CHAMP`).
+2. **Trainer Card Coordinates:** Verify front (`y=104` CAP, `y=120` RANK) and back (`top=1` `NEXT TARGET`) have zero overlap with vanilla text or badges.
+3. **Ranked Matchup & `RANK UP!`:** Fight a ranked Gym Leader, Rival, or Cup Final; verify pre-match `"RANK #XX ... vs. #YY!"` banner and post-battle `RANK UP!` / `TIER UP!` / `WORLD CHAMPION!` broadcast.
+4. **Overworld Hubs & Leaderboard:** Start a New Game (Birch `#100 → #1` intro), heal at a Pokémon Center with a sparked/variant lead, talk to Gym Guides for rank briefings, and check the Slateport Leaderboard Host before and after clearing a Cup bracket.

@@ -60,6 +60,25 @@ bool8 IsStadiumBossBattle(void);
 bool8 IsStadiumGymLeaderOrRivalTrainer(u16 trainerId);
 u8 GetStadiumLevelCap(void);
 
+enum
+{
+    STADIUM_RANK_TIER_CHALLENGER,
+    STADIUM_RANK_TIER_NORMAL,
+    STADIUM_RANK_TIER_GREAT,
+    STADIUM_RANK_TIER_ULTRA,
+    STADIUM_RANK_TIER_MASTER,
+    STADIUM_RANK_TIER_CHAMPION,
+};
+
+u8 GetStadiumPlayerRankPoints(void);
+u8 GetStadiumPlayerRank(void);
+u8 GetStadiumPlayerRankTier(void);
+const u8 *GetStadiumRankTierName(u8 tier);
+u8 GetStadiumTrainerRank(u16 trainerId);
+const u8 *GetStadiumNextRankedTarget(u8 *outRank);
+u8 GetStadiumPostWinRank(u16 trainerId);
+u8 GetStadiumTierFromRank(u8 rank);
+
 void HandleAction_UseMove(void);
 void HandleAction_Switch(void);
 void HandleAction_UseItem(void);

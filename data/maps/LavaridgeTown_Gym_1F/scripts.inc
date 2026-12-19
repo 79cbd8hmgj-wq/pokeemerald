@@ -185,7 +185,7 @@ LavaridgeTown_Gym_1F_EventScript_GymStatue::
 
 LavaridgeTown_Gym_1F_Text_GymGuideAdvice:
 	.string "Hey, how's it going, CHAMP-to-be?\p"
-	.string "FLANNERY uses FIRE-type POKéMON.\n"
+	.string "Rank No.48 FLANNERY uses FIRE POKéMON.\n"
 	.string "Official match rules apply:\l"
 	.string "No Bag items, and Lv. 29 soft cap!$"
 

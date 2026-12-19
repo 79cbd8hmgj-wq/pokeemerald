@@ -287,7 +287,7 @@ DewfordTown_Gym_EventScript_GymStatue::
 
 DewfordTown_Gym_Text_GymGuideAdvice:
 	.string "Hey, how's it going, CHAMP-to-be?\p"
-	.string "BRAWLY uses FIGHTING-type POKéMON.\n"
+	.string "Rank No.68 BRAWLY uses FIGHTING POKéMON.\n"
 	.string "Official match rules apply:\l"
 	.string "No Bag items, and Lv. 19 soft cap!$"
 

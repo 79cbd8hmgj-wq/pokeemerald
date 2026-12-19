@@ -138,7 +138,7 @@ FortreeCity_Gym_EventScript_GymStatue::
 
 FortreeCity_Gym_Text_GymGuideAdvice:
 	.string "Hey, how's it going, CHAMP-to-be?\p"
-	.string "WINONA uses FLYING-type POKéMON.\n"
+	.string "Rank No.30 WINONA uses FLYING POKéMON.\n"
 	.string "Official match rules apply:\l"
 	.string "No Bag items, and Lv. 33 soft cap!$"
 

@@ -180,7 +180,7 @@ SootopolisCity_Gym_1F_EventScript_GymStatue::
 
 SootopolisCity_Gym_1F_Text_GymGuideAdvice:
 	.string "Yo, how's it going, CHAMP-to-be?\p"
-	.string "JUAN uses WATER-type POKéMON.\n"
+	.string "Rank No.15 JUAN uses WATER POKéMON.\n"
 	.string "Official match rules apply:\l"
 	.string "No Bag items, and Lv. 46 soft cap!$"
 

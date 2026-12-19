@@ -1328,7 +1328,7 @@ PetalburgCity_Gym_Text_DadNoAmountOfTrainingIsEnough:
 
 PetalburgCity_Gym_Text_GymGuideAdvice:
 	.string "Hey, how's it going, CHAMP-to-be?\p"
-	.string "NORMAN uses NORMAL-type POKéMON.\n"
+	.string "Rank No.38 NORMAN uses NORMAL POKéMON.\n"
 	.string "Official match rules apply:\l"
 	.string "No Bag items, and Lv. 31 soft cap!$"
 

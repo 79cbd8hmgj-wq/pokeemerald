@@ -108,7 +108,7 @@ RustboroCity_Gym_EventScript_RegisterRoxanne::
 
 RustboroCity_Gym_Text_GymGuideAdvice:
 	.string "Yo, how's it going, CHAMP-to-be?\p"
-	.string "ROXANNE uses ROCK-type POKéMON.\n"
+	.string "Rank No.78 ROXANNE uses ROCK POKéMON.\n"
 	.string "Official match rules apply:\l"
 	.string "No Bag items, and Lv. 15 soft cap!$"
 

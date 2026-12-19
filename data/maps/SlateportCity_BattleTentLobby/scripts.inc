@@ -233,6 +233,7 @@ SlateportCity_BattleTentLobby_EventScript_RookieCup::
 	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
 	special HealPlayerParty
+	setflag FLAG_STADIUM_CUP_ROOKIE_CLEARED
 	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
 	giveitem ITEM_HEART_SCALE, 1
 	release
@@ -246,6 +247,7 @@ SlateportCity_BattleTentLobby_EventScript_LineageCup::
 	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
 	special HealPlayerParty
+	setflag FLAG_STADIUM_CUP_LINEAGE_CLEARED
 	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
 	giveitem ITEM_RARE_CANDY, 1
 	release
@@ -259,6 +261,7 @@ SlateportCity_BattleTentLobby_EventScript_ChampionCup::
 	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
 	special HealPlayerParty
+	setflag FLAG_STADIUM_CUP_CHAMPION_CLEARED
 	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
 	giveitem ITEM_NUGGET, 1
 	giveitem ITEM_LEFTOVERS, 1
@@ -306,8 +309,25 @@ SlateportCity_BattleTentLobby_EventScript_Girl::
 	end
 
 SlateportCity_BattleTentLobby_EventScript_Woman::
-	msgbox SlateportCity_BattleTentLobby_Text_NiceIfMoreSelection, MSGBOX_NPC
+	lock
+	faceplayer
+	special BufferStadiumLeaderboard
+	msgbox SlateportCity_BattleTentLobby_Text_LeaderboardStatus, MSGBOX_DEFAULT
+	msgbox SlateportCity_BattleTentLobby_Text_LeaderboardTop10, MSGBOX_DEFAULT
+	release
 	end
+
+SlateportCity_BattleTentLobby_Text_LeaderboardStatus:
+	.string "HOENN STADIUM RANKINGS\n"
+	.string "Your Rank: No.{STR_VAR_1} ({STR_VAR_2})\l"
+	.string "Next Target: {STR_VAR_3}$"
+
+SlateportCity_BattleTentLobby_Text_LeaderboardTop10:
+	.string "TOP RANKED TRAINERS:\n"
+	.string "No.1 WALLACE  No.2 CHAMP CUP\l"
+	.string "No.3 DRAKE    No.5 GLACIA\l"
+	.string "No.6 PHOEBE   No.8 SIDNEY\l"
+	.string "No.9 WALLY    No.12 LINEAGE CUP$"
 
 SlateportCity_BattleTentLobby_EventScript_RulesBoard::
 	lockall

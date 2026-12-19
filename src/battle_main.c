@@ -3763,6 +3763,8 @@ static void BattleIntroPrintOpponentSendsOut(void)
         u8 i;
         u8 foeCount = 0;
 
+        gBattleStruct->stadiumPreBattleRank = GetStadiumPlayerRank();
+        gBattleStruct->stadiumPreBattleTier = GetStadiumPlayerRankTier();
         gBattleStruct->stadiumSquadBannerShown = TRUE;
         for (i = 0; i < PARTY_SIZE; i++)
         {

@@ -6157,7 +6157,7 @@ static void Cmd_hitanimation(void)
         if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
             choreoFlags |= STADIUM_MOVE_FLAG_WILD;
 
-        if (heavy || critical || effective || willKo)
+        if (heavy || critical || effective || willKo || movePower >= 40)
         {
             if (gBattleControllerExecFlags != 0)
                 return;
@@ -10861,6 +10861,16 @@ static void Cmd_givecaughtmon(void)
             catchType = 1;
         else if (GetMonData(caughtMon, MON_DATA_HP) * 4 <= GetMonData(caughtMon, MON_DATA_MAX_HP))
             catchType = 3;
+
+        if (catchType == 1 || catchType == 2)
+        {
+            StartStadiumSpriteZoom(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT), 110, 12);
+            PlaySE(SE_SHINY);
+        }
+        else if (catchType == 0 && GetNationalPokedexCount(FLAG_GET_CAUGHT) < 35)
+        {
+            catchType = 4;
+        }
 
         if (catchType != 0)
         {

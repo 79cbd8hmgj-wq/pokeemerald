@@ -4504,7 +4504,7 @@ void ShowStadiumBracketViewer(void)
     if (windowId == WINDOW_NONE)
         return;
 
-    LoadStdWindowFrameGfx();
+    SetStandardWindowBorderStyle(windowId, FALSE);
     DrawStdWindowFrame(windowId, FALSE);
     FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
 
@@ -4572,62 +4572,172 @@ static const struct WindowTemplate sWindowTemplate_StadiumDraft =
     .baseBlock = 0x194,
 };
 
-static const u8 sDraftHeader[]    = _("STADIUM 9-PICK DRAFT DESK");
-static const u8 sDraftTier0[]     = _("HOENN ICONS");
-static const u8 sDraftTier1[]     = _("KANTO ICONS");
-static const u8 sDraftTier2[]     = _("LINEAGE PROSPECTS");
-static const u8 sDraftCursor[]    = _(">");
-static const u8 sDraftHint[]      = _("DPAD: PICK  A: DRAFT  B: BACK");
+static const u8 sDraftHeader0[]   = _("DRAFT DESK · PAGE 1/3");
+static const u8 sDraftHeader1[]   = _("DRAFT DESK · PAGE 2/3");
+static const u8 sDraftHeader2[]   = _("DRAFT DESK · PAGE 3/3");
+static const u8 *const sDraftHeaders[STADIUM_DRAFT_PAGES] =
+{
+    sDraftHeader0,
+    sDraftHeader1,
+    sDraftHeader2,
+};
 
-static const u8 sDraftInfo0[]     = _("GRASS · SPEEDY BALANCED ACE");
-static const u8 sDraftInfo1[]     = _("FIRE · AGGRESSIVE STRIKER");
-static const u8 sDraftInfo2[]     = _("WATER · STEADY ALL-ROUNDER");
-static const u8 sDraftInfo3[]     = _("GRASS/POISON · CONTROL");
-static const u8 sDraftInfo4[]     = _("FIRE · FAST SPECIAL SWEEPER");
-static const u8 sDraftInfo5[]     = _("WATER · STURDY DEFENDER");
-static const u8 sDraftInfo6[]     = _("NORMAL · FLEXIBLE MULTI-EVO");
-static const u8 sDraftInfo7[]     = _("ROCK/GROUND · HEAVY POWER");
-static const u8 sDraftInfo8[]     = _("STEEL/PSYCHIC · BULLET PUNCH");
+static const u8 sDraftTier0[]     = _("HOENN STARTERS");
+static const u8 sDraftTier1[]     = _("KANTO STARTERS");
+static const u8 sDraftTier2[]     = _("JOHTO STARTERS");
+static const u8 sDraftTier3[]     = _("CLASSICS I");
+static const u8 sDraftTier4[]     = _("CLASSICS II");
+static const u8 sDraftTier5[]     = _("CLASSICS III");
+static const u8 sDraftTier6[]     = _("WILDCARDS I");
+static const u8 sDraftTier7[]     = _("WILDCARDS II");
+static const u8 sDraftTier8[]     = _("WILDCARDS III");
+static const u8 *const sDraftTiers[STADIUM_DRAFT_PAGES * 3] =
+{
+    sDraftTier0, sDraftTier1, sDraftTier2,
+    sDraftTier3, sDraftTier4, sDraftTier5,
+    sDraftTier6, sDraftTier7, sDraftTier8,
+};
+
+static const u8 sDraftCursor[]    = _(">");
+static const u8 sDraftHint[]      = _("L/R: PAGE  A: DRAFT  B: BACK");
+
+static const u8 sDraftInfo0[]  = _("GRASS - SPEED · ABSORB");
+static const u8 sDraftInfo1[]  = _("FIRE - STRIKER · EMBER");
+static const u8 sDraftInfo2[]  = _("WATER - STEADY · WATER GUN");
+static const u8 sDraftInfo3[]  = _("GRASS - CONTROL · VINE WHIP");
+static const u8 sDraftInfo4[]  = _("FIRE - SWEEPER · EMBER");
+static const u8 sDraftInfo5[]  = _("WATER - BULKY · WATER GUN");
+static const u8 sDraftInfo6[]  = _("GRASS - SUPPORT · RAZOR LEAF");
+static const u8 sDraftInfo7[]  = _("FIRE - AGILE · EMBER");
+static const u8 sDraftInfo8[]  = _("WATER - BRAWLER · WATER GUN");
+static const u8 sDraftInfo9[]  = _("NORMAL - ADAPT · QUICK ATTACK");
+static const u8 sDraftInfo10[] = _("ROCK - POWER · ROCK THROW");
+static const u8 sDraftInfo11[] = _("STEEL - ACE · BULLET PUNCH");
+static const u8 sDraftInfo12[] = _("PSYCHIC - ECHO · CONFUSION");
+static const u8 sDraftInfo13[] = _("STEEL - TANK · METAL CLAW");
+static const u8 sDraftInfo14[] = _("GROUND - STRIKE · BITE");
+static const u8 sDraftInfo15[] = _("DRAGON - ACE · TWISTER");
+static const u8 sDraftInfo16[] = _("NORMAL - HEAVY · YAWN");
+static const u8 sDraftInfo17[] = _("GHOST - TRICK · NIGHT SHADE");
+static const u8 sDraftInfo18[] = _("PSYCHIC - FAST · CONFUSION");
+static const u8 sDraftInfo19[] = _("GHOST - GLASS · LICK");
+static const u8 sDraftInfo20[] = _("FIRE - BRUISER · EMBER");
+static const u8 sDraftInfo21[] = _("ELEC - BOLT · THUNDER SHOCK");
+static const u8 sDraftInfo22[] = _("ELEC - PUNCH · THUNDER PUNCH");
+static const u8 sDraftInfo23[] = _("FIRE - PUNCH · FIRE PUNCH");
+static const u8 sDraftInfo24[] = _("DRAGON - LATE · TWISTER");
+static const u8 sDraftInfo25[] = _("BUG - POWER · KARATE CHOP");
+static const u8 sDraftInfo26[] = _("BUG - SLASH · FURY CUTTER");
 
 static const u8 *const sDraftInfoText[STADIUM_DRAFT_COUNT] =
 {
-    sDraftInfo0,
-    sDraftInfo1,
-    sDraftInfo2,
-    sDraftInfo3,
-    sDraftInfo4,
-    sDraftInfo5,
-    sDraftInfo6,
-    sDraftInfo7,
-    sDraftInfo8,
+    sDraftInfo0,  sDraftInfo1,  sDraftInfo2,
+    sDraftInfo3,  sDraftInfo4,  sDraftInfo5,
+    sDraftInfo6,  sDraftInfo7,  sDraftInfo8,
+    sDraftInfo9,  sDraftInfo10, sDraftInfo11,
+    sDraftInfo12, sDraftInfo13, sDraftInfo14,
+    sDraftInfo15, sDraftInfo16, sDraftInfo17,
+    sDraftInfo18, sDraftInfo19, sDraftInfo20,
+    sDraftInfo21, sDraftInfo22, sDraftInfo23,
+    sDraftInfo24, sDraftInfo25, sDraftInfo26,
 };
 
-static void DrawStadiumDraftBoard(u8 windowId, u8 cursor)
+struct DraftStarterMoveOverride
+{
+    u16 species;
+    u16 move0;
+    u16 move1;
+};
+
+static const struct DraftStarterMoveOverride sDraftMoveOverrides[] =
+{
+    { SPECIES_TREECKO,   MOVE_ABSORB,        MOVE_QUICK_ATTACK },
+    { SPECIES_TORCHIC,   MOVE_EMBER,         MOVE_SCRATCH },
+    { SPECIES_MUDKIP,    MOVE_WATER_GUN,     MOVE_MUD_SLAP },
+    { SPECIES_BULBASAUR, MOVE_VINE_WHIP,     MOVE_TACKLE },
+    { SPECIES_CHARMANDER,MOVE_EMBER,         MOVE_SCRATCH },
+    { SPECIES_SQUIRTLE,  MOVE_WATER_GUN,     MOVE_TACKLE },
+    { SPECIES_CHIKORITA, MOVE_RAZOR_LEAF,    MOVE_TACKLE },
+    { SPECIES_CYNDAQUIL, MOVE_EMBER,         MOVE_QUICK_ATTACK },
+    { SPECIES_TOTODILE,  MOVE_WATER_GUN,     MOVE_BITE },
+    { SPECIES_EEVEE,     MOVE_QUICK_ATTACK,  MOVE_SAND_ATTACK },
+    { SPECIES_LARVITAR,  MOVE_ROCK_THROW,    MOVE_BITE },
+    { SPECIES_BELDUM,    MOVE_BULLET_PUNCH,  MOVE_METAL_CLAW },
+    { SPECIES_RALTS,     MOVE_CONFUSION,     MOVE_DOUBLE_KICK },
+    { SPECIES_ARON,      MOVE_METAL_CLAW,    MOVE_ROCK_THROW },
+    { SPECIES_TRAPINCH,  MOVE_BITE,          MOVE_MUD_SLAP },
+    { SPECIES_BAGON,     MOVE_TWISTER,       MOVE_BITE },
+    { SPECIES_SLAKOTH,   MOVE_HEADBUTT,      MOVE_YAWN },
+    { SPECIES_DUSKULL,   MOVE_NIGHT_SHADE,   MOVE_ASTONISH },
+    { SPECIES_ABRA,      MOVE_CONFUSION,     MOVE_QUICK_ATTACK },
+    { SPECIES_GASTLY,    MOVE_LICK,          MOVE_ASTONISH },
+    { SPECIES_GROWLITHE, MOVE_EMBER,         MOVE_BITE },
+    { SPECIES_MAGNEMITE, MOVE_THUNDER_SHOCK, MOVE_METAL_CLAW },
+    { SPECIES_ELEKID,    MOVE_THUNDER_PUNCH, MOVE_QUICK_ATTACK },
+    { SPECIES_MAGBY,     MOVE_FIRE_PUNCH,    MOVE_EMBER },
+    { SPECIES_DRATINI,   MOVE_TWISTER,       MOVE_QUICK_ATTACK },
+    { SPECIES_HERACROSS, MOVE_KARATE_CHOP,   MOVE_HORN_ATTACK },
+    { SPECIES_SCYTHER,   MOVE_FURY_CUTTER,   MOVE_WING_ATTACK },
+};
+
+static void UpgradeStadiumDraftStarterLoadout(u16 species)
+{
+    u8 slot;
+    u8 i;
+    struct Pokemon *mon;
+    u16 m0;
+    u16 m1;
+
+    if (gPlayerPartyCount == 0 || gPlayerPartyCount > PARTY_SIZE)
+        return;
+
+    slot = gPlayerPartyCount - 1;
+    mon = &gPlayerParty[slot];
+    if (GetMonData(mon, MON_DATA_SPECIES, NULL) != species)
+        return;
+
+    for (i = 0; i < ARRAY_COUNT(sDraftMoveOverrides); i++)
+    {
+        if (sDraftMoveOverrides[i].species == species)
+        {
+            m0 = sDraftMoveOverrides[i].move0;
+            m1 = sDraftMoveOverrides[i].move1;
+            SetMonMoveSlot(mon, m0, 0);
+            SetMonMoveSlot(mon, m1, 1);
+            return;
+        }
+    }
+}
+
+static void DrawStadiumDraftBoard(u8 windowId, u8 page, u8 cursor)
 {
     static const u8 sColX[3] = {12, 82, 152};
     static const u8 sRowY[3] = {30, 56, 82};
-    u8 row, col;
+    u8 row;
+    u8 col;
+    u8 baseIdx = page * STADIUM_DRAFT_PER_PAGE;
+    u8 globalIdx = baseIdx + cursor;
 
     FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
-    AddTextPrinterParameterized(windowId, FONT_NORMAL, sDraftHeader, 24, 2, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTier0, 8, 18, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTier1, 8, 44, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTier2, 8, 70, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_NORMAL, sDraftHeaders[page], 28, 2, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 0], 8, 18, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 1], 8, 44, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 2], 8, 70, TEXT_SKIP_DRAW, NULL);
 
     for (row = 0; row < 3; row++)
     {
         for (col = 0; col < 3; col++)
         {
-            u8 idx = row * 3 + col;
-            u16 species = GetStadiumDraftSpecies(idx);
+            u8 localIdx = row * 3 + col;
+            u16 species = GetStadiumDraftSpecies(baseIdx + localIdx);
 
-            if (idx == cursor)
+            if (localIdx == cursor)
                 AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftCursor, sColX[col] - 8, sRowY[row], TEXT_SKIP_DRAW, NULL);
             AddTextPrinterParameterized(windowId, FONT_SMALL, gSpeciesNames[species], sColX[col], sRowY[row], TEXT_SKIP_DRAW, NULL);
         }
     }
 
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftInfoText[cursor], 8, 100, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftInfoText[globalIdx], 8, 100, TEXT_SKIP_DRAW, NULL);
     AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftHint, 18, 114, TEXT_SKIP_DRAW, NULL);
     CopyWindowToVram(windowId, COPYWIN_GFX);
 }
@@ -4637,11 +4747,22 @@ static void Task_StadiumDraftBoard(u8 taskId)
     s16 *data = gTasks[taskId].data;
     u8 windowId = data[0];
     u8 cursor = data[1];
+    u8 page = data[2];
     u8 row = cursor / 3;
     u8 col = cursor % 3;
     bool8 changed = FALSE;
 
-    if (JOY_NEW(DPAD_RIGHT))
+    if (JOY_NEW(R_BUTTON))
+    {
+        page = (page + 1) % STADIUM_DRAFT_PAGES;
+        changed = TRUE;
+    }
+    else if (JOY_NEW(L_BUTTON))
+    {
+        page = (page + STADIUM_DRAFT_PAGES - 1) % STADIUM_DRAFT_PAGES;
+        changed = TRUE;
+    }
+    else if (JOY_NEW(DPAD_RIGHT))
     {
         col = (col + 1) % 3;
         changed = TRUE;
@@ -4666,21 +4787,24 @@ static void Task_StadiumDraftBoard(u8 taskId)
     {
         cursor = row * 3 + col;
         data[1] = cursor;
+        data[2] = page;
         PlaySE(SE_SELECT);
-        DrawStadiumDraftBoard(windowId, cursor);
+        DrawStadiumDraftBoard(windowId, page, cursor);
         return;
     }
 
     if (JOY_NEW(A_BUTTON))
     {
-        u16 species = GetStadiumDraftSpecies(cursor);
+        u8 globalIdx = page * STADIUM_DRAFT_PER_PAGE + cursor;
+        u16 species = GetStadiumDraftSpecies(globalIdx);
 
         PlaySE(SE_SHINY);
         ScriptGiveMon(species, 5, ITEM_NONE, 0, 0, 0);
+        UpgradeStadiumDraftStarterLoadout(species);
         FlagSet(FLAG_SYS_POKEMON_GET);
-        *GetVarPointer(VAR_STARTER_MON) = cursor % 3;
+        *GetVarPointer(VAR_STARTER_MON) = globalIdx % 3;
         StringCopy(gStringVar1, gSpeciesNames[species]);
-        gSpecialVar_Result = cursor;
+        gSpecialVar_Result = globalIdx;
 
         ClearStdWindowAndFrameToTransparent(windowId, TRUE);
         RemoveWindow(windowId);
@@ -4712,9 +4836,9 @@ void ShowStadiumDraftBoard(void)
         return;
     }
 
-    LoadStdWindowFrameGfx();
+    SetStandardWindowBorderStyle(windowId, FALSE);
     DrawStdWindowFrame(windowId, FALSE);
-    DrawStadiumDraftBoard(windowId, 0);
+    DrawStadiumDraftBoard(windowId, 0, 0);
     PutWindowTilemap(windowId);
     CopyWindowToVram(windowId, COPYWIN_FULL);
     PlaySE(SE_SELECT);
@@ -4724,6 +4848,7 @@ void ShowStadiumDraftBoard(void)
     {
         gTasks[taskId].data[0] = windowId;
         gTasks[taskId].data[1] = 0;
+        gTasks[taskId].data[2] = 0;
         LockPlayerFieldControls();
     }
     else

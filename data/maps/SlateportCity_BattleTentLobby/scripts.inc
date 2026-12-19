@@ -526,6 +526,200 @@ SlateportCity_BattleTentLobby_EventScript_Woman::
 	release
 	end
 
+SlateportCity_BattleTentLobby_EventScript_HealNurse::
+	lock
+	faceplayer
+	msgbox SlateportCity_BattleTentLobby_Text_HealPrepAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SlateportCity_BattleTentLobby_EventScript_HealNurseAskPC
+	playse SE_USE_ITEM
+	special HealPlayerParty
+	waitse
+	msgbox SlateportCity_BattleTentLobby_Text_HealPrepDone, MSGBOX_DEFAULT
+SlateportCity_BattleTentLobby_EventScript_HealNurseAskPC::
+	msgbox SlateportCity_BattleTentLobby_Text_HealNursePCAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, EventScript_PC
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_PCTerminal::
+	goto EventScript_PC
+	end
+
+SlateportCity_BattleTentLobby_EventScript_Cameraman::
+	lock
+	faceplayer
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_ge VAR_RESULT, 4, SlateportCity_BattleTentLobby_EventScript_CamStage4
+	goto_if_eq VAR_RESULT, 3, SlateportCity_BattleTentLobby_EventScript_CamStage3
+	goto_if_eq VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_CamStage2
+	msgbox SlateportCity_BattleTentLobby_Text_CamStage1, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_CamStage2::
+	msgbox SlateportCity_BattleTentLobby_Text_CamStage2, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_CamStage3::
+	msgbox SlateportCity_BattleTentLobby_Text_CamStage3, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_CamStage4::
+	msgbox SlateportCity_BattleTentLobby_Text_CamStage4, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_HotSectorReporter::
+	lock
+	faceplayer
+	special BufferStadiumLeaderboard
+	msgbox SlateportCity_BattleTentLobby_Text_ReporterTicker, MSGBOX_DEFAULT
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_ge VAR_RESULT, 4, SlateportCity_BattleTentLobby_EventScript_HotStage4
+	goto_if_eq VAR_RESULT, 3, SlateportCity_BattleTentLobby_EventScript_HotStage3
+	goto_if_eq VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_HotStage2
+	msgbox SlateportCity_BattleTentLobby_Text_HotStage1, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_HotStage2::
+	msgbox SlateportCity_BattleTentLobby_Text_HotStage2, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_HotStage3::
+	msgbox SlateportCity_BattleTentLobby_Text_HotStage3, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_HotStage4::
+	msgbox SlateportCity_BattleTentLobby_Text_HotStage4, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_PerimScout::
+	lock
+	faceplayer
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_ge VAR_RESULT, 3, SlateportCity_BattleTentLobby_EventScript_ScoutLate
+	goto_if_eq VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_ScoutMid
+	msgbox SlateportCity_BattleTentLobby_Text_ScoutEarly, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_ScoutMid::
+	msgbox SlateportCity_BattleTentLobby_Text_ScoutMid, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_ScoutLate::
+	msgbox SlateportCity_BattleTentLobby_Text_ScoutLate, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_Contender::
+	lock
+	faceplayer
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_ge VAR_RESULT, 4, SlateportCity_BattleTentLobby_EventScript_ContenderStage4
+	goto_if_eq VAR_RESULT, 3, SlateportCity_BattleTentLobby_EventScript_ContenderStage3
+	goto_if_eq VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_ContenderStage2
+	msgbox SlateportCity_BattleTentLobby_Text_ContenderStage1, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_ContenderStage2::
+	msgbox SlateportCity_BattleTentLobby_Text_ContenderStage2, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_ContenderStage3::
+	msgbox SlateportCity_BattleTentLobby_Text_ContenderStage3, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_ContenderStage4::
+	msgbox SlateportCity_BattleTentLobby_Text_ContenderStage4, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_Text_HealPrepAsk:
+	.string "PREP STATION: Heal your party now?$"
+
+SlateportCity_BattleTentLobby_Text_HealPrepDone:
+	.string "All healed and stage-ready!\n"
+	.string "Go light up the Drome!$"
+
+SlateportCity_BattleTentLobby_Text_HealNursePCAsk:
+	.string "Open PC Storage to swap partners?$"
+
+SlateportCity_BattleTentLobby_Text_CamStage1:
+	.string "CAMERAMAN: Rolling on the No.100\n"
+	.string "Wild-Card! Give us a good shot!$"
+
+SlateportCity_BattleTentLobby_Text_CamStage2:
+	.string "CAMERAMAN: Your Rookie Cup win\n"
+	.string "spiked our broadcast ratings!$"
+
+SlateportCity_BattleTentLobby_Text_CamStage3:
+	.string "CAMERAMAN: Everyone's tuned in for\n"
+	.string "your climb to the No.1 Charter!$"
+
+SlateportCity_BattleTentLobby_Text_CamStage4:
+	.string "CAMERAMAN: Drome headliner coming\n"
+	.string "through! Cameras locked on you!$"
+
+SlateportCity_BattleTentLobby_Text_ReporterTicker:
+	.string "HOT SECTOR MONITOR LIVE\n"
+	.string "Rank: No.{STR_VAR_1} ({STR_VAR_2})\l"
+	.string "Next: {STR_VAR_3}$"
+
+SlateportCity_BattleTentLobby_Text_HotStage1:
+	.string "TIP: ROUTE 101-103 hold early\n"
+	.string "EEVEE, RALTS, MAREEP & POLIWAG!$"
+
+SlateportCity_BattleTentLobby_Text_HotStage2:
+	.string "TIP: ROUTE 110 shines with Electric\n"
+	.string "scouts; ROUTE 111 holds CUBONE!$"
+
+SlateportCity_BattleTentLobby_Text_HotStage3:
+	.string "TIP: Surf ROUTE 122/123 for rare\n"
+	.string "LAPRAS & DRATINI (Lv.28-33)!$"
+
+SlateportCity_BattleTentLobby_Text_HotStage4:
+	.string "TIP: SEAFLOOR CAVERN & DESERT\n"
+	.string "UNDERPASS hide rare 5% cameos!$"
+
+SlateportCity_BattleTentLobby_Text_ScoutEarly:
+	.string "SCOUT: Port to ROUTE 101 or RUSTURF\n"
+	.string "for fresh early-game partners!$"
+
+SlateportCity_BattleTentLobby_Text_ScoutMid:
+	.string "SCOUT: Try ROUTE 113 for SKARMORY\n"
+	.string "or ROUTE 122/123 Surf scouts!$"
+
+SlateportCity_BattleTentLobby_Text_ScoutLate:
+	.string "SCOUT: Deep Perim caves hold rare\n"
+	.string "MINDGAR, FROSTPERT & IRONLEM!$"
+
+SlateportCity_BattleTentLobby_Text_ContenderStage1:
+	.string "CONTENDER: An unseeded Wild-Card?\n"
+	.string "Prove it on the Sparring stage!$"
+
+SlateportCity_BattleTentLobby_Text_ContenderStage2:
+	.string "CONTENDER: Buzz is huge after your\n"
+	.string "Rookie Cup & Mid-Tier run!$"
+
+SlateportCity_BattleTentLobby_Text_ContenderStage3:
+	.string "CONTENDER: You're actually shaking\n"
+	.string "up WALLACE's No.1 Charter!$"
+
+SlateportCity_BattleTentLobby_Text_ContenderStage4:
+	.string "CONTENDER: The whole Drome chants\n"
+	.string "your name! Undisputed legend!$"
+
 SlateportCity_BattleTentLobby_Text_LeaderboardStatus:
 	.string "HOENN STADIUM RANKINGS\n"
 	.string "Your Rank: No.{STR_VAR_1} ({STR_VAR_2})\l"

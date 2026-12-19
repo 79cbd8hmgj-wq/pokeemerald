@@ -549,3 +549,20 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 1. **Drome Ladder:** Confirm `Sparring (Lv.10+)` is available in Stage 1, and `Mid-Tier Bracket (Lv.30+)` unlocks in Stage 2.
 2. **Rival/Wally Drop-Ins:** Talk to the lobby challenger NPC after Badge 3 (May), Badge 6 (Wally), and Game Clear.
 3. **8 Hoenn Gyms:** Confirm live qualifier intro/defeat copy in each Gym without breaking any badge/TM reward scripts.
+
+## PR #42 — Living Drome Hub: Dedicated Stations, In-Hub Heal/PC, Dynamic NPCs & Arc Atmosphere (`codex/living-drome-hub`)
+- **In-Hub Heal, PC & Station Layout (`data/maps/SlateportCity_BattleTentLobby/map.json`, `scripts.inc`):**
+  - Verified against `data/layouts/BattleTentLobby/map.bin` (`13x10`, zero overlapping coordinates, doors `(6,9)/(7,9)` and spawn `(6,8)` unobstructed):
+    - **`(8, 6)`** `OBJ_EVENT_GFX_NURSE` — **Heal & Prep Attendant** (`HealPlayerParty` + `SE_USE_ITEM` + optional direct `EventScript_PC` access).
+    - **`(9, 5)`** `bg_event` — **PC / Storage Terminal** (facing north from `(9, 6)`).
+    - **`(10, 6)`** `OBJ_EVENT_GFX_CAMERAMAN` — Stage 1-4 Arc-reactive broadcast reactions.
+    - **`(11, 6)`** `OBJ_EVENT_GFX_REPORTER_F` — **Hot Sector Broadcast Monitor** (`BufferStadiumLeaderboard` + rotating PR #40 Perim scouting tips).
+    - **`(2, 6)`** `OBJ_EVENT_GFX_HIKER` — **Perim Scout** (Arc-reactive tips for `Route 101-103`, `Route 110/113`, `Route 122/123` `LAPRAS`/`DRATINI`, and deep cave cameos).
+    - **`(9, 8)`** `OBJ_EVENT_GFX_BLACK_BELT` — **Drome Contender** (Stage 1 skeptical -> Stage 2 buzzing -> Stage 3 No. 1 Charter hype -> Stage 4 crowd favorite).
+- **Dynamic Stage Atmosphere (`src/fieldmap.c`):**
+  - `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY` (`MUS_B_DOME_LOBBY`) now shifts subtle world-tile palette grading (`BG_PLTT_ID(0..12)` only) across Stages 1-4: slate-navy (`S1`) -> electric cyan (`S2`) -> amber-crimson (`S3`) -> championship gold (`S4`).
+
+### PR #42 Emulator Checks
+1. **Heal & PC:** Talk to Nurse at `(8, 6)` to heal and open PC; interact with PC Terminal at `(9, 5)` facing north.
+2. **Living Crowd:** Talk to Cameraman, Reporter, Perim Scout, and Contender across Stages 1-4 and confirm Arc-reactive lines and Hot Sector tips update cleanly.
+3. **Palette Mood:** Confirm zero palette leak into overworld menus or other maps when exiting the Drome.

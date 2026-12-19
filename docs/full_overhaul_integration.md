@@ -533,3 +533,19 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   - Upgraded all **15** `100%`-filler `water_mons` surf tables with Arc-matched level bands (`Lv. 12-22` early, `Lv. 22-33` mid, `Lv. 32-42` late) and distinct Water/Ice/Dragon scouts (`POLIWAG`, `SLOWPOKE`, `CHINCHOU`, `CORPHISH`, `SHELLDER`, `STARYU`, `HORSEA`, `CARVANHA`, `SPHEAL`, `MANTINE`, `SEADRA`, `LANTURN`, `LAPRAS`, `DRATINI`).
   - Trimmed filler bloat across **15** cave maps (`MAP_RUSTURF_TUNNEL`, `MAP_CAVE_OF_ORIGIN_*`, `MAP_SEAFLOOR_CAVERN_ROOM1-8`, `MAP_DESERT_UNDERPASS`) and added 5% biome cameos (`EEVEE`, `MINDGAR`, `FROSTPERT`, `IRONLEM`).
   - Regenerated `src/data/wild_encounters.h` via `tools/jsonproc/jsonproc` (byte-identical) while preserving PR #4 `EXPECTED_RATES`.
+
+## PR #41 — CI Stabilization, Mid-Tier Drome Bracket, Rival Drop-Ins & Mid-Game Broadcast Copy (`codex/drome-midtier-broadcast-copy`)
+- **CI Build & Runtime Stabilization (`db313ef54`):**
+  - Merged `codex/ci-runtime-stabilization` (`56d8e247f`, passing run `50506331218`) with zero conflicts — fixes the `agbcc` `sCharterLabels` brace-scalar-initializer failure from run `50531853074`, places Stadium camera state in zero-initialized EWRAM, fixes rank-up fanfare sequencing, and adds `tools/validate_stadium_runtime.py`.
+- **Mid-Tier Drome Bracket & Rival/Wally Drop-Ins (`include/constants/opponents.h`, `src/data/trainers.h`, `src/data/trainer_parties.h`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Aliased unused slot `854` (`TRAINER_MAY_PLACEHOLDER`, formerly Lv. 5 Kyogre) as `TRAINER_STADIUM_MIDTIER` (`Lv. 29-33` 3v3: `KIRLIA 29`, `BRELOOM 31`, `MANECTRIC 33`, Stadium AI enabled), keeping `MAX_TRAINERS_COUNT = 864` (`max_id = 863`).
+  - Removed the Stage 2 lock on early `Sparring` (`Lv. 10-15`) so players can spar inside the Drome immediately after drafting.
+  - Added repeatable **Mid-Tier Bracket (`Rec: Lv.30+`)** to the Slateport Drome menu bridging `Rookie Cup` (`Lv. 22-24`) to `Lineage Cup` (`Lv. 40-42`).
+  - Upgraded `SlateportCity_BattleTentLobby_EventScript_Girl` into Arc-reactive **Rival (`MAY`) & `WALLY` drop-ins** (toggled by `FLAG_BADGE03_GET`, `FLAG_BADGE06_GET`, `FLAG_SYS_GAME_CLEAR`, zero new save vars) offering an optional `Lv.30+` showcase bout.
+- **8 Hoenn Gym Broadcast Copy Alignment (`Rustboro`, `Dewford`, `Mauville`, `Lavaridge_1F`, `Petalburg`, `Fortree`, `Mossdeep`, `Sootopolis_1F`):**
+  - Rewrote all 8 Gym Leader Intro & Defeat strings to live Drome Qualifier / Wild-Card / No. 1 Charter hooks (zero changes to teams, puzzles, or badge logic).
+
+### PR #41 Emulator Checks
+1. **Drome Ladder:** Confirm `Sparring (Lv.10+)` is available in Stage 1, and `Mid-Tier Bracket (Lv.30+)` unlocks in Stage 2.
+2. **Rival/Wally Drop-Ins:** Talk to the lobby challenger NPC after Badge 3 (May), Badge 6 (Wally), and Game Clear.
+3. **8 Hoenn Gyms:** Confirm live qualifier intro/defeat copy in each Gym without breaking any badge/TM reward scripts.

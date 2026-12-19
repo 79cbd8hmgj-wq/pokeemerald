@@ -1260,15 +1260,14 @@ PetalburgCity_Gym_Text_YouHaveGottenStronger:
 	.string "that you've earned.$"
 
 PetalburgCity_Gym_Text_NormanIntro:
-	.string "DAD: Welcome to CROWN HALL, {PLAYER}.\p"
-	.string "You earned four badges, and now I\n"
-	.string "step onto this 5v5 stage not just\l"
-	.string "as your father, but as Rank No.38!\p"
-	.string "Show the region what you've built!$"
+	.string "LIVE QUALIFIER - NORMAN!\n"
+	.string "All eyes in the Drome are on us!\p"
+	.string "Show me what our Wild-Card learned\n"
+	.string "out in HOENN's wild sectors!$"
 
 PetalburgCity_Gym_Text_NormanDefeat:
-	.string "…Ha! To think my own child just\n"
-	.string "bested Rank No.38 on live stage!$"
+	.string "Well fought! No holding back on air.\n"
+	.string "You're ready for the big brackets!$"
 
 PetalburgCity_Gym_Text_ReceivedBalanceBadge:
 	.string "{PLAYER} received the BALANCE BADGE\n"

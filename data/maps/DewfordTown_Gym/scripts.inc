@@ -378,14 +378,14 @@ DewfordTown_Gym_Text_CristianPostBattle:
 	.string "Go after that BADGE!$"
 
 DewfordTown_Gym_Text_BrawlyIntro:
-	.string "I'm BRAWLY, Rank No.68 of the\n"
-	.string "DOJO RING TRIAL!\p"
-	.string "A good match rides waves of momentum\n"
-	.string "back and forth - let's clash in 3v3!$"
+	.string "LIVE QUALIFIER - BRAWLY!\n"
+	.string "Heard the Drome picked a Wild-Card!\p"
+	.string "Show the cameras real grit against\n"
+	.string "my FIGHTING wave!$"
 
 DewfordTown_Gym_Text_BrawlyDefeat:
-	.string "Whoa! Your momentum swamped my\n"
-	.string "entire dojo! Take this BADGE!$"
+	.string "Whoa! The crowd loved that wave!\n"
+	.string "You're climbing fast toward No.1!$"
 
 DewfordTown_Gym_Text_ReceivedKnuckleBadge:
 	.string "{PLAYER} received the KNUCKLE BADGE\n"

@@ -4,6 +4,7 @@
 #include "battle_main.h"
 #include "battle_message.h"
 #include "battle_setup.h"
+#include "battle_util.h"
 #include "bg.h"
 #include "data.h"
 #include "decompress.h"
@@ -865,10 +866,10 @@ static void ApplyStadiumArenaPaletteTint(void)
     u8 coeff = 0;
     u16 mapId = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
 
-    if (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_EREADER_TRAINER | BATTLE_TYPE_RECORDED_LINK))
+    if (!StadiumPresentationEnabled())
         return;
 
-    if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TRAINER) && gTrainerBattleOpponent_A < TRAINERS_COUNT)
     {
         u8 trainerClass = gTrainers[gTrainerBattleOpponent_A].trainerClass;
         switch (gTrainerBattleOpponent_A)
@@ -1015,6 +1016,9 @@ static void ApplyStadiumBroadcastUIPalette(void)
      * Text colors (indices 1 & 5) stay crisp white for maximum readability. */
     u16 *unfad = &gPlttBufferUnfaded[BG_PLTT_ID(0)];
     u16 *fad = &gPlttBufferFaded[BG_PLTT_ID(0)];
+
+    if (!StadiumPresentationEnabled())
+        return;
 
     unfad[1] = RGB(31, 31, 31);
     unfad[3] = RGB(4, 8, 16);

@@ -235,14 +235,14 @@ FortreeCity_Gym_Text_DariusPostBattle:
 	.string "WINONA's POKéMON are all business.$"
 
 FortreeCity_Gym_Text_WinonaIntro:
-	.string "Welcome to SKY PAVILION, Stage 3\n"
-	.string "contender.\p"
-	.string "I am WINONA, Rank No.30. Let our\n"
-	.string "5v5 flight dance across the wind!$"
+	.string "LIVE QUALIFIER - WINONA!\n"
+	.string "The broadcast winds favor the bold!\p"
+	.string "Step into the sky stage and earn\n"
+	.string "your shot at the No.1 Charter!$"
 
 FortreeCity_Gym_Text_WinonaDefeat:
-	.string "What breathtaking aerial rhythm…\n"
-	.string "Please accept the FEATHER BADGE.$"
+	.string "Graceful flight! The crowd roars!\n"
+	.string "LINEAGE CUP awaits you next!$"
 
 FortreeCity_Gym_Text_ReceivedFeatherBadge:
 	.string "{PLAYER} received the FEATHER BADGE\n"

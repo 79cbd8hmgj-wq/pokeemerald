@@ -302,15 +302,14 @@ LavaridgeTown_Gym_B1F_Text_EliPostBattle:
 	.string "Hehehehe.$"
 
 LavaridgeTown_Gym_1F_Text_FlanneryIntro:
-	.string "Welcome to MAGMA COLOSSEUM!\n"
-	.string "I'm FLANNERY - Rank No.48!\p"
-	.string "I saw your ARC 2 Lineage push on\n"
-	.string "the broadcast, and I'm proving I\l"
-	.string "belong in the Top 50 right now!$"
+	.string "LIVE QUALIFIER - FLANNERY!\n"
+	.string "Welcome to the hottest broadcast!\p"
+	.string "We're putting HOENN's fire on air\n"
+	.string "for the Open Circuit climb!$"
 
 LavaridgeTown_Gym_1F_Text_FlanneryDefeat:
-	.string "Whoa! Your Lineage squad burned\n"
-	.string "hotter than our volcanic arena!$"
+	.string "My word! You burned right through!\n"
+	.string "Keep heating up the Drome!$"
 
 LavaridgeTown_Gym_1F_Text_ReceivedHeatBadge:
 	.string "{PLAYER} received the HEAT BADGE\n"

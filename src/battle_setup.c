@@ -513,9 +513,10 @@ static void TryApplyStadiumMatchParity(void)
     gPlayerPartyCount = selected;
 }
 
-static void RestoreStadiumMatchParity(void)
+void RestoreStadiumMatchParity(void)
 {
     u8 i;
+    u8 restoredLevelUps = 0;
 
     if (!sStadiumPartyTrimmed)
         return;
@@ -524,11 +525,21 @@ static void RestoreStadiumMatchParity(void)
     {
         u8 origSlot = sStadiumSavedSlotMap[i];
         if (origSlot < PARTY_SIZE && GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG) != SPECIES_NONE)
+        {
             sStadiumSavedPlayerParty[origSlot] = gPlayerParty[i];
+            if (gLeveledUpInBattle & (1 << i))
+                restoredLevelUps |= 1 << origSlot;
+        }
     }
     memcpy(gPlayerParty, sStadiumSavedPlayerParty, sizeof(gPlayerParty));
     gPlayerPartyCount = sStadiumSavedPartyCount;
+    gLeveledUpInBattle = restoredLevelUps;
     sStadiumPartyTrimmed = FALSE;
+
+    // The victory script healed the participating squad; the promised heal
+    // must also cover its reserves once they are back in the full party.
+    if (gBattleOutcome == B_OUTCOME_WON && IsStadiumGymLeaderOrRivalTrainer(gTrainerBattleOpponent_A))
+        HealPlayerParty();
 }
 
 static void DoTrainerBattle(void)

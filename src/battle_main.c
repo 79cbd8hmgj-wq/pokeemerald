@@ -5419,6 +5419,10 @@ static void FreeResetData_ReturnToOvOrDoEvolutions(void)
 {
     if (!gPaletteFade.active)
     {
+        ResetStadiumCameraFX();
+        // Restore reserves and rebase level-up bits before evolution can
+        // create Shedinja or otherwise inspect free slots in the party.
+        RestoreStadiumMatchParity();
         ResetSpriteData();
         if (gLeveledUpInBattle == 0 || gBattleOutcome != B_OUTCOME_WON)
         {
@@ -5490,7 +5494,6 @@ static void ReturnFromBattleToOverworld(void)
 
     gSpecialVar_Result = gBattleOutcome;
     gMain.inBattle = FALSE;
-    ResetStadiumCameraFX();
     gMain.callback1 = gPreBattleCallback1;
 
     if (gBattleTypeFlags & BATTLE_TYPE_ROAMER)

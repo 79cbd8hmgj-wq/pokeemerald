@@ -12678,11 +12678,9 @@ static const struct TrainerMonNoItemDefaultMoves sParty_BrendanLinkPlaceholder[]
 };
 
 static const struct TrainerMonNoItemDefaultMoves sParty_MayLinkPlaceholder[] = {
-    {
-    .iv = 0,
-    .lvl = 5,
-    .species = SPECIES_KYOGRE,
-    }
+    { .iv = 140, .lvl = 29, .species = SPECIES_KIRLIA },
+    { .iv = 140, .lvl = 31, .species = SPECIES_BRELOOM },
+    { .iv = 160, .lvl = 33, .species = SPECIES_MANECTRIC },
 };
 
 static const struct TrainerMonNoItemDefaultMoves sParty_StadiumRookie1[] = {

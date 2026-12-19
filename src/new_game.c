@@ -45,6 +45,7 @@
 #include "mystery_gift.h"
 #include "union_room_chat.h"
 #include "constants/items.h"
+#include "constants/heal_locations.h"
 
 extern const u8 EventScript_ResetAllMapFlags[];
 
@@ -194,6 +195,8 @@ void NewGameInitData(void)
     ResetFanClub();
     ResetLotteryCorner();
     WarpToTruck();
+    // The truck/home cutscene no longer initializes the first whiteout warp.
+    SetLastHealLocationWarp(HEAL_LOCATION_SLATEPORT_CITY);
     RunScriptImmediately(EventScript_ResetAllMapFlags);
     FlagSet(FLAG_RECEIVED_RUNNING_SHOES);
     FlagSet(FLAG_SYS_B_DASH);

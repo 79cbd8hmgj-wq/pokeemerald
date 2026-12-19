@@ -23,6 +23,7 @@
 #include "link.h"
 #include "list_menu.h"
 #include "main.h"
+#include "map_name_popup.h"
 #include "mystery_gift.h"
 #include "match_call.h"
 #include "menu.h"
@@ -4442,12 +4443,12 @@ u16 CheckStadiumChampionStatus(void)
 static const struct WindowTemplate sWindowTemplate_StadiumBracket =
 {
     .bg = 0,
-    .tilemapLeft = 2,
+    .tilemapLeft = 3,
     .tilemapTop = 1,
-    .width = 26,
+    .width = 23,
     .height = 17,
     .paletteNum = 15,
-    .baseBlock = 0x194,
+    .baseBlock = 8,
 };
 
 static void Task_StadiumBracketViewer(u8 taskId)
@@ -4488,15 +4489,17 @@ void ShowStadiumBracketViewer(void)
     u8 targetRank = 1;
     const u8 *targetName = GetStadiumNextRankedTarget(&targetRank);
 
+    gSpecialVar_Result = FALSE;
+    HideMapNamePopUpWindow();
     windowId = AddWindow(&sWindowTemplate_StadiumBracket);
     if (windowId == WINDOW_NONE)
         return;
 
-    SetStandardWindowBorderStyle(windowId, FALSE);
+    LoadMessageBoxAndBorderGfx();
     DrawStdWindowFrame(windowId, FALSE);
     FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
 
-    AddTextPrinterParameterized(windowId, FONT_NORMAL, sHeader, 16, 2, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_NORMAL, sHeader, 8, 2, TEXT_SKIP_DRAW, NULL);
 
     ConvertIntToDecimalStringN(gStringVar1, stage, STR_CONV_MODE_LEFT_ALIGN, 1);
     ConvertIntToDecimalStringN(gStringVar2, rank, STR_CONV_MODE_LEFT_ALIGN, 3);
@@ -4505,19 +4508,19 @@ void ShowStadiumBracketViewer(void)
     AddTextPrinterParameterized(windowId, FONT_SMALL, gStringVar4, 8, 20, TEXT_SKIP_DRAW, NULL);
 
     AddTextPrinterParameterized(windowId, FONT_SMALL, sLineV, 8, 36, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED) ? sTagClear : sTagOpen, 152, 36, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED) ? sTagClear : sTagOpen, 144, 36, TEXT_SKIP_DRAW, NULL);
 
     AddTextPrinterParameterized(windowId, FONT_SMALL, sLineR, 8, 50, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED) ? sTagClear : (stage >= 2 ? sTagOpen : sTagLock), 152, 50, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED) ? sTagClear : (stage >= 2 ? sTagOpen : sTagLock), 144, 50, TEXT_SKIP_DRAW, NULL);
 
     AddTextPrinterParameterized(windowId, FONT_SMALL, sLineL, 8, 64, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED) ? sTagClear : (stage >= 3 ? sTagOpen : sTagLock), 152, 64, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED) ? sTagClear : (stage >= 3 ? sTagOpen : sTagLock), 144, 64, TEXT_SKIP_DRAW, NULL);
 
     AddTextPrinterParameterized(windowId, FONT_SMALL, sLineF, 8, 78, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED) ? sTagClear : (stage >= 3 ? sTagOpen : sTagLock), 152, 78, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED) ? sTagClear : (stage >= 3 ? sTagOpen : sTagLock), 144, 78, TEXT_SKIP_DRAW, NULL);
 
     AddTextPrinterParameterized(windowId, FONT_SMALL, sLineC, 8, 92, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED) ? sTagClear : (stage >= 4 ? sTagOpen : sTagLock), 152, 92, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED) ? sTagClear : (stage >= 4 ? sTagOpen : sTagLock), 144, 92, TEXT_SKIP_DRAW, NULL);
 
     if (rank == 1)
     {
@@ -4540,6 +4543,7 @@ void ShowStadiumBracketViewer(void)
     if (taskId != TASK_NONE)
     {
         gTasks[taskId].data[0] = windowId;
+        gSpecialVar_Result = TRUE;
         LockPlayerFieldControls();
     }
     else
@@ -4553,11 +4557,11 @@ static const struct WindowTemplate sWindowTemplate_StadiumDraft =
 {
     .bg = 0,
     .tilemapLeft = 1,
-    .tilemapTop = 1,
+    .tilemapTop = 2,
     .width = 28,
-    .height = 17,
+    .height = 14,
     .paletteNum = 15,
-    .baseBlock = 0x194,
+    .baseBlock = 8,
 };
 
 static const u8 sDraftHeader0[]   = _("DRAFT DESK · PAGE 1/4");
@@ -4696,23 +4700,34 @@ static const struct DraftStarterLoadout sDraftLoadouts[STADIUM_DRAFT_COUNT] =
     { SPECIES_AERODACTYL, MOVE_WING_ATTACK,   MOVE_BITE,         ITEM_HARD_STONE },
 };
 
-static u16 sDraftPreviewSpriteId = 0xFFFF;
+static EWRAM_DATA u16 sDraftPreviewSpriteId = 0;
+static EWRAM_DATA bool8 sDraftPreviewActive = FALSE;
 
 static void DestroyStadiumDraftPreview(void)
 {
-    if (sDraftPreviewSpriteId != 0xFFFF)
+    if (sDraftPreviewActive)
     {
         FreeAndDestroyMonPicSprite(sDraftPreviewSpriteId);
-        sDraftPreviewSpriteId = 0xFFFF;
+        sDraftPreviewActive = FALSE;
     }
 }
 
 static void UpdateStadiumDraftPreview(u16 species)
 {
+    u32 personality = 0x12345678;
+    u16 tag = GetMonSpritePalStructFromOtIdPersonality(species, 0, personality)->tag;
+
     DestroyStadiumDraftPreview();
-    sDraftPreviewSpriteId = CreateMonPicSprite_HandleDeoxys(species, 0, 0, TRUE, 198, 54, 14, 0xFFFF);
+    // The field owns its existing OBJ palettes. Skip the optional picture
+    // when no independent palette is available, rather than overwriting one.
+    if (IndexOfSpritePaletteTag(tag) != 0xFF || IndexOfSpritePaletteTag(TAG_NONE) == 0xFF)
+        return;
+    sDraftPreviewSpriteId = CreateMonPicSprite_HandleDeoxys(species, 0, personality, TRUE, 198, 52, 0, tag);
     if (sDraftPreviewSpriteId < MAX_SPRITES)
+    {
+        sDraftPreviewActive = TRUE;
         gSprites[sDraftPreviewSpriteId].oam.priority = 0;
+    }
 }
 
 static void UpgradeStadiumDraftStarterLoadout(u16 species)
@@ -4745,8 +4760,8 @@ static void UpgradeStadiumDraftStarterLoadout(u16 species)
 
 static void DrawStadiumDraftBoard(u8 windowId, u8 page, u8 cursor)
 {
-    static const u8 sColX[3] = {10, 66, 122};
-    static const u8 sRowY[3] = {30, 56, 82};
+    static const u8 sColX[3] = {8, 60, 112};
+    static const u8 sRowY[3] = {23, 45, 67};
     u8 row;
     u8 col;
     u8 baseIdx = page * STADIUM_DRAFT_PER_PAGE;
@@ -4754,9 +4769,9 @@ static void DrawStadiumDraftBoard(u8 windowId, u8 page, u8 cursor)
 
     FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
     AddTextPrinterParameterized(windowId, FONT_NORMAL, sDraftHeaders[page], 10, 2, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 0], 6, 18, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 1], 6, 44, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 2], 6, 70, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 0], 6, 12, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 1], 6, 34, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 2], 6, 56, TEXT_SKIP_DRAW, NULL);
 
     for (row = 0; row < 3; row++)
     {
@@ -4771,8 +4786,8 @@ static void DrawStadiumDraftBoard(u8 windowId, u8 page, u8 cursor)
         }
     }
 
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftInfoText[globalIdx], 6, 102, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftHint, 6, 118, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftInfoText[globalIdx], 6, 84, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftHint, 6, 99, TEXT_SKIP_DRAW, NULL);
     CopyWindowToVram(windowId, COPYWIN_GFX);
     UpdateStadiumDraftPreview(GetStadiumDraftSpecies(globalIdx));
 }
@@ -4850,7 +4865,16 @@ static void Task_StadiumDraftBoard(u8 taskId)
 
         DestroyStadiumDraftPreview();
         PlaySE(SE_SHINY);
-        ScriptGiveMon(species, 5, ITEM_NONE, 0, 0, 0);
+        if (gPlayerPartyCount >= PARTY_SIZE
+         || ScriptGiveMon(species, 5, ITEM_NONE, 0, 0, 0) != MON_GIVEN_TO_PARTY)
+        {
+            gSpecialVar_Result = STADIUM_DRAFT_COUNT;
+            ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+            RemoveWindow(windowId);
+            DestroyTask(taskId);
+            ScriptContext_Enable();
+            return;
+        }
         UpgradeStadiumDraftStarterLoadout(species);
         FlagSet(FLAG_SYS_POKEMON_GET);
         *GetVarPointer(VAR_STARTER_MON) = globalIdx % 3;
@@ -4881,6 +4905,8 @@ void ShowStadiumDraftBoard(void)
     u8 windowId;
     u8 taskId;
 
+    gSpecialVar_Result = STADIUM_DRAFT_COUNT;
+    HideMapNamePopUpWindow();
     windowId = AddWindow(&sWindowTemplate_StadiumDraft);
     if (windowId == WINDOW_NONE)
     {
@@ -4888,7 +4914,7 @@ void ShowStadiumDraftBoard(void)
         return;
     }
 
-    SetStandardWindowBorderStyle(windowId, FALSE);
+    LoadMessageBoxAndBorderGfx();
     DrawStdWindowFrame(windowId, FALSE);
     DrawStadiumDraftBoard(windowId, 0, 0);
     PutWindowTilemap(windowId);
@@ -4902,6 +4928,7 @@ void ShowStadiumDraftBoard(void)
         gTasks[taskId].data[0] = windowId;
         gTasks[taskId].data[1] = 0;
         gTasks[taskId].data[2] = 0;
+        gSpecialVar_Result = 0;
         LockPlayerFieldControls();
     }
     else
@@ -4977,7 +5004,7 @@ void BufferStadiumCircuitTicker(void)
         StringCopy(gStringVar3, sWallaceChamp);
 }
 
-static const u8 *const sCharterLabels[15] =
+static const u8 sCharterLabels[15][18] =
 {
     _("PORT: ROUTE 101"),
     _("PORT: DAY CARE"),
@@ -5054,7 +5081,7 @@ static void DrawStadiumCharterPage(u8 windowId, u8 page, u8 cursor)
         if (i == cursor)
             AddTextPrinterParameterized(windowId, FONT_SMALL, sCursor, 4, y, TEXT_SKIP_DRAW, NULL);
         AddTextPrinterParameterized(windowId, FONT_SMALL, sCharterLabels[idx], 14, y, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(windowId, FONT_SMALL, open ? sOpen : sLocked, 160, y, TEXT_SKIP_DRAW, NULL);
+        AddTextPrinterParameterized(windowId, FONT_SMALL, open ? sOpen : sLocked, 144, y, TEXT_SKIP_DRAW, NULL);
     }
     AddTextPrinterParameterized(windowId, FONT_SMALL, sHint, 8, 114, TEXT_SKIP_DRAW, NULL);
     CopyWindowToVram(windowId, COPYWIN_FULL);
@@ -5125,25 +5152,27 @@ void ShowStadiumCharterMenu(void)
     static const struct WindowTemplate sCharterWin =
     {
         .bg = 0,
-        .tilemapLeft = 2,
+        .tilemapLeft = 3,
         .tilemapTop = 2,
-        .width = 26,
+        .width = 24,
         .height = 16,
         .paletteNum = 15,
-        .baseBlock = 0x194,
+        .baseBlock = 8,
     };
     u8 windowId;
     u8 taskId;
 
+    gSpecialVar_Result = 255;
+    HideMapNamePopUpWindow();
     windowId = AddWindow(&sCharterWin);
     if (windowId == WINDOW_NONE)
     {
         gSpecialVar_Result = 255;
-        ScriptContext_Enable();
         return;
     }
 
-    SetStandardWindowBorderStyle(windowId, FALSE);
+    LoadMessageBoxAndBorderGfx();
+    DrawStdWindowFrame(windowId, FALSE);
     DrawStadiumCharterPage(windowId, 0, 0);
     taskId = CreateTask(Task_StadiumCharterMenu, 80);
     if (taskId == TASK_NONE)
@@ -5151,10 +5180,11 @@ void ShowStadiumCharterMenu(void)
         gSpecialVar_Result = 255;
         ClearStdWindowAndFrameToTransparent(windowId, TRUE);
         RemoveWindow(windowId);
-        ScriptContext_Enable();
         return;
     }
     gTasks[taskId].data[0] = windowId;
     gTasks[taskId].data[1] = 0;
     gTasks[taskId].data[2] = 0;
+    gSpecialVar_Result = 0; // Setup succeeded; selection is returned after waitstate.
+    LockPlayerFieldControls();
 }

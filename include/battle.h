@@ -468,6 +468,7 @@ struct BattleStruct
     u8 stadiumAnnouncerId;
     u8 stadiumPlayerKoStreak;
     bool8 stadiumFirstKoAnnounced;
+    bool8 stadiumKoPrintPending;
     bool8 stadiumSquadBannerShown;
     bool8 stadiumFieldEffectShown;
     bool8 stadiumLeadBondShown;

@@ -313,6 +313,8 @@ SlateportCity_BattleTentLobby_EventScript_Man::
 	msgbox SlateportCity_BattleTentLobby_Text_CupWelcome, MSGBOX_DEFAULT
 	msgbox SlateportCity_BattleTentLobby_Text_AskRookieCup, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_RookieCup
+	msgbox SlateportCity_BattleTentLobby_Text_AskMidtierCup, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_MidtierCup
 	msgbox SlateportCity_BattleTentLobby_Text_AskLineageCup, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_LineageCup
 	msgbox SlateportCity_BattleTentLobby_Text_AskChampionCup, MSGBOX_YESNO
@@ -324,13 +326,22 @@ SlateportCity_BattleTentLobby_EventScript_Man::
 	end
 
 SlateportCity_BattleTentLobby_EventScript_Sparring::
-	specialvar VAR_RESULT, CheckStadiumCircuitGate
-	goto_if_lt VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_StageLocked
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentLobby_Text_CupRoundWin
 	special HealPlayerParty
 	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
 	giveitem ITEM_HEART_SCALE, 1
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_MidtierCup::
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_lt VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_StageLocked
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_MIDTIER, SlateportCity_BattleTentLobby_Text_MidtierDefeat
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_MidtierWin, MSGBOX_DEFAULT
+	giveitem ITEM_HYPER_POTION, 1
 	release
 	end
 
@@ -447,16 +458,64 @@ SlateportCity_BattleTentLobby_Text_ChampionCleared:
 	.string "Dethrone WALLACE at EVER GRANDE\l"
 	.string "to seal undisputed Rank No.1!$"
 
+SlateportCity_BattleTentLobby_Text_AskMidtierCup:
+	.string "Enter MID-TIER BRACKET?\n"
+	.string "(3v3 Rec: Lv.30+ · HYPER POTION)$"
+
+SlateportCity_BattleTentLobby_Text_MidtierDefeat:
+	.string "MAY: Nice read! You're Drome-ready!$"
+
+SlateportCity_BattleTentLobby_Text_MidtierWin:
+	.string "MAY: Big win! Take this recovery\n"
+	.string "gear for your climb to No.1!$"
+
 SlateportCity_BattleTentLobby_EventScript_Girl::
-	msgbox SlateportCity_BattleTentLobby_Text_Arc2Briefing, MSGBOX_NPC
+	lock
+	faceplayer
+	goto_if_set FLAG_SYS_GAME_CLEAR, SlateportCity_BattleTentLobby_EventScript_DropInChamp
+	goto_if_set FLAG_BADGE06_GET, SlateportCity_BattleTentLobby_EventScript_DropInWally
+	goto_if_set FLAG_BADGE03_GET, SlateportCity_BattleTentLobby_EventScript_DropInRivalMid
+	msgbox SlateportCity_BattleTentLobby_Text_Arc2Briefing, MSGBOX_DEFAULT
+	release
 	end
 
+SlateportCity_BattleTentLobby_EventScript_DropInRivalMid::
+	msgbox SlateportCity_BattleTentLobby_Text_RivalDropIn, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_MidtierCup
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_DropInWally::
+	msgbox SlateportCity_BattleTentLobby_Text_WallyDropIn, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_MidtierCup
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_DropInChamp::
+	msgbox SlateportCity_BattleTentLobby_Text_ChampDropIn, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_Text_RivalDropIn:
+	.string "RIVAL DROP-IN (MAY): Hey, Wild-Card!\n"
+	.string "The crowd wants a Lv.30+ exhibition!\l"
+	.string "Want a 3v3 showcase right now?$"
+
+SlateportCity_BattleTentLobby_Text_WallyDropIn:
+	.string "WALLY DROP-IN: I'm climbing to No.9\n"
+	.string "for the Finale! Want a quick\l"
+	.string "Lv.30+ Drome warmup bout?$"
+
+SlateportCity_BattleTentLobby_Text_ChampDropIn:
+	.string "RIVAL & WALLY: You're the headline\n"
+	.string "of the Drome! Claim the No.1 Charter!$"
+
 SlateportCity_BattleTentLobby_Text_Arc2Briefing:
-	.string "SCOTT'S MEMO · ARC 2 (LINEAGE):\n"
-	.string "SLATEPORT hosts all 3 Stadium Cups!\p"
-	.string "Clear ROOKIE CUP, then LINEAGE CUP,\n"
-	.string "and aim for CHAMPION'S BRACKET!\l"
-	.string "Check the Leaderboard anytime!$"
+	.string "SCOTT'S MEMO - DROME HUB:\n"
+	.string "Start with Lv.10+ Sparring, then\l"
+	.string "climb Rookie, Mid-Tier & Lineage!\p"
+	.string "Port to HOENN anytime to scout new\n"
+	.string "partners for the stage!$"
 
 SlateportCity_BattleTentLobby_EventScript_Woman::
 	lock

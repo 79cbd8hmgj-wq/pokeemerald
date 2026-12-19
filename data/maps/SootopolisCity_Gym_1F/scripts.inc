@@ -197,16 +197,14 @@ SootopolisCity_Gym_1F_Text_GymGuidePostVictory:
 	.string "set for the POKéMON LEAGUE challenge!$"
 
 SootopolisCity_Gym_1F_Text_JuanIntro:
-	.string "Bravo, challenger! You've reached the\n"
-	.string "TIDE ARENA FINAL!\p"
-	.string "I am JUAN, Rank No.15, and mentor to\n"
-	.string "Champion WALLACE himself.\p"
-	.string "Show me the poise worthy of Top 15\n"
-	.string "and ARC 4!$"
+	.string "FINAL QUALIFIER - JUAN!\n"
+	.string "WALLACE's No.1 Charter awaits!\p"
+	.string "Dazzle the broadcast with your\n"
+	.string "hard-earned HOENN roster!$"
 
 SootopolisCity_Gym_1F_Text_JuanDefeat:
-	.string "Ahahaha, superb! You have earned the\n"
-	.string "RAIN BADGE and the road to ARC 4!$"
+	.string "Magnificent! A true headliner!\n"
+	.string "Go claim the No.1 Charter!$"
 
 SootopolisCity_Gym_1F_Text_ReceivedRainBadge:
 	.string "{PLAYER} received the RAIN BADGE\n"

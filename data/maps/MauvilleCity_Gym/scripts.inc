@@ -336,14 +336,14 @@ MauvilleCity_Gym_Text_AngeloPostBattle:
 	.string "forehead. It makes me happy!$"
 
 MauvilleCity_Gym_Text_WattsonIntro:
-	.string "Wahahahah! Welcome to the VOLT DOME\n"
-	.string "QUALIFIER!\p"
-	.string "I'm WATTSON, Rank No.58! Give the\n"
-	.string "crowd a high-voltage upset in 4v4!$"
+	.string "LIVE QUALIFIER - WATTSON!\n"
+	.string "Wahahahaha! High-voltage broadcast!\p"
+	.string "Wild-Card or not, let's see if you\n"
+	.string "can survive my ELECTRIC circuit!$"
 
 MauvilleCity_Gym_Text_WattsonDefeat:
-	.string "Wahahahah! What an electric upset!\n"
-	.string "You blew the Volt Dome's fuses!$"
+	.string "Wahahahaha! What a rating spike!\n"
+	.string "ROOKIE CUP is calling your name!$"
 
 MauvilleCity_Gym_Text_ReceivedDynamoBadge:
 	.string "{PLAYER} received the DYNAMO BADGE\n"

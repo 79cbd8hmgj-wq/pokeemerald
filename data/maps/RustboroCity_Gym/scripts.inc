@@ -168,14 +168,14 @@ RustboroCity_Gym_Text_MarcPostBattle:
 	.string "pick the ROCK type at her young age.$"
 
 RustboroCity_Gym_Text_RoxanneIntro:
-	.string "Welcome to STONE ARENA QUALIFIER!\n"
-	.string "I'm ROXANNE, Rank No.78.\p"
-	.string "This is your first sanctioned 3v3\n"
-	.string "Trial - show me your fundamentals!$"
+	.string "LIVE QUALIFIER - ROXANNE!\n"
+	.string "So you're the No.100 Wild-Card!\p"
+	.string "Prove you belong in the Drome!\n"
+	.string "Let my ROCK squad test your spark!$"
 
 RustboroCity_Gym_Text_RoxanneDefeat:
-	.string "Well researched and cleanly played!\n"
-	.string "Accept the official STONE BADGE.$"
+	.string "Broadcast complete - what a debut!\n"
+	.string "Port back to the Drome anytime!$"
 
 RustboroCity_Gym_Text_ReceivedStoneBadge:
 	.string "{PLAYER} received the STONE BADGE\n"

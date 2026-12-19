@@ -548,16 +548,14 @@ MossdeepCity_Gym_Text_NicholasPostBattle:
 	.string "invincible POKéMON power next.$"
 
 MossdeepCity_Gym_Text_TateAndLizaIntro:
-	.string "TATE: Welcome to ASTRAL DOUBLE-STAGE!\n"
-	.string "LIZA: We're Rank No.22 TATE & LIZA!\p"
-	.string "TATE: Our synchronized 5v5 Doubles…\n"
-	.string "LIZA: Moves as a single mind!\p"
-	.string "TATE: Can you read our rhythm…\n"
-	.string "LIZA: And break into the Top 20?$"
+	.string "LIVE QUALIFIER - TATE & LIZA!\n"
+	.string "Our twin broadcast reads your mind!\p"
+	.string "Can the Wild-Card crack our double\n"
+	.string "stage on the road to No.1?$"
 
 MossdeepCity_Gym_Text_TateAndLizaDefeat:
-	.string "TATE: What?! Our twin rhythm…\n"
-	.string "LIZA: Was completely outplayed!$"
+	.string "Even in sync, we couldn't stop you!\n"
+	.string "Only JUAN stands before the Finale!$"
 
 MossdeepCity_Gym_Text_ReceivedMindBadge:
 	.string "{PLAYER} received the MIND BADGE\n"

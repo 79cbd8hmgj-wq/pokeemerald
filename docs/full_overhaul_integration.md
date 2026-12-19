@@ -212,3 +212,28 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 2. **Trainer Card Coordinates:** Verify front (`y=104` CAP, `y=120` RANK) and back (`top=1` `NEXT TARGET`) have zero overlap with vanilla text or badges.
 3. **Ranked Matchup & `RANK UP!`:** Fight a ranked Gym Leader, Rival, or Cup Final; verify pre-match `"RANK #XX ... vs. #YY!"` banner and post-battle `RANK UP!` / `TIER UP!` / `WORLD CHAMPION!` broadcast.
 4. **Overworld Hubs & Leaderboard:** Start a New Game (Birch `#100 → #1` intro), heal at a Pokémon Center with a sparked/variant lead, talk to Gym Guides for rank briefings, and check the Slateport Leaderboard Host before and after clearing a Cup bracket.
+
+## PR #25 — Living World Rankings, Expanded Cup Circuit & Ranked Arena Gauntlet
+
+- **3-Hub Cup & Arena Circuit (`include/constants/opponents.h`, `include/constants/flags.h`, `src/data/trainers.h`, `src/data/trainer_parties.h`):**
+
+| Hub | Format & Cap | Trainers (IDs) | Clear Flag | Rewards |
+| :--- | :--- | :--- | :--- | :--- |
+| **Slateport Cup Hub** | Rookie (3v3, Lv.24), Lineage (4v4, Lv.42), Champion (6v6, Lv.58), Sparring (3v3, Lv.32) | `855..860`, `851` (reused `RED`) | `0x27`, `0x28`, `0x29` | Heart Scale, Rare Candy, Nugget + Leftovers |
+| **Verdanturf Arena** | Challenger & Style Arena (3v3, Lv.24–33) | `861..862` | `0x2A` (`FLAG_STADIUM_ARENA_VERDANTURF_CLEARED`) | Heart Scale, Sitrus Berry, 2× Great Ball |
+| **Fallarbor Arena** | Lineage Trial (4v4, Lv.42) & Master Trial (6v6, Lv.58) | `863`, `852` (reused `LEAF`) | `0x2B` (`FLAG_STADIUM_ARENA_FALLARBOR_CLEARED`) | Rare Candy, Nugget + Sitrus Berry |
+
+- **Updated Ranking Formula (`src/battle_util.c`):**
+  - 8 Badges (`4 × 8 = 32`), Rivals (`9`), Evil Team (`6`), E4 + Wallace (`19`), Slateport Cups (`5+5+6 = 16`), Verdanturf Arena (`5`), Fallarbor Arena (`5`), Route Trainer Wins (`max 7`) = **`99` max pts**.
+  - Undisputed `No. 1` (`CHAMPION`) still requires both `FLAG_SYS_GAME_CLEAR` and `FLAG_STADIUM_CUP_CHAMPION_CLEARED`.
+- **Living World Reactivity (`src/field_specials.c`, `data/specials.inc`, `data/event_scripts.s`):**
+  - Added `BufferStadiumRankChatter` + `Common_EventScript_StadiumRankChatter` and wired tier-aware NPC reactions across 12 hubs (`OldaleTown`, `PetalburgCity`, `RustboroCity`, `SlateportCity`, `MauvilleCity`, `FallarborTown`, `VerdanturfTown`, `FortreeCity`, `LilycoveCity`, `MossdeepCity`, `SootopolisCity`, `EverGrandeCity_PokemonLeague_1F`).
+  - Added `YOUR RANK: No.{STR_VAR_1} ({STR_VAR_2})` highlight below the Top 10 on the Slateport Leaderboard.
+- **Upgraded Route Trainers & Ranked Bouts (`src/data/trainer_parties.h`, `src/data/trainers.h`, `src/battle_message.c`):**
+  - Upgraded 10 underwhelming route trainers (`Takao`, `Nob1`, `Alberto`, `Jennifer`, `Cristin1`, `Kathleen`, `Shannon`, `Dianne`, `Quincy`, `Halle`) to 3–4 Pokémon squads with 4-move sets, smart AI, and Tier 1/2 variants within regional caps.
+  - Added `RANKED BOUT!` broadcast banner for 3+ Pokémon or `Cooltrainer`/`Expert`/`BlackBelt`/`DragonTamer` regular trainers.
+
+### PR #25 Emulator Checks
+1. **3-Hub Circuit:** Clear Verdanturf Arena (`0x2A`), Fallarbor Lineage/Master Trials (`0x2B`), and Slateport Quick Sparring; verify healing, prizes, and rank climbs.
+2. **Living World Chatter:** Talk to the rank-aware NPCs in Oldale, Petalburg, Rustboro, Slateport, Mauville, Verdanturf, Fallarbor, Fortree, Lilycove, Mossdeep, Sootopolis, and the Pokemon League lobby across different Tiers.
+3. **Upgraded Route Trainers & Ranked Bouts:** Battle `Takao`, `Jennifer`, `Dianne`, `Quincy`, `Halle` and verify `RANKED BOUT!` intro, 3–4 mon squads, smart AI, and lineage variants.

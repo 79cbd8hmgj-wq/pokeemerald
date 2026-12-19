@@ -30,7 +30,7 @@ OldaleTown_EventScript_TownSign::
 	end
 
 OldaleTown_EventScript_Girl::
-	msgbox OldaleTown_Text_SavingMyProgress, MSGBOX_NPC
+	goto Common_EventScript_StadiumRankChatter
 	end
 
 OldaleTown_EventScript_MartEmployee::

@@ -1089,6 +1089,11 @@ bool8 IsStadiumBossTrainer(u16 trainerId)
     case TRAINER_STADIUM_LINEAGE_2:
     case TRAINER_STADIUM_CHAMPION_1:
     case TRAINER_STADIUM_CHAMPION_2:
+    case TRAINER_STADIUM_SPARRING:
+    case TRAINER_STADIUM_VERDANTURF_1:
+    case TRAINER_STADIUM_VERDANTURF_2:
+    case TRAINER_STADIUM_FALLARBOR_1:
+    case TRAINER_STADIUM_FALLARBOR_2:
         return TRUE;
     default:
         return FALSE;
@@ -1173,7 +1178,7 @@ u8 GetStadiumPlayerRankPoints(void)
     for (i = 0; i < ARRAY_COUNT(sBadgeFlags); i++)
     {
         if (FlagGet(sBadgeFlags[i]))
-            points += 5;
+            points += 4;
     }
 
     if (HasFoughtAnyInList(sRival110Ids, ARRAY_COUNT(sRival110Ids)))
@@ -1204,11 +1209,15 @@ u8 GetStadiumPlayerRankPoints(void)
         points += 6;
 
     if (FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED))
-        points += 6;
+        points += 5;
     if (FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED))
-        points += 6;
+        points += 5;
     if (FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED))
         points += 6;
+    if (FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED))
+        points += 5;
+    if (FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED))
+        points += 5;
 
     trainerWins = GetGameStat(GAME_STAT_TRAINER_BATTLES) / 5;
     if (trainerWins > 7)
@@ -1331,6 +1340,10 @@ u8 GetStadiumTrainerRank(u16 trainerId)
     case TRAINER_STADIUM_LINEAGE_2:         return 12;
     case TRAINER_STADIUM_CHAMPION_1:        return 4;
     case TRAINER_STADIUM_CHAMPION_2:        return 2;
+    case TRAINER_STADIUM_VERDANTURF_1:      return 52;
+    case TRAINER_STADIUM_VERDANTURF_2:      return 42;
+    case TRAINER_STADIUM_FALLARBOR_1:       return 26;
+    case TRAINER_STADIUM_FALLARBOR_2:       return 11;
     default:                                return 0;
     }
 }
@@ -1392,14 +1405,14 @@ u8 GetStadiumPostWinRank(u16 trainerId)
 
     switch (norm)
     {
-    case TRAINER_ROXANNE_1:       if (!FlagGet(FLAG_BADGE01_GET)) points += 5; break;
-    case TRAINER_BRAWLY_1:        if (!FlagGet(FLAG_BADGE02_GET)) points += 5; break;
-    case TRAINER_WATTSON_1:       if (!FlagGet(FLAG_BADGE03_GET)) points += 5; break;
-    case TRAINER_FLANNERY_1:      if (!FlagGet(FLAG_BADGE04_GET)) points += 5; break;
-    case TRAINER_NORMAN_1:        if (!FlagGet(FLAG_BADGE05_GET)) points += 5; break;
-    case TRAINER_WINONA_1:        if (!FlagGet(FLAG_BADGE06_GET)) points += 5; break;
-    case TRAINER_TATE_AND_LIZA_1: if (!FlagGet(FLAG_BADGE07_GET)) points += 5; break;
-    case TRAINER_JUAN_1:          if (!FlagGet(FLAG_BADGE08_GET)) points += 5; break;
+    case TRAINER_ROXANNE_1:       if (!FlagGet(FLAG_BADGE01_GET)) points += 4; break;
+    case TRAINER_BRAWLY_1:        if (!FlagGet(FLAG_BADGE02_GET)) points += 4; break;
+    case TRAINER_WATTSON_1:       if (!FlagGet(FLAG_BADGE03_GET)) points += 4; break;
+    case TRAINER_FLANNERY_1:      if (!FlagGet(FLAG_BADGE04_GET)) points += 4; break;
+    case TRAINER_NORMAN_1:        if (!FlagGet(FLAG_BADGE05_GET)) points += 4; break;
+    case TRAINER_WINONA_1:        if (!FlagGet(FLAG_BADGE06_GET)) points += 4; break;
+    case TRAINER_TATE_AND_LIZA_1: if (!FlagGet(FLAG_BADGE07_GET)) points += 4; break;
+    case TRAINER_JUAN_1:          if (!FlagGet(FLAG_BADGE08_GET)) points += 4; break;
     case TRAINER_MAXIE_MT_CHIMNEY:
         if (!HasTrainerBeenFought(TRAINER_MAXIE_MT_CHIMNEY)) points += 2;
         break;
@@ -1419,14 +1432,20 @@ u8 GetStadiumPostWinRank(u16 trainerId)
         gameClear = TRUE;
         break;
     case TRAINER_STADIUM_ROOKIE_2:
-        if (!FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED)) points += 6;
+        if (!FlagGet(FLAG_STADIUM_CUP_ROOKIE_CLEARED)) points += 5;
         break;
     case TRAINER_STADIUM_LINEAGE_2:
-        if (!FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED)) points += 6;
+        if (!FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED)) points += 5;
         break;
     case TRAINER_STADIUM_CHAMPION_2:
         if (!FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED)) points += 6;
         championClear = TRUE;
+        break;
+    case TRAINER_STADIUM_VERDANTURF_2:
+        if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED)) points += 5;
+        break;
+    case TRAINER_STADIUM_FALLARBOR_2:
+        if (!FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED)) points += 5;
         break;
     default:
         if (GetStadiumTrainerRank(trainerId) > 0 && !HasTrainerBeenFought(trainerId))

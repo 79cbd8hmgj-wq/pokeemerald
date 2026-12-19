@@ -221,7 +221,18 @@ SlateportCity_BattleTentLobby_EventScript_Man::
 	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_LineageCup
 	msgbox SlateportCity_BattleTentLobby_Text_AskChampionCup, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_ChampionCup
+	msgbox SlateportCity_BattleTentLobby_Text_AskSparring, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_Sparring
 	msgbox SlateportCity_BattleTentLobby_Text_CupDecline, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_Sparring::
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentLobby_Text_CupRoundWin
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
+	giveitem ITEM_HEART_SCALE, 1
 	release
 	end
 
@@ -285,6 +296,10 @@ SlateportCity_BattleTentLobby_Text_AskChampionCup:
 	.string "Enter CHAMPION'S BRACKET?\n"
 	.string "(6v6 · Lv. 58 cap · NUGGET/LEFTOVERS)$"
 
+SlateportCity_BattleTentLobby_Text_AskSparring:
+	.string "Quick Ranked Sparring?\n"
+	.string "(3v3 · Lv. 32 · HEART SCALE)$"
+
 SlateportCity_BattleTentLobby_Text_CupDecline:
 	.string "Come back anytime to test your\n"
 	.string "squad in the Stadium Cup!$"
@@ -327,7 +342,8 @@ SlateportCity_BattleTentLobby_Text_LeaderboardTop10:
 	.string "No.1 WALLACE  No.2 CHAMP CUP\l"
 	.string "No.3 DRAKE    No.5 GLACIA\l"
 	.string "No.6 PHOEBE   No.8 SIDNEY\l"
-	.string "No.9 WALLY    No.12 LINEAGE CUP$"
+	.string "No.9 WALLY    No.12 LINEAGE CUP\l"
+	.string "YOUR RANK: No.{STR_VAR_1} ({STR_VAR_2})$"
 
 SlateportCity_BattleTentLobby_EventScript_RulesBoard::
 	lockall

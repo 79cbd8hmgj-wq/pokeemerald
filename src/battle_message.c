@@ -122,6 +122,7 @@ static const u8 sText_StadiumSquadBannerRanked[] = _("RANK No.{B_BUFF1} {B_TRAIN
 static const u8 sText_StadiumRankUp[] = _("RANK UP! You climbed from\nNo.{B_BUFF1} to No.{B_BUFF2}!\p");
 static const u8 sText_StadiumTierUp[] = _("TIER UP! Welcome to {B_BUFF1}\nCLASS (No.{B_BUFF2})!\p");
 static const u8 sText_StadiumWorldChamp[] = _("WORLD CHAMPION!\nYou are RANK No.1!\p");
+static const u8 sText_StadiumRankedBout[] = _("RANKED BOUT! {B_BUFF1} vs. {B_BUFF2}!\n{B_BUFF3} CLASS - Watch this match!\p");
 
 struct StadiumTrainerReactions
 {
@@ -2513,8 +2514,23 @@ void BufferStringBattle(u16 stringID)
         }
         else
         {
-            ConvertIntToDecimalStringN(gBattleTextBuff1, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
-            stringPtr = sText_StadiumSquadBannerTrainer;
+            u8 trainerClass = gTrainers[gTrainerBattleOpponent_A].trainerClass;
+            if (foeCount >= 3
+             || trainerClass == TRAINER_CLASS_COOLTRAINER
+             || trainerClass == TRAINER_CLASS_EXPERT
+             || trainerClass == TRAINER_CLASS_BLACK_BELT
+             || trainerClass == TRAINER_CLASS_DRAGON_TAMER)
+            {
+                ConvertIntToDecimalStringN(gBattleTextBuff1, playerCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                ConvertIntToDecimalStringN(gBattleTextBuff2, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                StringCopy(gBattleTextBuff3, GetStadiumRankTierName(GetStadiumPlayerRankTier()));
+                stringPtr = sText_StadiumRankedBout;
+            }
+            else
+            {
+                ConvertIntToDecimalStringN(gBattleTextBuff1, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                stringPtr = sText_StadiumSquadBannerTrainer;
+            }
         }
         break;
     }

@@ -224,16 +224,76 @@ FallarborTown_BattleTentLobby_Movement_PlayerEnterDoor:
 	step_end
 
 FallarborTown_BattleTentLobby_EventScript_Hiker::
-	msgbox FallarborTown_BattleTentLobby_Text_CameToCampOut, MSGBOX_NPC
+	lock
+	faceplayer
+	msgbox FallarborTown_BattleTentLobby_Text_TrialWelcome, MSGBOX_DEFAULT
+	msgbox FallarborTown_BattleTentLobby_Text_AskLineageTrial, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, FallarborTown_BattleTentLobby_EventScript_LineageTrial
+	msgbox FallarborTown_BattleTentLobby_Text_AskMasterTrial, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, FallarborTown_BattleTentLobby_EventScript_MasterTrial
+	msgbox FallarborTown_BattleTentLobby_Text_TrialDecline, MSGBOX_DEFAULT
+	release
 	end
+
+FallarborTown_BattleTentLobby_EventScript_LineageTrial::
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_FALLARBOR_1, FallarborTown_BattleTentLobby_Text_TrialWin
+	special HealPlayerParty
+	msgbox FallarborTown_BattleTentLobby_Text_TrialCleared, MSGBOX_DEFAULT
+	giveitem ITEM_RARE_CANDY, 1
+	release
+	end
+
+FallarborTown_BattleTentLobby_EventScript_MasterTrial::
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_FALLARBOR_2, FallarborTown_BattleTentLobby_Text_TrialWin
+	special HealPlayerParty
+	setflag FLAG_STADIUM_ARENA_FALLARBOR_CLEARED
+	msgbox FallarborTown_BattleTentLobby_Text_TrialCleared, MSGBOX_DEFAULT
+	giveitem ITEM_NUGGET, 1
+	giveitem ITEM_SITRUS_BERRY, 1
+	release
+	end
+
+FallarborTown_BattleTentLobby_Text_TrialWelcome:
+	.string "FALLARBOR LINEAGE TRIAL ARENA!\n"
+	.string "Test your squad against rare\l"
+	.string "lineage variants!$"
+
+FallarborTown_BattleTentLobby_Text_AskLineageTrial:
+	.string "Enter Lineage Trial (4v4, Lv. 42)?\n"
+	.string "(Prize: RARE CANDY)$"
+
+FallarborTown_BattleTentLobby_Text_AskMasterTrial:
+	.string "Enter Master Trial (6v6, Lv. 58)?\n"
+	.string "(Prize: NUGGET + SITRUS BERRY)$"
+
+FallarborTown_BattleTentLobby_Text_TrialWin:
+	.string "What a showcase of lineage power!$"
+
+FallarborTown_BattleTentLobby_Text_TrialCleared:
+	.string "Trial cleared! Take your reward!$"
+
+FallarborTown_BattleTentLobby_Text_TrialDecline:
+	.string "Return anytime to challenge our\n"
+	.string "lineage specialists!$"
 
 FallarborTown_BattleTentLobby_EventScript_LittleBoy::
 	msgbox FallarborTown_BattleTentLobby_Text_MakeThinkImJustKid, MSGBOX_NPC
 	end
 
 FallarborTown_BattleTentLobby_EventScript_Lass::
-	msgbox FallarborTown_BattleTentLobby_Text_FallarborTentMyFavorite, MSGBOX_NPC
+	lock
+	faceplayer
+	special BufferStadiumLeaderboard
+	msgbox FallarborTown_BattleTentLobby_Text_RankScout, MSGBOX_DEFAULT
+	release
 	end
+
+FallarborTown_BattleTentLobby_Text_RankScout:
+	.string "SCOUT: You're Rank No.{STR_VAR_1}\n"
+	.string "in {STR_VAR_2} CLASS!\l"
+	.string "Next big target: {STR_VAR_3}!$"
 
 FallarborTown_BattleTentLobby_EventScript_Scott::
 	lock

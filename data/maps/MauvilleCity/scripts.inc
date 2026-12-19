@@ -23,7 +23,7 @@ MauvilleCity_EventScript_Boy::
 	end
 
 MauvilleCity_EventScript_Maniac::
-	msgbox MauvilleCity_Text_AllSortsOfPeopleComeThrough, MSGBOX_NPC
+	goto Common_EventScript_StadiumRankChatter
 	end
 
 MauvilleCity_EventScript_Woman::

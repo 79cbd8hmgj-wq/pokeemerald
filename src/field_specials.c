@@ -4322,3 +4322,29 @@ void BufferStadiumLeaderboard(void)
     ConvertIntToDecimalStringN(gStringVar1, rank, STR_CONV_MODE_LEFT_ALIGN, 3);
     StringCopy(gStringVar2, GetStadiumRankTierName(tier));
 }
+
+void BufferStadiumRankChatter(void)
+{
+    static const u8 sChatterChallenger[] = _("Just starting out at Rank No.{STR_VAR_2}?\nHit the Gyms and Cups!");
+    static const u8 sChatterNormal[]     = _("Hey, you broke into Normal Class\nat Rank No.{STR_VAR_2}!");
+    static const u8 sChatterGreat[]      = _("People around town are watching\nyour Great Class streak!");
+    static const u8 sChatterUltra[]      = _("An Ultra Class contender right\nhere in town!");
+    static const u8 sChatterMaster[]     = _("Whoa-a Top-10 Master Class\ntrainer is here!");
+    static const u8 sChatterChampion[]   = _("The undisputed No.1 Champion\nis right here!");
+    u8 rank = GetStadiumPlayerRank();
+    u8 tier = GetStadiumPlayerRankTier();
+    const u8 *fmt;
+
+    ConvertIntToDecimalStringN(gStringVar2, rank, STR_CONV_MODE_LEFT_ALIGN, 3);
+    switch (tier)
+    {
+    case STADIUM_RANK_TIER_CHAMPION:   fmt = sChatterChampion;   break;
+    case STADIUM_RANK_TIER_MASTER:     fmt = sChatterMaster;     break;
+    case STADIUM_RANK_TIER_ULTRA:      fmt = sChatterUltra;      break;
+    case STADIUM_RANK_TIER_GREAT:      fmt = sChatterGreat;      break;
+    case STADIUM_RANK_TIER_NORMAL:     fmt = sChatterNormal;     break;
+    case STADIUM_RANK_TIER_CHALLENGER:
+    default:                           fmt = sChatterChallenger; break;
+    }
+    StringExpandPlaceholders(gStringVar1, fmt);
+}

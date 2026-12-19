@@ -371,6 +371,11 @@ PetalburgCity_Gym_EventScript_GiveEnigmaBerry::
 	end
 
 PetalburgCity_Gym_EventScript_NormanBattle::
+	goto_if_set FLAG_BADGE05_GET, PetalburgCity_Gym_EventScript_NormanBattleReady
+	setvar VAR_0x8004, 5
+	specialvar VAR_RESULT, CheckStadiumGymReadiness
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_GymTrialLocked
+PetalburgCity_Gym_EventScript_NormanBattleReady::
 	msgbox PetalburgCity_Gym_Text_NormanIntro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_NORMAN_1, PetalburgCity_Gym_Text_NormanDefeat
 	message PetalburgCity_Gym_Text_ReceivedBalanceBadge
@@ -1327,10 +1332,10 @@ PetalburgCity_Gym_Text_DadNoAmountOfTrainingIsEnough:
 	.string "training would ever be enough.$"
 
 PetalburgCity_Gym_Text_GymGuideAdvice:
-	.string "Hey, how's it going, CHAMP-to-be?\p"
-	.string "Rank No.38 NORMAN uses NORMAL POKéMON.\n"
-	.string "Official match rules apply:\l"
-	.string "No Bag items, and Lv. 31 soft cap!$"
+	.string "CROWN HALL SHOWCASE!\p"
+	.string "Rank No.38 NORMAN · 5v5 · Lv. 31 cap\n"
+	.string "Clear the Preliminary Round rooms\l"
+	.string "and follow no-Bag-item rules!$"
 
 PetalburgCity_Gym_Text_GymGuidePostVictory:
 	.string "{PLAYER}! Whoa! You've overcome even\n"

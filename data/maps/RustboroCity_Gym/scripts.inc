@@ -2,6 +2,11 @@ RustboroCity_Gym_MapScripts::
 	.byte 0
 
 RustboroCity_Gym_EventScript_Roxanne::
+	goto_if_set FLAG_BADGE01_GET, RustboroCity_Gym_EventScript_RoxanneFight
+	setvar VAR_0x8004, 1
+	specialvar VAR_RESULT, CheckStadiumGymReadiness
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_GymTrialLocked
+RustboroCity_Gym_EventScript_RoxanneFight::
 	trainerbattle_single TRAINER_ROXANNE_1, RustboroCity_Gym_Text_RoxanneIntro, RustboroCity_Gym_Text_RoxanneDefeat, RustboroCity_Gym_EventScript_RoxanneDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, RustboroCity_Gym_EventScript_RoxanneRematch
@@ -107,10 +112,10 @@ RustboroCity_Gym_EventScript_RegisterRoxanne::
 	end
 
 RustboroCity_Gym_Text_GymGuideAdvice:
-	.string "Yo, how's it going, CHAMP-to-be?\p"
-	.string "Rank No.78 ROXANNE uses ROCK POKéMON.\n"
-	.string "Official match rules apply:\l"
-	.string "No Bag items, and Lv. 15 soft cap!$"
+	.string "STONE ARENA QUALIFIER!\p"
+	.string "Rank No.78 ROXANNE · 3v3 · Lv. 15 cap\n"
+	.string "Clear the Preliminary Round trainers\l"
+	.string "and follow no-Bag-item rules!$"
 
 RustboroCity_Gym_Text_GymGuidePostVictory:
 	.string "Whoa! What a breathtaking victory!\n"

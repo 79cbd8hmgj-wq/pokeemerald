@@ -80,6 +80,11 @@ SootopolisCity_Gym_1F_Movement_FallThroughIce:
 	step_end
 
 SootopolisCity_Gym_1F_EventScript_Juan::
+	goto_if_set FLAG_BADGE08_GET, SootopolisCity_Gym_1F_EventScript_JuanFight
+	setvar VAR_0x8004, 8
+	specialvar VAR_RESULT, CheckStadiumGymReadiness
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_GymTrialLocked
+SootopolisCity_Gym_1F_EventScript_JuanFight::
 	trainerbattle_single TRAINER_JUAN_1, SootopolisCity_Gym_1F_Text_JuanIntro, SootopolisCity_Gym_1F_Text_JuanDefeat, SootopolisCity_Gym_1F_EventScript_JuanDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, SootopolisCity_Gym_1F_EventScript_JuanRematch
@@ -179,10 +184,10 @@ SootopolisCity_Gym_1F_EventScript_GymStatue::
 	end
 
 SootopolisCity_Gym_1F_Text_GymGuideAdvice:
-	.string "Yo, how's it going, CHAMP-to-be?\p"
-	.string "Rank No.15 JUAN uses WATER POKéMON.\n"
-	.string "Official match rules apply:\l"
-	.string "No Bag items, and Lv. 46 soft cap!$"
+	.string "TIDE ARENA FINAL!\p"
+	.string "Rank No.15 JUAN · 5v5 · Lv. 46 cap\n"
+	.string "Clear the Preliminary Round trainers\l"
+	.string "and follow no-Bag-item rules!$"
 
 SootopolisCity_Gym_1F_Text_GymGuidePostVictory:
 	.string "Yow! You've beaten even JUAN, who\n"

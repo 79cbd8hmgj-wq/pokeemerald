@@ -228,6 +228,8 @@ SlateportCity_BattleTentLobby_EventScript_Man::
 	end
 
 SlateportCity_BattleTentLobby_EventScript_Sparring::
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_lt VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_StageLocked
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentLobby_Text_CupRoundWin
 	special HealPlayerParty
@@ -237,6 +239,8 @@ SlateportCity_BattleTentLobby_EventScript_Sparring::
 	end
 
 SlateportCity_BattleTentLobby_EventScript_RookieCup::
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_lt VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_StageLocked
 	special HealPlayerParty
 	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
@@ -251,6 +255,8 @@ SlateportCity_BattleTentLobby_EventScript_RookieCup::
 	end
 
 SlateportCity_BattleTentLobby_EventScript_LineageCup::
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_lt VAR_RESULT, 3, SlateportCity_BattleTentLobby_EventScript_StageLocked
 	special HealPlayerParty
 	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
@@ -265,6 +271,8 @@ SlateportCity_BattleTentLobby_EventScript_LineageCup::
 	end
 
 SlateportCity_BattleTentLobby_EventScript_ChampionCup::
+	specialvar VAR_RESULT, CheckStadiumCircuitGate
+	goto_if_lt VAR_RESULT, 4, SlateportCity_BattleTentLobby_EventScript_StageLocked
 	special HealPlayerParty
 	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
@@ -278,6 +286,15 @@ SlateportCity_BattleTentLobby_EventScript_ChampionCup::
 	giveitem ITEM_LEFTOVERS, 1
 	release
 	end
+
+SlateportCity_BattleTentLobby_EventScript_StageLocked::
+	msgbox SlateportCity_BattleTentLobby_Text_StageLocked, MSGBOX_DEFAULT
+	release
+	end
+
+SlateportCity_BattleTentLobby_Text_StageLocked:
+	.string "This bracket is locked!\n"
+	.string "Need: {STR_VAR_1}.$"
 
 SlateportCity_BattleTentLobby_Text_CupWelcome:
 	.string "Welcome to the HOENN STADIUM CUP!\n"

@@ -74,6 +74,11 @@ MauvilleCity_Gym_EventScript_DeactivatePuzzle::
 	end
 
 MauvilleCity_Gym_EventScript_Wattson::
+	goto_if_set FLAG_BADGE03_GET, MauvilleCity_Gym_EventScript_WattsonFight
+	setvar VAR_0x8004, 3
+	specialvar VAR_RESULT, CheckStadiumGymReadiness
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_GymTrialLocked
+MauvilleCity_Gym_EventScript_WattsonFight::
 	trainerbattle_single TRAINER_WATTSON_1, MauvilleCity_Gym_Text_WattsonIntro, MauvilleCity_Gym_Text_WattsonDefeat, MauvilleCity_Gym_EventScript_WattsonDefeated, NO_MUSIC
 	specialvar VAR_RESULT, ShouldTryRematchBattle
 	goto_if_eq VAR_RESULT, TRUE, MauvilleCity_Gym_EventScript_WattsonRematch
@@ -260,10 +265,10 @@ MauvilleCity_Gym_EventScript_GymStatue::
 	end
 
 MauvilleCity_Gym_Text_GymGuideAdvice:
-	.string "Hey, how's it going, CHAMP-to-be?\p"
-	.string "Rank No.58 WATTSON uses ELECTRIC POKéMON.\n"
-	.string "Official match rules apply:\l"
-	.string "No Bag items, and Lv. 24 soft cap!$"
+	.string "VOLT DOME QUALIFIER!\p"
+	.string "Rank No.58 WATTSON · 4v4 · Lv. 24 cap\n"
+	.string "Clear the Preliminary Round trainers\l"
+	.string "and follow no-Bag-item rules!$"
 
 MauvilleCity_Gym_Text_GymGuidePostVictory:
 	.string "Whoa, you're electrifying!\n"

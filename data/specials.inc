@@ -543,3 +543,5 @@ gSpecials::
 	def_special GetStadiumHubStatus
 	def_special BufferStadiumLeaderboard
 	def_special BufferStadiumRankChatter
+	def_special CheckStadiumCircuitGate
+	def_special CheckStadiumGymReadiness

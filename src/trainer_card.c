@@ -1299,10 +1299,11 @@ static void PrintLinkBattleResultsOnCard(void)
     else if (!sData->isLink)
     {
         static const u8 sNextTargetLabel[] = _("NEXT TARGET");
-        static const u8 sNextTargetFmt[] = _("{STR_VAR_1} (No.{STR_VAR_2})");
-        static const u8 sTopsUndisputed[] = _("No.1 UNDISPUTED");
+        static const u8 sNextTargetFmt[] = _("STG {STR_VAR_1}/4 · {STR_VAR_2} (No.{STR_VAR_3})");
+        static const u8 sTopsUndisputed[] = _("STG 4/4 · No.1 UNDISPUTED");
         u8 targetRank = 1;
         const u8 *targetName = GetStadiumNextRankedTarget(&targetRank);
+        u8 stage = GetStadiumCircuitStage();
 
         if (GetStadiumPlayerRank() == 1)
         {
@@ -1310,8 +1311,9 @@ static void PrintLinkBattleResultsOnCard(void)
         }
         else
         {
-            StringCopy(gStringVar1, targetName);
-            ConvertIntToDecimalStringN(gStringVar2, targetRank, STR_CONV_MODE_LEFT_ALIGN, 2);
+            ConvertIntToDecimalStringN(gStringVar1, stage, STR_CONV_MODE_LEFT_ALIGN, 1);
+            StringCopy(gStringVar2, targetName);
+            ConvertIntToDecimalStringN(gStringVar3, targetRank, STR_CONV_MODE_LEFT_ALIGN, 2);
             StringExpandPlaceholders(gStringVar4, sNextTargetFmt);
         }
         PrintStatOnBackOfCard(1, sNextTargetLabel, gStringVar4, sTrainerCardStatColors);

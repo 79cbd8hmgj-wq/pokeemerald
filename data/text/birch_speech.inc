@@ -14,9 +14,10 @@ gText_Birch_Pokemon::
 gText_Birch_MainSpeech::
 	.string "This world is widely inhabited by\n"
 	.string "creatures known as POKéMON.\p"
-	.string "Across HOENN's Stadium League,\n"
-	.string "trainers climb from Rank No.100 to\l"
-	.string "become the undisputed No.1!\p"
+	.string "Catch POKéMON, walk through RUSTURF\n"
+	.string "to VERDANTURF & the DAY CARE, hatch\l"
+	.string "a Lineage Egg, and clear the 3 Hubs\l"
+	.string "& Stadium Trials to reach Rank No.1!\p"
 	.string "Official matches use no-item rules\n"
 	.string "and Gym soft level caps, while wild\l"
 	.string "biome sparks awaken new lineages.\p"

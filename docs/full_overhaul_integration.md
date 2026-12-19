@@ -566,3 +566,12 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 1. **Heal & PC:** Talk to Nurse at `(8, 6)` to heal and open PC; interact with PC Terminal at `(9, 5)` facing north.
 2. **Living Crowd:** Talk to Cameraman, Reporter, Perim Scout, and Contender across Stages 1-4 and confirm Arc-reactive lines and Hot Sector tips update cleanly.
 3. **Palette Mood:** Confirm zero palette leak into overworld menus or other maps when exiting the Drome.
+
+## PR #43 — Immersion Purge: Battle Tent, Frontier & Vanilla Copy Cleanup (`codex/immersion-purge-drome-copy`)
+- **Zero internal symbol renames** (`MAP_*`, `FLAG_*`, `VAR_*`, `TRAINER_*`, filenames untouched); player-visible strings only:
+  - **`data/text/battle_tent.inc` (36 replacements):** Replaced `FALLARBOR BATTLE TENT` → `FALLARBOR DROME`, `VERDANTURF BATTLE TENT` → `VERDANTURF ARENA`, `SLATEPORT BATTLE TENT` → `SLATEPORT DROME`, `BATTLE TENT` → `DROME ARENA`, and rewrote all `Battle Swap` / `rental POKéMON` rules text around your own wild-caught/bred roster.
+  - **`data/maps/SlateportCity/scripts.inc`:** Updated exterior sign (`SLATEPORT DROME - BROADCAST HUB`), Scott's dialogue, and 2 town NPCs.
+  - **`data/maps/VerdanturfTown/scripts.inc`:** Updated exterior sign (`VERDANTURF ARENA - DROME CIRCUIT`) and debut NPC.
+  - **`data/maps/FallarborTown/scripts.inc`:** Updated exterior sign (`FALLARBOR DROME - TRIAL ARENA`) and `POKéMON LEAGUE` → `OPEN CIRCUIT`.
+  - **`data/maps/FallarborTown_BattleTentLobby/scripts.inc`:** Rewrote `FallarborTentMyFavorite` and `CameToCampOut` to `DROME ARENAS` / `FALLARBOR DROME`.
+  - **`data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`:** Replaced `BATTLE FRONTIER` → `DROME CIRCUIT` in May/Brendan postgame lines.

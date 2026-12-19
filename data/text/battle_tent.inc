@@ -1,5 +1,5 @@
 FallarborTown_BattleTentLobby_Text_WelcomeToBattleTent:
-	.string "I welcome you to the BATTLE TENT\n"
+	.string "I welcome you to the DROME ARENA\n"
 	.string "FALLARBOR SITE!\p"
 	.string "I am your guide to the Set KO Tourney!$"
 
@@ -12,7 +12,7 @@ FallarborTown_BattleTentLobby_Text_AwaitAnotherChallenge:
 	.string "another occasion!$"
 
 FallarborTown_BattleTentLobby_Text_ExplainFallarborTent:
-	.string "In the FALLARBOR BATTLE TENT,\n"
+	.string "In the FALLARBOR DROME,\n"
 	.string "we undertake the Set KO Tourney.\p"
 	.string "All participants enter with a team of\n"
 	.string "three POKéMON.\p"
@@ -70,7 +70,7 @@ FallarborTown_BattleTentLobby_Text_NotEnoughValidMonsLvOpen:
 
 FallarborTown_BattleTentLobby_Text_GuideYouToBattleTent:
 	.string "I shall now guide you to\n"
-	.string "the BATTLE TENT.$"
+	.string "the DROME ARENA.$"
 
 FallarborTown_BattleTentLobby_Text_DidntSaveBeforeQuitting:
 	.string "My dear challenger!\p"
@@ -114,21 +114,21 @@ FallarborTown_BattleTentLobby_Text_AwaitAnotherChallenge2:
 FallarborTown_BattleTentLobby_Text_LookingForwardToArrival:
 	.string "We have been looking forward to\n"
 	.string "your arrival.\p"
-	.string "Before I show you to the BATTLE TENT,\n"
+	.string "Before I show you to the DROME ARENA,\n"
 	.string "I must save the game. Please wait.$"
 
 VerdanturfTown_BattleTentLobby_Text_WelcomeToBattleTent:
-	.string "I welcome you to the BATTLE TENT\n"
+	.string "I welcome you to the DROME ARENA\n"
 	.string "VERDANTURF SITE!\p"
 	.string "Here, the TRAINER's trust toward\n"
 	.string "POKéMON is tested.$"
 
 VerdanturfTown_BattleTentLobby_Text_TakeChallenge:
 	.string "Do you wish to take the VERDANTURF\n"
-	.string "BATTLE TENT challenge?$"
+	.string "DROME ARENA challenge?$"
 
 VerdanturfTown_BattleTentLobby_Text_ExplainVerdanturfTent:
-	.string "In the VERDANTURF BATTLE TENT,\n"
+	.string "In the VERDANTURF ARENA,\n"
 	.string "there is one crucial rule that must\l"
 	.string "be obeyed.\p"
 	.string "TRAINERS are permitted only to switch\n"
@@ -187,7 +187,7 @@ VerdanturfTown_BattleTentLobby_Text_SelectThreeMons:
 
 VerdanturfTown_BattleTentLobby_Text_SaveBeforeChallenge:
 	.string "I must save before I show you to\n"
-	.string "the BATTLE TENT. Is that okay?$"
+	.string "the DROME ARENA. Is that okay?$"
 
 VerdanturfTown_BattleTentLobby_Text_NowFollowMe:
 	.string "Good.\n"
@@ -213,9 +213,9 @@ VerdanturfTown_BattleTentLobby_Text_PresentYouWithPrize:
 	.string "we present you with this prize.$"
 
 SlateportCity_BattleTentLobby_Text_WelcomeToBattleTent:
-	.string "Welcome to the BATTLE TENT\n"
+	.string "Welcome to the DROME ARENA\n"
 	.string "SLATEPORT SITE!\p"
-	.string "I am your guide to the Battle Swap\n"
+	.string "I am your guide to the Drome Circuit\n"
 	.string "Tournament.$"
 
 SlateportCity_BattleTentLobby_Text_TakeChallenge:
@@ -223,15 +223,15 @@ SlateportCity_BattleTentLobby_Text_TakeChallenge:
 	.string "Swap challenge?$"
 
 SlateportCity_BattleTentLobby_Text_ExplainSlateportTent:
-	.string "Here at the SLATEPORT BATTLE TENT,\n"
-	.string "we hold Battle Swap events\l"
-	.string "using rental POKéMON.\p"
+	.string "Here at the SLATEPORT DROME,\n"
+	.string "we hold live Drome bouts\l"
+	.string "with your own roster.\p"
 	.string "First, you will be loaned three\n"
 	.string "POKéMON specifically for this event.\p"
-	.string "Using the supplied rental POKéMON,\n"
+	.string "Using your own trained roster,\n"
 	.string "you must conduct a SINGLE BATTLE.\p"
 	.string "If you win, you are permitted to trade\n"
-	.string "one of your rental POKéMON.\p"
+	.string "one of your team partners.\p"
 	.string "Repeat this cycle of battling and\n"
 	.string "trading--if you win three times in\l"
 	.string "a row, you will earn a fine prize.\p"
@@ -263,20 +263,20 @@ SlateportCity_BattleTentLobby_Text_StepThisWay:
 SlateportCity_BattleTentLobby_Text_ReturnRentalMonsSaveResults:
 	.string "Thank you for participating!\p"
 	.string "I will return your POKéMON in exchange\n"
-	.string "for our rental POKéMON.\p"
+	.string "for your Drome match.\p"
 	.string "I must also save your event results.\n"
 	.string "Please wait.$"
 
 @ Unused
 SlateportCity_BattleTentLobby_Text_ReturnMonsExchangeRentals:
 	.string "I will return your POKéMON in exchange\n"
-	.string "for our rental POKéMON.$"
+	.string "for your Drome match.$"
 
 SlateportCity_BattleTentLobby_Text_WonThreeMatchesReturnMons:
 	.string "Congratulations!\n"
 	.string "You've won three straight matches!\p"
 	.string "I will return your POKéMON in exchange\n"
-	.string "for our rental POKéMON.\p"
+	.string "for your Drome match.\p"
 	.string "I must also save your event results.\n"
 	.string "Please wait.$"
 
@@ -312,53 +312,53 @@ SlateportCity_BattleTentLobby_Text_ReceivedPrize:
 
 @ Unused
 SlateportCity_BattleTentLobby_Text_RulesAreListed:
-	.string "The Battle Swap rules are listed.$"
+	.string "The Drome Circuit rules are listed.$"
 
 @ Unused
 SlateportCity_BattleTentLobby_Text_ReadWhichHeading:
 	.string "Which heading do you want to read?$"
 
 SlateportCity_BattleTentLobby_Text_ExplainBasicRules:
-	.string "In a Battle Swap event, you may use\n"
+	.string "In a Drome Circuit bout, you may use\n"
 	.string "only three POKéMON.\p"
-	.string "Whether you are renting or swapping,\n"
+	.string "Whether you are scouting or battling,\n"
 	.string "your team may not have two or more\l"
 	.string "of the same POKéMON.$"
 
 SlateportCity_BattleTentLobby_Text_ExplainSwapPartnerRules:
-	.string "You may swap POKéMON only with\n"
+	.string "Bring wild-caught or bred partners to\n"
 	.string "the TRAINER you have just defeated.\p"
-	.string "You may swap for only those POKéMON\n"
+	.string "Only registered squad partners enter\n"
 	.string "used by the beaten TRAINER.$"
 
 SlateportCity_BattleTentLobby_Text_ExplainSwapNumberRules:
 	.string "After every battle you win, you may\n"
-	.string "swap for one of your defeated\l"
+	.string "rotate in between bouts for a\l"
 	.string "opponent's POKéMON.\p"
-	.string "You will not be able to swap POKéMON\n"
+	.string "You cannot edit your squad mid-round\n"
 	.string "with the third TRAINER in the event.$"
 
 SlateportCity_BattleTentLobby_Text_ExplainSwapNotes:
 	.string "There are two key points to be aware\n"
-	.string "of when swapping POKéMON.\p"
-	.string "First, when swapping, you can't check\n"
+	.string "for the Drome broadcast.\p"
+	.string "First, check stats & moves in PC\n"
 	.string "the stats of the POKéMON you are\l"
 	.string "about to receive.\p"
 	.string "Second, the POKéMON on your team\n"
 	.string "are lined up in sequence, depending on\l"
-	.string "the order in which you rented them.\p"
+	.string "the order of your active squad.\p"
 	.string "This sequence remains unchanged\n"
-	.string "even when swaps are made.$"
+	.string "throughout the live broadcast.$"
 
 SlateportCity_BattleTentLobby_Text_ExplainMonRules:
 	.string "The POKéMON of the SLATEPORT\n"
-	.string "BATTLE TENT are all rentals.\p"
-	.string "All rental POKéMON are kept at\n"
+	.string "DROME ARENA are your own partners.\p"
+	.string "All Circuit matches scale fairly at\n"
 	.string "Level 30.$"
 
 @ Unused
 VerdanturfTown_BattleTentLobby_Text_RulesAreListed2:
-	.string "The VERDANTURF BATTLE TENT\n"
+	.string "The VERDANTURF ARENA\n"
 	.string "rules are listed.$"
 
 @ Unused
@@ -367,7 +367,7 @@ VerdanturfTown_BattleTentLobby_Text_ReadWhichHeading:
 
 @ Unused
 VerdanturfTown_BattleTentLobby_Text_ExplainBasicRules:
-	.string "Here at the VERDANTURF BATTLE TENT,\n"
+	.string "Here at the VERDANTURF ARENA,\n"
 	.string "POKéMON are required to think and\l"
 	.string "battle by themselves.\p"
 	.string "Unlike in the wild, POKéMON that live\n"
@@ -422,12 +422,12 @@ VerdanturfTown_BattleTentLobby_Text_ExplainWhenInDangerRules:
 	.string "in a pinch, watch it carefully.$"
 
 BattleTentLobby_Text_ExplainLevelRules:
-	.string "At this BATTLE TENT, the levels of\n"
+	.string "At this DROME ARENA, the levels of\n"
 	.string "your opponents will be adjusted to\l"
 	.string "match the levels of your POKéMON.\p"
 	.string "However, no TRAINER you face will\n"
 	.string "have any POKéMON below Level 30.$"
 
 VerdanturfTown_BattleTentLobby_Text_RulesAreListed:
-	.string "The VERDANTURF BATTLE TENT\n"
+	.string "The VERDANTURF ARENA\n"
 	.string "rules are listed.$"

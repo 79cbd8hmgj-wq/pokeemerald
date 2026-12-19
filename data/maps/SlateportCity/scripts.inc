@@ -980,7 +980,7 @@ SlateportCity_Text_BuyBricksSoDecorWontGetDirty:
 
 SlateportCity_Text_GoingToCompeteInBattleTent:
 	.string "Wroooar! I'm going to compete in\n"
-	.string "the BATTLE TENT, too!\p"
+	.string "the SLATEPORT DROME, too!\p"
 	.string "But before that, I need to catch\n"
 	.string "some POKéMON!$"
 
@@ -1097,12 +1097,12 @@ SlateportCity_Text_CantChangeTradeMonName:
 	.string "POKéMON is in the nickname.$"
 
 SlateportCity_Text_BattleTentBuiltRecently:
-	.string "Recently, a BATTLE TENT was built\n"
-	.string "in SLATEPORT.\p"
-	.string "GYMS are fun, but the BATTLE TENT's\n"
-	.string "awesome in its own way.\p"
-	.string "You should go find tough POKéMON\n"
-	.string "for the BATTLE TENT!$"
+	.string "Recently, the SLATEPORT DROME\n"
+	.string "opened right here in town.\p"
+	.string "GYMS are fun, but the DROME's\n"
+	.string "live broadcasts are electric!\p"
+	.string "You should go catch tough POKéMON\n"
+	.string "for the SLATEPORT DROME!$"
 
 SlateportCity_Text_CaptSternBeingInterviewed:
 	.string "I was hoping that it was a famous star\n"
@@ -1196,7 +1196,7 @@ SlateportCity_Text_PleaseComeWithMe:
 	.string "Please, come with me!$"
 
 SlateportCity_Text_BattleTentSign:
-	.string "BATTLE TENT SLATEPORT SITE\n"
+	.string "SLATEPORT DROME - BROADCAST HUB\n"
 	.string "“Find it! The ultimate POKéMON!”$"
 
 SlateportCity_Text_SternsShipyardWantedSign:
@@ -1344,9 +1344,9 @@ SlateportCity_Text_TakingBattleTentChallenge:
 	.string "SCOTT: Oh, hey!\n"
 	.string "If it isn't {PLAYER}{KUN}!\p"
 	.string "{PLAYER}{KUN}, let me guess--you're going\n"
-	.string "to take the BATTLE TENT challenge?\p"
+	.string "to take the SLATEPORT DROME bout?\p"
 	.string "Yeah! That's a good idea!\n"
 	.string "That's a really great idea!\p"
 	.string "After all, a tough TRAINER is\n"
-	.string "the perfect fit for the BATTLE TENT!\p"
+	.string "the perfect fit for the DROME!\p"
 	.string "Give it your best effort!$"

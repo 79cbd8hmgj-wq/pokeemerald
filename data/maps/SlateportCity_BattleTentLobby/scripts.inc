@@ -36,6 +36,7 @@ SlateportCity_BattleTentLobby_EventScript_HubOpeningCutscene::
 SlateportCity_BattleTentLobby_EventScript_HubDraftFlow::
 	closemessage
 	special ShowStadiumDraftBoard
+	goto_if_eq VAR_RESULT, 36, SlateportCity_BattleTentLobby_EventScript_HubDraftCancelled
 	waitstate
 	goto_if_eq VAR_RESULT, 36, SlateportCity_BattleTentLobby_EventScript_HubDraftCancelled
 	playfanfare MUS_OBTAIN_ITEM
@@ -482,8 +483,10 @@ SlateportCity_BattleTentLobby_Text_LeaderboardTop10:
 SlateportCity_BattleTentLobby_EventScript_RulesBoard::
 	lockall
 	special ShowStadiumBracketViewer
+	goto_if_eq VAR_RESULT, FALSE, SlateportCity_BattleTentLobby_EventScript_CloseStadiumBracket
 	waitstate
 	call Common_EventScript_StadiumLobbyHubMenu
+SlateportCity_BattleTentLobby_EventScript_CloseStadiumBracket:
 	releaseall
 	end
 
@@ -500,6 +503,7 @@ Common_EventScript_StadiumLobbyHubMenu::
 Common_EventScript_StadiumCharterDesk::
 	closemessage
 	special ShowStadiumCharterMenu
+	goto_if_eq VAR_RESULT, 255, Common_EventScript_StadiumCharterCancelled
 	waitstate
 	switch VAR_RESULT
 	case 0, Common_EventScript_CharterRoute101
@@ -517,6 +521,7 @@ Common_EventScript_StadiumCharterDesk::
 	case 12, Common_EventScript_CharterMossdeep
 	case 13, Common_EventScript_CharterSootopolis
 	case 14, Common_EventScript_CharterEverGrande
+Common_EventScript_StadiumCharterCancelled::
 	return
 
 Common_EventScript_CharterRoute101::
@@ -555,7 +560,7 @@ Common_EventScript_CharterDewford::
 	return
 
 Common_EventScript_CharterMauville::
-	warpsilent MAP_MAUVILLE_CITY, 8, 6
+	warpsilent MAP_MAUVILLE_CITY, 8, 8
 	waitstate
 	return
 

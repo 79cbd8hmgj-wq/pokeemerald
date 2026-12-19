@@ -57,6 +57,7 @@ extern u8 gAnimCustomPanning;
 #define STADIUM_MOVE_FLAG_BOSS        (1 << 3)
 #define STADIUM_MOVE_FLAG_WILD        (1 << 4)
 #define STADIUM_MOVE_FLAG_MULTI_LAST  (1 << 5)
+#define STADIUM_MOVE_FLAG_SIGNATURE   (1 << 6)
 
 s16 GetStadiumImpactShake(void);
 s16 GetStadiumCameraOffsetX(void);

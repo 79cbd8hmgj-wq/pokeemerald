@@ -513,6 +513,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_StadiumDraftDesk::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_DraftWelcome, MSGBOX_DEFAULT
 	closemessage
 	special ShowStadiumDraftBoard
+	goto_if_eq VAR_RESULT, 36, LittlerootTown_ProfessorBirchsLab_EventScript_DraftCancelled
 	waitstate
 	goto_if_eq VAR_RESULT, 36, LittlerootTown_ProfessorBirchsLab_EventScript_DraftCancelled
 	playfanfare MUS_OBTAIN_ITEM

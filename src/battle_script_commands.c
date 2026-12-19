@@ -2218,6 +2218,27 @@ static void Cmd_datahpupdate(void)
     }
     gBattlescriptCurrInstr += 2;
 
+    // Award gameplay Hype when damage is applied, regardless of whether
+    // battle animations are enabled. The HP instruction has already advanced.
+    if (directHit && gHpDealt > 0 && GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER)
+    {
+        u8 hypeAdd = 0;
+        u8 hypeEvent;
+
+        if (gMoveResultFlags & MOVE_RESULT_SUPER_EFFECTIVE)
+            hypeAdd += 15;
+        if (gCritMultiplier == 2)
+            hypeAdd += 20;
+        if (hypeAdd != 0)
+        {
+            if (GetStadiumCircuitStage() == 1)
+                hypeAdd += 5;
+            hypeEvent = AddStadiumHype(hypeAdd, gBattlerAttacker);
+            if (hypeEvent != 0xFF && TryQueueStadiumAnnouncer(hypeEvent))
+                return;
+        }
+    }
+
     if (opponentDamaged && gBattleMons[gActiveBattler].hp != 0)
     {
         if (directHit && gCritMultiplier == 2 && (gMoveResultFlags & MOVE_RESULT_SUPER_EFFECTIVE)
@@ -2494,7 +2515,19 @@ static void Cmd_printstring(void)
         if ((var == STRINGID_ATTACKERFAINTED && GetBattlerSide(gBattlerAttacker) == B_SIDE_OPPONENT)
          || (var == STRINGID_TARGETFAINTED && GetBattlerSide(gBattlerTarget) == B_SIDE_OPPONENT))
         {
-            gBattleStruct->stadiumPlayerKoStreak++;
+            // Reactions and announcer scripts return to this same printstring.
+            // Attribute the KO and Hype exactly once, even if it is interrupted.
+            if (!gBattleStruct->stadiumKoPrintPending)
+            {
+                u8 hypeEvent;
+                u8 hypeBattler = (GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER) ? gBattlerAttacker : GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
+
+                gBattleStruct->stadiumKoPrintPending = TRUE;
+                gBattleStruct->stadiumPlayerKoStreak++;
+                hypeEvent = AddStadiumHype(25, hypeBattler);
+                if (hypeEvent != 0xFF && TryQueueStadiumAnnouncer(hypeEvent))
+                    return;
+            }
 
             if (IsStadiumBossBattle())
             {
@@ -2529,13 +2562,6 @@ static void Cmd_printstring(void)
 
             if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
             {
-                u8 hypeEvent;
-                u8 hypeBattler = (GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER) ? gBattlerAttacker : GetBattlerAtPosition(B_POSITION_PLAYER_LEFT);
-
-                hypeEvent = AddStadiumHype(25, hypeBattler);
-                if (hypeEvent != 0xFF && TryQueueStadiumAnnouncer(hypeEvent))
-                    return;
-
                 if (!gBattleStruct->stadiumFirstKoAnnounced)
                 {
                     gBattleStruct->stadiumFirstKoAnnounced = TRUE;
@@ -2569,6 +2595,8 @@ static void Cmd_printstring(void)
             }
         }
 
+        if (var == STRINGID_ATTACKERFAINTED || var == STRINGID_TARGETFAINTED)
+            gBattleStruct->stadiumKoPrintPending = FALSE;
         PrepareStringBattle(var, gBattlerAttacker);
         gBattlescriptCurrInstr += 3;
         gBattleCommunication[MSG_DISPLAY] = 1;
@@ -5176,7 +5204,7 @@ static void Cmd_switchinanim(void)
             u8 partyIdx = gBattlerPartyIndexes[gActiveBattler];
             u16 species = gBattleMons[gActiveBattler].species;
 
-            if (IsLineageVariantSpecies(species) || GetMonLineageType(&gPlayerParty[partyIdx]) != TYPE_NONE)
+            if (IsLineageVariantSpecies(species) || (partyIdx < PARTY_SIZE && GetMonLineageType(&gPlayerParty[partyIdx]) != TYPE_NONE))
             {
                 gBattleStruct->stadiumArcMutatorUsed = TRUE;
                 AddStadiumHype(20, gActiveBattler);
@@ -6168,11 +6196,14 @@ static void Cmd_hitanimation(void)
         u8 movePower = gBattleMoves[gCurrentMove].power;
         u8 moveType = gBattleMoves[gCurrentMove].type;
         u8 choreoFlags = 0;
-        bool8 heavy = movePower >= 80 || IsStadiumSignatureMove();
+        bool8 signature = IsStadiumSignatureMove();
+        bool8 heavy = movePower >= 80 || signature;
         bool8 critical = gCritMultiplier == 2;
         bool8 effective = (gMoveResultFlags & MOVE_RESULT_SUPER_EFFECTIVE) != 0;
         bool8 willKo = (gBattleMoveDamage >= gBattleMons[gActiveBattler].hp) && (gBattleMons[gActiveBattler].hp > 0);
 
+        if (signature)
+            choreoFlags |= STADIUM_MOVE_FLAG_SIGNATURE;
         if (effective)
             choreoFlags |= STADIUM_MOVE_FLAG_SE;
         if (critical)
@@ -6189,25 +6220,14 @@ static void Cmd_hitanimation(void)
             if (gBattleControllerExecFlags != 0)
                 return;
 
-            if ((gBattleTypeFlags & BATTLE_TYPE_TRAINER) && GetBattlerSide(gBattlerAttacker) == B_SIDE_PLAYER)
-            {
-                u8 hypeAdd = 0;
-                if (effective)
-                    hypeAdd += 15;
-                if (critical)
-                    hypeAdd += 20;
-                if (hypeAdd != 0)
-                {
-                    if (GetStadiumCircuitStage() == 1)
-                        hypeAdd += 5;
-                    AddStadiumHype(hypeAdd, gBattlerAttacker);
-                }
-            }
-
             gBattleStruct->stadiumImpactStrength = (movePower >= 110 || (heavy && critical)) ? 4 : (heavy || effective ? 3 : 2);
             gBattleStruct->stadiumImpactDarken = (movePower >= 110 || critical || willKo);
             TriggerStadiumMoveChoreography(gBattlerAttacker, gActiveBattler, gCurrentMove, moveType, movePower, choreoFlags);
-            return;
+            // Only re-enter this instruction if choreography actually armed
+            // a countdown. Otherwise the same hit would restart forever.
+            if (gBattleStruct->stadiumImpactFrames != 0)
+                return;
+            gBattleStruct->stadiumImpactDarken = FALSE;
         }
     }
 

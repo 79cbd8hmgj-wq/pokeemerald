@@ -188,6 +188,14 @@ void StartStadiumConfettiBurst(u8 count)
 
     LoadCompressedSpriteSheet(&sSpriteSheet_StadiumConfetti);
     LoadCompressedSpritePalette(&sSpritePalette_StadiumConfetti);
+    if (GetSpriteTileStartByTag(TAG_STADIUM_CONFETTI) == 0xFFFF
+     || IndexOfSpritePaletteTag(TAG_STADIUM_CONFETTI) == 0xFF)
+    {
+        FreeSpriteTilesByTag(TAG_STADIUM_CONFETTI);
+        FreeSpritePaletteByTag(TAG_STADIUM_CONFETTI);
+        DestroyTask(taskId);
+        return;
+    }
 
     gTasks[taskId].data[0] = 64;
     for (i = 0; i < MAX_STADIUM_CONFETTI; i++)
@@ -212,23 +220,25 @@ void StartStadiumConfettiBurst(u8 count)
  * PR #32 Broadcast Camera Pass: Letterbox, Whip-Pan, Affine Zoom & H-Blank
  * All state lives in temporary static/task RAM; zero save struct impact.
  * ========================================================================= */
-static s16 sStadiumWhipPanX = 0;
-static u16 sSavedWin0H = 0;
-static u16 sSavedWin0V = 0;
-static u16 sSavedWin1H = 0;
-static u16 sSavedWin1V = 0;
-static u16 sSavedWinIn = 0;
-static u16 sSavedWinOut = 0;
-static u16 sSavedDispCnt = 0;
-static bool8 sLetterboxActive = FALSE;
+static EWRAM_DATA s16 sStadiumWhipPanX = 0;
+static EWRAM_DATA u16 sSavedWin0H = 0;
+static EWRAM_DATA u16 sSavedWin0V = 0;
+static EWRAM_DATA u16 sSavedWin1H = 0;
+static EWRAM_DATA u16 sSavedWin1V = 0;
+static EWRAM_DATA u16 sSavedWinIn = 0;
+static EWRAM_DATA u16 sSavedWinOut = 0;
+static EWRAM_DATA u16 sSavedDispCnt = 0;
+static EWRAM_DATA bool8 sLetterboxActive = 0;
 
-static u8 sZoomSpriteId = MAX_SPRITES;
-static u8 sZoomMatrixNum = 0xFF;
+static EWRAM_DATA u8 sZoomSpriteId = 0;
+static EWRAM_DATA u8 sZoomMatrixNum = 0;
+static EWRAM_DATA bool8 sZoomActive = FALSE;
+static EWRAM_DATA u8 sZoomOriginalMatrixBits = 0;
 
-static u8 sScanlineMode = 0;
-static u16 sScanlinePhase = 0;
-static bool8 sScanlineActive = FALSE;
-static bool8 sScanlineOwnedHBlank = FALSE;
+static EWRAM_DATA u8 sScanlineMode = 0;
+static EWRAM_DATA u16 sScanlinePhase = 0;
+static EWRAM_DATA bool8 sScanlineActive = 0;
+static EWRAM_DATA bool8 sScanlineOwnedHBlank = 0;
 
 s16 GetStadiumCameraOffsetX(void)
 {
@@ -380,21 +390,25 @@ void StartStadiumWhipPan(s8 dirX, u8 frames, u8 strength)
     gTasks[taskId].data[2] = maxOffset;
 }
 
+static bool8 StadiumZoomOwnsSprite(void)
+{
+    return sZoomActive && sZoomSpriteId < MAX_SPRITES
+        && gSprites[sZoomSpriteId].inUse
+        && gSprites[sZoomSpriteId].oam.affineMode == ST_OAM_AFFINE_NORMAL
+        && gSprites[sZoomSpriteId].oam.matrixNum == sZoomMatrixNum;
+}
+
 static void RestoreStadiumSpriteZoom(void)
 {
-    if (sZoomSpriteId < MAX_SPRITES && gSprites[sZoomSpriteId].inUse)
+    // EWRAM starts cleared, so the explicit active flag is the ownership
+    // sentinel; matrix 0 is valid. Do not free a matrix taken by a new sprite.
+    if (StadiumZoomOwnsSprite())
     {
-        if (sZoomMatrixNum != 0xFF)
-            SetOamMatrix(sZoomMatrixNum, 0x100, 0, 0, 0x100);
         gSprites[sZoomSpriteId].oam.affineMode = ST_OAM_AFFINE_OFF;
-        gSprites[sZoomSpriteId].oam.matrixNum = 0;
-    }
-    if (sZoomMatrixNum != 0xFF)
-    {
+        gSprites[sZoomSpriteId].oam.matrixNum = sZoomOriginalMatrixBits;
         FreeOamMatrix(sZoomMatrixNum);
-        sZoomMatrixNum = 0xFF;
     }
-    sZoomSpriteId = MAX_SPRITES;
+    sZoomActive = FALSE;
 }
 
 static void Task_StadiumSpriteZoom(u8 taskId)
@@ -405,7 +419,7 @@ static void Task_StadiumSpriteZoom(u8 taskId)
     s16 targetInv = data[2];
     s16 hold = data[3];
 
-    if (sZoomSpriteId >= MAX_SPRITES || !gSprites[sZoomSpriteId].inUse || sZoomMatrixNum == 0xFF)
+    if (!StadiumZoomOwnsSprite())
     {
         RestoreStadiumSpriteZoom();
         DestroyTask(taskId);
@@ -449,7 +463,7 @@ void StartStadiumSpriteZoom(u8 battlerId, u16 scalePct, u16 holdFrames)
     u8 taskId;
     s16 targetInv;
 
-    if (FuncIsActiveTask(Task_StadiumSpriteZoom) || sZoomMatrixNum != 0xFF)
+    if (FuncIsActiveTask(Task_StadiumSpriteZoom) || sZoomActive)
         return;
     if (battlerId >= gBattlersCount)
         return;
@@ -479,6 +493,8 @@ void StartStadiumSpriteZoom(u8 battlerId, u16 scalePct, u16 holdFrames)
     targetInv = (s16)((256 * 100) / scalePct);
     sZoomSpriteId = spriteId;
     sZoomMatrixNum = matrixNum;
+    sZoomOriginalMatrixBits = gSprites[spriteId].oam.matrixNum;
+    sZoomActive = TRUE;
     gSprites[spriteId].oam.affineMode = ST_OAM_AFFINE_NORMAL;
     gSprites[spriteId].oam.matrixNum = matrixNum;
     SetOamMatrix(matrixNum, 0x100, 0, 0, 0x100);
@@ -520,12 +536,14 @@ static void StopStadiumScanlineAccent(void)
     if (!sScanlineActive)
         return;
 
-    SetHBlankCallback(NULL);
-    if (sScanlineOwnedHBlank)
+    // Do not tear down a callback installed by another battle effect.
+    if (gMain.hblankCallback == HBlankCB_StadiumScanline)
     {
-        DisableInterrupts(INTR_FLAG_HBLANK);
-        sScanlineOwnedHBlank = FALSE;
+        SetHBlankCallback(NULL);
+        if (sScanlineOwnedHBlank)
+            DisableInterrupts(INTR_FLAG_HBLANK);
     }
+    sScanlineOwnedHBlank = FALSE;
     SetGpuReg(REG_OFFSET_BG3HOFS, (u16)(gBattle_BG3_X + sStadiumWhipPanX));
     SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y);
     sScanlineActive = FALSE;
@@ -549,7 +567,7 @@ void StartStadiumScanlineAccent(u8 mode, u16 frames)
 
     if (sScanlineActive || FuncIsActiveTask(Task_StadiumScanlineAccent))
         return;
-    if (gScanlineEffect.state != 0 || frames == 0)
+    if (gScanlineEffect.state != 0 || gMain.hblankCallback != NULL || frames == 0)
         return;
 
     taskId = CreateTask(Task_StadiumScanlineAccent, 82);
@@ -565,8 +583,8 @@ void StartStadiumScanlineAccent(u8 mode, u16 frames)
     EnableInterrupts(INTR_FLAG_HBLANK);
 }
 
-static bool8 sElementalFlashActive = FALSE;
-static u8 sStadiumHitstopFrames = 0;
+static EWRAM_DATA bool8 sElementalFlashActive = 0;
+static EWRAM_DATA u8 sStadiumHitstopFrames = 0;
 
 static u16 GetStadiumElementalColor(u8 moveType)
 {
@@ -647,6 +665,7 @@ void TriggerStadiumMoveChoreography(u8 attacker, u8 target, u16 move, u8 moveTyp
     bool8 isKo = (flags & STADIUM_MOVE_FLAG_KO) != 0;
     bool8 isBoss = (flags & STADIUM_MOVE_FLAG_BOSS) != 0;
     bool8 isWild = (flags & STADIUM_MOVE_FLAG_WILD) != 0;
+    bool8 isSignature = (flags & STADIUM_MOVE_FLAG_SIGNATURE) != 0;
 
     (void)attacker;
     (void)move;
@@ -683,7 +702,7 @@ void TriggerStadiumMoveChoreography(u8 attacker, u8 target, u16 move, u8 moveTyp
     }
 
     /* Tier 1: Heavy (80-109 BP or Super-Effective) */
-    if (power >= 80 || isSe)
+    if (power >= 80 || isSe || isSignature)
     {
         StartStadiumCameraShake(5, 2);
         StartStadiumWhipPan(dirToTarget, 14, 10);
@@ -707,6 +726,16 @@ void TriggerStadiumMoveChoreography(u8 attacker, u8 target, u16 move, u8 moveTyp
 void ResetStadiumCameraFX(void)
 {
     u8 taskId;
+
+    taskId = FindTaskIdByFunc(Task_StadiumCameraShake);
+    if (taskId != TASK_NONE)
+        DestroyTask(taskId);
+    taskId = FindTaskIdByFunc(Task_StadiumConfettiBurst);
+    if (taskId != TASK_NONE)
+    {
+        gTasks[taskId].data[0] = 1;
+        Task_StadiumConfettiBurst(taskId);
+    }
 
     taskId = FindTaskIdByFunc(Task_StadiumLetterbox);
     if (taskId != TASK_NONE)

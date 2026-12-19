@@ -218,23 +218,25 @@ void StartStadiumConfettiBurst(u8 count)
  * PR #32 Broadcast Camera Pass: Letterbox, Whip-Pan, Affine Zoom & H-Blank
  * All state lives in temporary static/task RAM; zero save struct impact.
  * ========================================================================= */
-static s16 sStadiumWhipPanX = 0;
-static u16 sSavedWin0H = 0;
-static u16 sSavedWin0V = 0;
-static u16 sSavedWin1H = 0;
-static u16 sSavedWin1V = 0;
-static u16 sSavedWinIn = 0;
-static u16 sSavedWinOut = 0;
-static u16 sSavedDispCnt = 0;
-static bool8 sLetterboxActive = FALSE;
+static EWRAM_DATA s16 sStadiumWhipPanX = 0;
+static EWRAM_DATA u16 sSavedWin0H = 0;
+static EWRAM_DATA u16 sSavedWin0V = 0;
+static EWRAM_DATA u16 sSavedWin1H = 0;
+static EWRAM_DATA u16 sSavedWin1V = 0;
+static EWRAM_DATA u16 sSavedWinIn = 0;
+static EWRAM_DATA u16 sSavedWinOut = 0;
+static EWRAM_DATA u16 sSavedDispCnt = 0;
+static EWRAM_DATA bool8 sLetterboxActive = 0;
 
-static u8 sZoomSpriteId = MAX_SPRITES;
-static u8 sZoomMatrixNum = 0xFF;
+static EWRAM_DATA u8 sZoomSpriteId = 0;
+static EWRAM_DATA u8 sZoomMatrixNum = 0;
+static EWRAM_DATA bool8 sZoomActive = FALSE;
+static EWRAM_DATA u8 sZoomOriginalMatrixBits = 0;
 
-static u8 sScanlineMode = 0;
-static u16 sScanlinePhase = 0;
-static bool8 sScanlineActive = FALSE;
-static bool8 sScanlineOwnedHBlank = FALSE;
+static EWRAM_DATA u8 sScanlineMode = 0;
+static EWRAM_DATA u16 sScanlinePhase = 0;
+static EWRAM_DATA bool8 sScanlineActive = 0;
+static EWRAM_DATA bool8 sScanlineOwnedHBlank = 0;
 
 s16 GetStadiumCameraOffsetX(void)
 {
@@ -386,23 +388,25 @@ void StartStadiumWhipPan(s8 dirX, u8 frames, u8 strength)
     gTasks[taskId].data[2] = maxOffset;
 }
 
+static bool8 StadiumZoomOwnsSprite(void)
+{
+    return sZoomActive && sZoomSpriteId < MAX_SPRITES
+        && gSprites[sZoomSpriteId].inUse
+        && gSprites[sZoomSpriteId].oam.affineMode == ST_OAM_AFFINE_NORMAL
+        && gSprites[sZoomSpriteId].oam.matrixNum == sZoomMatrixNum;
+}
+
 static void RestoreStadiumSpriteZoom(void)
 {
-    if (sZoomSpriteId < MAX_SPRITES && gSprites[sZoomSpriteId].inUse
-     && gSprites[sZoomSpriteId].oam.affineMode == ST_OAM_AFFINE_NORMAL
-     && gSprites[sZoomSpriteId].oam.matrixNum == sZoomMatrixNum)
+    // EWRAM starts cleared, so the explicit active flag is the ownership
+    // sentinel; matrix 0 is valid. Do not free a matrix taken by a new sprite.
+    if (StadiumZoomOwnsSprite())
     {
-        if (sZoomMatrixNum != 0xFF)
-            SetOamMatrix(sZoomMatrixNum, 0x100, 0, 0, 0x100);
         gSprites[sZoomSpriteId].oam.affineMode = ST_OAM_AFFINE_OFF;
-        gSprites[sZoomSpriteId].oam.matrixNum = 0;
-    }
-    if (sZoomMatrixNum != 0xFF)
-    {
+        gSprites[sZoomSpriteId].oam.matrixNum = sZoomOriginalMatrixBits;
         FreeOamMatrix(sZoomMatrixNum);
-        sZoomMatrixNum = 0xFF;
     }
-    sZoomSpriteId = MAX_SPRITES;
+    sZoomActive = FALSE;
 }
 
 static void Task_StadiumSpriteZoom(u8 taskId)
@@ -413,7 +417,7 @@ static void Task_StadiumSpriteZoom(u8 taskId)
     s16 targetInv = data[2];
     s16 hold = data[3];
 
-    if (sZoomSpriteId >= MAX_SPRITES || !gSprites[sZoomSpriteId].inUse || sZoomMatrixNum == 0xFF)
+    if (!StadiumZoomOwnsSprite())
     {
         RestoreStadiumSpriteZoom();
         DestroyTask(taskId);
@@ -457,7 +461,7 @@ void StartStadiumSpriteZoom(u8 battlerId, u16 scalePct, u16 holdFrames)
     u8 taskId;
     s16 targetInv;
 
-    if (FuncIsActiveTask(Task_StadiumSpriteZoom) || sZoomMatrixNum != 0xFF)
+    if (FuncIsActiveTask(Task_StadiumSpriteZoom) || sZoomActive)
         return;
     if (battlerId >= gBattlersCount)
         return;
@@ -487,6 +491,8 @@ void StartStadiumSpriteZoom(u8 battlerId, u16 scalePct, u16 holdFrames)
     targetInv = (s16)((256 * 100) / scalePct);
     sZoomSpriteId = spriteId;
     sZoomMatrixNum = matrixNum;
+    sZoomOriginalMatrixBits = gSprites[spriteId].oam.matrixNum;
+    sZoomActive = TRUE;
     gSprites[spriteId].oam.affineMode = ST_OAM_AFFINE_NORMAL;
     gSprites[spriteId].oam.matrixNum = matrixNum;
     SetOamMatrix(matrixNum, 0x100, 0, 0, 0x100);
@@ -575,8 +581,8 @@ void StartStadiumScanlineAccent(u8 mode, u16 frames)
     EnableInterrupts(INTR_FLAG_HBLANK);
 }
 
-static bool8 sElementalFlashActive = FALSE;
-static u8 sStadiumHitstopFrames = 0;
+static EWRAM_DATA bool8 sElementalFlashActive = 0;
+static EWRAM_DATA u8 sStadiumHitstopFrames = 0;
 
 static u16 GetStadiumElementalColor(u8 moveType)
 {

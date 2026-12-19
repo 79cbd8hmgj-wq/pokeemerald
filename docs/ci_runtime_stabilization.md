@@ -22,6 +22,10 @@ Corrections:
   Replace the field-only waitfanfare with a valid battle waitmessage and
   use a registered 80-frame fanfare (MUS_LEVEL_UP); the original contest
   song was not in the fanfare table and silently fell back to this song.
+- Second PR CI reached linking, which rejected ordinary writable .data
+  in battle_anim.o. Move camera state to zero-initialized EWRAM, track
+  affine ownership with an explicit active flag instead of an initialized
+  nonzero sentinel, and preserve sprite flip bits when restoring.
 - Add targeted host verification to the build workflow.
 
 No persistent save types, indexes, flags or battle balance data changed.

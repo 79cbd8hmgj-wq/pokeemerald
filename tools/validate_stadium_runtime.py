@@ -122,6 +122,15 @@ int main(void) {
     assert "if (power >= 80 || isSe || isSignature)" in choreography
 
 
+def test_camera_ram():
+    src = read("src/battle_anim.c")
+    declarations = re.findall(r"^static (?:EWRAM_DATA )?(?:s16|u8|u16|bool8) (s(?:Zoom\w+|SavedWin\w+|SavedDispCnt|StadiumWhipPanX|LetterboxActive|Scanline\w+|ElementalFlashActive|StadiumHitstopFrames)) = .*?;$", src, re.M)
+    assert declarations
+    for name in declarations:
+        assert re.search(r"^static EWRAM_DATA (?:s16|u8|u16|bool8) " + name + " = (?:0|FALSE);$", src, re.M), name
+    assert "sZoomActive && sZoomSpriteId < MAX_SPRITES" in src
+
+
 def test_battle_fanfare():
     scripts = read("data/battle_scripts_1.s")
     rank_script = scripts.split("BattleScript_StadiumRankUp::", 1)[1].split("return", 1)[0]
@@ -151,4 +160,5 @@ if __name__ == "__main__":
     test_hit_dispatch()
     test_windows()
     test_battle_fanfare()
-    print("Stadium host regressions passed: party restoration, hit dispatch, field UI bounds, wait-state guards and fanfare.")
+    test_camera_ram()
+    print("Stadium host regressions passed: party restoration, hit dispatch, field UI bounds, wait-state guards, fanfare and camera RAM placement.")

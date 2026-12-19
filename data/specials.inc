@@ -549,3 +549,4 @@ gSpecials::
 	def_special CheckStadiumChampionStatus
 	def_special ShowStadiumBracketViewer
 	def_special ShowStadiumDraftBoard
+	def_special CheckStadiumSponsorDrop

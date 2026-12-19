@@ -897,6 +897,8 @@ static u8 GetTrainerBattleTransition(void)
 
     switch (gTrainerBattleOpponent_A)
     {
+    case TRAINER_STADIUM_LAB_AIDE:
+        return B_TRANSITION_FRONTIER_LOGO_WIGGLE;
     case TRAINER_STADIUM_VERDANTURF_1:
     case TRAINER_STADIUM_VERDANTURF_2:
         return B_TRANSITION_FRONTIER_CIRCLES_MEET;
@@ -1423,8 +1425,10 @@ void BattleSetup_StartTrainerBattle(void)
 static void CB2_EndTrainerBattle(void)
 {
     RestoreStadiumMatchParity();
-    if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE)
+    if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE || gTrainerBattleOpponent_A == TRAINER_STADIUM_LAB_AIDE)
     {
+        if (gTrainerBattleOpponent_A == TRAINER_STADIUM_LAB_AIDE)
+            gSpecialVar_Result = (IsPlayerDefeated(gBattleOutcome) == TRUE) ? 0 : 1;
         SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
     }
     else if (IsPlayerDefeated(gBattleOutcome) == TRUE)

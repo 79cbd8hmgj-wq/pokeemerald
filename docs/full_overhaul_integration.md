@@ -438,3 +438,27 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   - Upgraded Tier 0 (`< 80 BP`, neutral) in `TriggerStadiumMoveChoreography()` to a crisp micro-choreography beat: `4px` shake + `8f, 6px` whip-pan + `106%` attacker punch-in zoom + `2f` hitstop.
   - Lowered subtle elemental flash threshold to `>= 40 BP` non-`NORMAL` (`intensity = 4`, `8f`) and `>= 50 BP` `NORMAL` (`intensity = 3`, `8f`).
   - Added `StartStadiumSpriteZoom(opp, 110, 12)` + `SE_SHINY` chime on newly caught Spark/Variant wild Pokémon, and live `"Circuit Dex: X / {next_gate} caught!"` milestone feedback (`5, 10, 15, 20, 25, 35`) on standard catches below `35`.
+
+## PR #37 — Radical Non-Vanilla Opening: Visual 36-Pick Draft, Lab Exhibition Bout, Live Commentary & Route Overhaul (`codex/radical-stadium-opening`)
+- **Visual 36-Pick Draft Desk (`include/starter_choose.h`, `src/starter_choose.c`, `src/field_specials.c`):**
+  - Expanded `STADIUM_DRAFT_PAGES` to `4` (`STADIUM_DRAFT_COUNT = 36`), adding **Page 4 — Powerhouses & Niche:** `SHROOMISH`, `CARVANHA`, `HOUNDOUR`, `PHANPY`, `SWINUB`, `SKARMORY`, `SLOWPOKE`, `SNORUNT`, `AERODACTYL`.
+  - Added live front sprite preview (`CreateMonPicSprite_HandleDeoxys` / `FreeAndDestroyMonPicSprite`), species cry playback (`PlayCry_Normal`) on cursor moves and page flips, **`SELECT`** random pick, and live footer showing Type, 2 opening moves, and starter held item.
+  - Granted every drafted Lv. 5 starter a fitting held item via `SetMonData(mon, MON_DATA_HELD_ITEM, &held)` in `UpgradeStadiumDraftStarterLoadout()`, while keeping `VAR_STARTER_MON = globalIdx % 3` (`0..2`) and full VRAM/OAM cleanup on `A` confirm and `B` cancel.
+- **Immediate Lab Exhibition Scrimmage (`include/constants/opponents.h`, `include/constants/flags.h`, `src/data/trainers.h`, `src/data/trainer_parties.h`, `src/pokemon.c`, `src/battle_setup.c`, `src/battle_bg.c`, `src/battle_main.c`, `data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`):**
+  - Repurposed unused slot `853` (`TRAINER_BRENDAN_PLACEHOLDER`) as `TRAINER_STADIUM_LAB_AIDE` (`LAB AIDE`, Lv. 4 `SPECIES_EEVEE` replacing the vanilla Lv. 5 `GROUDON` placeholder), keeping `TRAINERS_COUNT <= 864`.
+  - Added one-time lose-safe opening 1v1 exhibition bout (`FLAG_STADIUM_LAB_SCRIMMAGE_DONE = 0x2C`) with `MUS_B_ARENA`, `B_TRANSITION_FRONTIER_LOGO_WIGGLE`, broadcast letterbox/whip-pan intro, blue arena tint, full post-bout heal, and win (`1x POTION + 5x POKE_BALL`) / consolation (`3x POKE_BALL`) rewards.
+  - Updated Birch's Aide greeting to reference the `36-Pick Draft Desk`.
+- **Early-Game Battle Feel & Live Commentary (`src/battle_message.c`, `src/battle_main.c`, `src/data/trainer_parties.h`):**
+  - Sharpened Stadium announcer lines (`"First strike! Momentum shifts!"`, `"Unstoppable momentum swing!"`, `"Final fighter! All on the line!"`, `"The battlefield just shifted!"`).
+  - Added `StartStadiumSpriteZoom` + `StartStadiumElementalFlash` on wild lineage sparks (`114%`, `16f`, `intensity 6`) and rare variant cameos (`116%`, `20f`, `intensity 8`) in `BattleIntroPrintWildMonAttacked`.
+  - Upgraded early-route trainer teams (`sParty_Billy`, `sParty_Allen`, `sParty_Tiana`, `sParty_Rick`) into thematic 2–3 mon mini-squads with zero Zigzagoon/double-Wurmple filler.
+- **Early Route Atmosphere, BGM & Sponsor Drop Loop (`src/data/wild_encounters.json`, `src/field_specials.c`, `data/specials.inc`, `data/maps/Route102/map.json`, `data/maps/Route103/map.json`):**
+  - Curated `MAP_ROUTE101..104` land pools (trimming Zigzagoon/Wurmple/Wingull bloat, adding early `MAREEP`, `NIDORAN_M/F`, `ABRA`, `PSYDUCK`, `SHELLDER`, `POLIWAG`, `SHROOMISH`, `HOPPIP`, and rare 5% `EEVEE` on Route 101 while keeping `RALTS` at 20% and PR #4's `EXPECTED_RATES` intact).
+  - Added `CheckStadiumSponsorDrop` (persistent flags `0x2D`–`0x2F`) paying out bonus gear at Birch's Lab for `5`, `10`, and `15` caught species (`5x POKE_BALL`, `3x GREAT_BALL`, `1x SUPER_POTION`).
+  - Updated `Route102` BGM to `MUS_ROUTE104` and `Route103` BGM to `MUS_ROUTE110` for immediate sonic variety leaving Littleroot Town.
+
+### PR #37 Emulator Checks
+1. **36-Pick Draft Desk:** Flip across Pages 1–4 (`L`/`R`), press `SELECT` for random pick, verify front sprite + cry update cleanly with zero VRAM/OAM leak on both `A` confirm and `B` cancel, and confirm the starter holds its advertised item.
+2. **Lab Exhibition Scrimmage:** Confirm both win and loss paths heal the player, return cleanly to Birch's Lab without whiteout, award the right Balls/Potion, and set `FLAG_STADIUM_LAB_SCRIMMAGE_DONE` so it runs once.
+3. **Sponsor Drops:** Talk to Birch after reaching `5`, `10`, and `15` caught species and verify each reward triggers exactly once.
+4. **Early Routes & Battle Juice:** Walk Route 101 -> 102 -> 103 confirming BGM shifts (`MUS_ROUTE101`, `MUS_ROUTE104`, `MUS_ROUTE110`), wild sparks trigger zoom+flash intros, and Billy/Allen/Tiana/Rick field their upgraded mini-squads.

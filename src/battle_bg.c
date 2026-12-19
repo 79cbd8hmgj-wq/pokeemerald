@@ -19,6 +19,7 @@
 #include "task.h"
 #include "text_window.h"
 #include "trig.h"
+#include "util.h"
 #include "window.h"
 #include "constants/map_groups.h"
 #include "constants/map_types.h"
@@ -927,6 +928,10 @@ static void ApplyStadiumArenaPaletteTint(void)
         case TRAINER_JUAN_5:
             tintColor = RGB(10, 24, 30);
             coeff = 5;
+            break;
+        case TRAINER_STADIUM_LAB_AIDE:
+            tintColor = RGB(18, 24, 31);
+            coeff = 4;
             break;
         case TRAINER_STADIUM_VERDANTURF_1:
         case TRAINER_STADIUM_VERDANTURF_2:

@@ -50,9 +50,9 @@
 #define FLAG_RECEIVED_MAGBY_EGG_LAVARIDGE     0x24
 #define FLAG_DEFEATED_SNORLAX_ROUTE_115       0x25
 #define FLAG_DEFEATED_SUDOWOODO_ROUTE_111     0x26
-#define FLAG_UNUSED_0x027    0x27 // Unused Flag
-#define FLAG_UNUSED_0x028    0x28 // Unused Flag
-#define FLAG_UNUSED_0x029    0x29 // Unused Flag
+#define FLAG_STADIUM_CUP_ROOKIE_CLEARED   0x27
+#define FLAG_STADIUM_CUP_LINEAGE_CLEARED  0x28
+#define FLAG_STADIUM_CUP_CHAMPION_CLEARED 0x29
 #define FLAG_UNUSED_0x02A    0x2A // Unused Flag
 #define FLAG_UNUSED_0x02B    0x2B // Unused Flag
 #define FLAG_UNUSED_0x02C    0x2C // Unused Flag

@@ -118,6 +118,10 @@ static const u8 sText_FieldBiomeEmbers[] = _("Volcanic embers heat the air!");
 static const u8 sText_FieldBiomeIce[] = _("A freezing chill fills the cavern!");
 static const u8 sText_FieldBiomeMist[] = _("An eerie mist shrouds the peak!");
 static const u8 sText_StadiumLeadBond[] = _("{B_SCR_ACTIVE_NAME_WITH_PREFIX} steps up\nwith fierce determination!\p");
+static const u8 sText_StadiumSquadBannerRanked[] = _("RANK No.{B_BUFF1} {B_TRAINER1_NAME} vs. No.{B_BUFF2}!\nOFFICIAL MATCH ({B_BUFF3})!\p");
+static const u8 sText_StadiumRankUp[] = _("RANK UP! You climbed from\nNo.{B_BUFF1} to No.{B_BUFF2}!\p");
+static const u8 sText_StadiumTierUp[] = _("TIER UP! Welcome to {B_BUFF1}\nCLASS (No.{B_BUFF2})!\p");
+static const u8 sText_StadiumWorldChamp[] = _("WORLD CHAMPION!\nYou are RANK No.1!\p");
 
 struct StadiumTrainerReactions
 {
@@ -1083,6 +1087,7 @@ const u8 *const gBattleStringsTable[BATTLESTRINGS_COUNT - BATTLESTRINGS_TABLE_ST
     [STRINGID_STADIUM_ANNOUNCER - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
     [STRINGID_STADIUM_FIELD_EFFECT - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
     [STRINGID_STADIUM_LEAD_BOND - BATTLESTRINGS_TABLE_START] = sText_StadiumLeadBond,
+    [STRINGID_STADIUM_RANK_UP - BATTLESTRINGS_TABLE_START] = sStadiumEmpty,
 };
 
 const u16 gMissStringIds[] =
@@ -2486,14 +2491,53 @@ void BufferStringBattle(u16 stringID)
         }
         if (IsStadiumBossBattle())
         {
-            ConvertIntToDecimalStringN(gBattleTextBuff1, playerCount, STR_CONV_MODE_LEFT_ALIGN, 1);
-            ConvertIntToDecimalStringN(gBattleTextBuff2, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
-            stringPtr = sText_StadiumSquadBannerBoss;
+            u8 foeRank = GetStadiumTrainerRank(gTrainerBattleOpponent_A);
+            if (foeRank > 0)
+            {
+                static const u8 sMatchSizeFmt[] = _("{B_BUFF1} vs. {B_BUFF2}");
+                u8 playerRank = (gBattleStruct->stadiumPreBattleRank != 0) ? gBattleStruct->stadiumPreBattleRank : GetStadiumPlayerRank();
+
+                ConvertIntToDecimalStringN(gBattleTextBuff1, playerCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                ConvertIntToDecimalStringN(gBattleTextBuff2, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                StringExpandPlaceholders(gBattleTextBuff3, sMatchSizeFmt);
+                ConvertIntToDecimalStringN(gBattleTextBuff1, foeRank, STR_CONV_MODE_LEFT_ALIGN, 3);
+                ConvertIntToDecimalStringN(gBattleTextBuff2, playerRank, STR_CONV_MODE_LEFT_ALIGN, 3);
+                stringPtr = sText_StadiumSquadBannerRanked;
+            }
+            else
+            {
+                ConvertIntToDecimalStringN(gBattleTextBuff1, playerCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                ConvertIntToDecimalStringN(gBattleTextBuff2, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
+                stringPtr = sText_StadiumSquadBannerBoss;
+            }
         }
         else
         {
             ConvertIntToDecimalStringN(gBattleTextBuff1, foeCount, STR_CONV_MODE_LEFT_ALIGN, 1);
             stringPtr = sText_StadiumSquadBannerTrainer;
+        }
+        break;
+    }
+    case STRINGID_STADIUM_RANK_UP:
+    {
+        u8 oldRank = gBattleStruct->stadiumPreBattleRank;
+        u8 newRank = gBattleStruct->stadiumNewRank;
+
+        if (newRank == 1)
+        {
+            stringPtr = sText_StadiumWorldChamp;
+        }
+        else if (gBattleStruct->stadiumNewTier > gBattleStruct->stadiumPreBattleTier)
+        {
+            StringCopy(gBattleTextBuff1, GetStadiumRankTierName(gBattleStruct->stadiumNewTier));
+            ConvertIntToDecimalStringN(gBattleTextBuff2, newRank, STR_CONV_MODE_LEFT_ALIGN, 3);
+            stringPtr = sText_StadiumTierUp;
+        }
+        else
+        {
+            ConvertIntToDecimalStringN(gBattleTextBuff1, oldRank, STR_CONV_MODE_LEFT_ALIGN, 3);
+            ConvertIntToDecimalStringN(gBattleTextBuff2, newRank, STR_CONV_MODE_LEFT_ALIGN, 3);
+            stringPtr = sText_StadiumRankUp;
         }
         break;
     }

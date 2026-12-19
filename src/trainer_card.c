@@ -1199,6 +1199,10 @@ static void PrintProfilePhraseOnCard(void)
     {
         static const u8 sCapClearFmt[] = _("CAP: MAX · {STR_VAR_2}");
         static const u8 sCapLvlFmt[] = _("CAP: Lv.{STR_VAR_1} · {STR_VAR_2}");
+        static const u8 sRankFmt[] = _("RANK No.{STR_VAR_1} · {STR_VAR_2}");
+        static const u8 sChampShort[] = _("CHAMP");
+        u8 rank = GetStadiumPlayerRank();
+        u8 tier = GetStadiumPlayerRankTier();
 
         StringCopy(gStringVar2, GetStadiumNextBossName());
         if (FlagGet(FLAG_SYS_GAME_CLEAR))
@@ -1211,6 +1215,11 @@ static void PrintProfilePhraseOnCard(void)
             StringExpandPlaceholders(gStringVar4, sCapLvlFmt);
         }
         AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 8, yOffsetsLine1[sData->isHoenn], sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
+
+        ConvertIntToDecimalStringN(gStringVar1, rank, STR_CONV_MODE_LEFT_ALIGN, 3);
+        StringCopy(gStringVar2, (tier == STADIUM_RANK_TIER_CHAMPION) ? sChampShort : GetStadiumRankTierName(tier));
+        StringExpandPlaceholders(gStringVar4, sRankFmt);
+        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 8, yOffsetsLine2[sData->isHoenn], sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
     }
 }
 
@@ -1286,6 +1295,26 @@ static void PrintLinkBattleResultsOnCard(void)
         StringCopy(gStringVar2, sData->textLinkBattleLosses);
         StringExpandPlaceholders(gStringVar4, gText_WinsLosses);
         PrintStatOnBackOfCard(1, sData->textLinkBattleType, gStringVar4, sTrainerCardTextColors);
+    }
+    else if (!sData->isLink)
+    {
+        static const u8 sNextTargetLabel[] = _("NEXT TARGET");
+        static const u8 sNextTargetFmt[] = _("{STR_VAR_1} (No.{STR_VAR_2})");
+        static const u8 sTopsUndisputed[] = _("No.1 UNDISPUTED");
+        u8 targetRank = 1;
+        const u8 *targetName = GetStadiumNextRankedTarget(&targetRank);
+
+        if (GetStadiumPlayerRank() == 1)
+        {
+            StringCopy(gStringVar4, sTopsUndisputed);
+        }
+        else
+        {
+            StringCopy(gStringVar1, targetName);
+            ConvertIntToDecimalStringN(gStringVar2, targetRank, STR_CONV_MODE_LEFT_ALIGN, 2);
+            StringExpandPlaceholders(gStringVar4, sNextTargetFmt);
+        }
+        PrintStatOnBackOfCard(1, sNextTargetLabel, gStringVar4, sTrainerCardStatColors);
     }
 }
 

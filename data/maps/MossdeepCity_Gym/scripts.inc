@@ -371,7 +371,7 @@ MossdeepCity_Gym_EventScript_RedFloorSwitch::
 
 MossdeepCity_Gym_Text_GymGuideAdvice:
 	.string "Yo, how's it going, CHAMP-to-be?\p"
-	.string "TATE & LIZA use PSYCHIC POKéMON.\n"
+	.string "Rank No.22 TATE & LIZA use PSYCHIC.\n"
 	.string "Official match rules apply:\l"
 	.string "No Bag items, and Lv. 42 soft cap!$"
 

@@ -261,7 +261,7 @@ MauvilleCity_Gym_EventScript_GymStatue::
 
 MauvilleCity_Gym_Text_GymGuideAdvice:
 	.string "Hey, how's it going, CHAMP-to-be?\p"
-	.string "WATTSON uses ELECTRIC-type POKéMON.\n"
+	.string "Rank No.58 WATTSON uses ELECTRIC POKéMON.\n"
 	.string "Official match rules apply:\l"
 	.string "No Bag items, and Lv. 24 soft cap!$"
 

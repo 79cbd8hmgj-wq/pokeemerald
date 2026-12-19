@@ -10352,29 +10352,60 @@ static void Cmd_pickup(void)
     }
 
     gBattlescriptCurrInstr++;
-    if (IsStadiumBossBattle() && !gBattleStruct->stadiumPostBattleHealed)
     {
-        bool8 hasMvp = (gBattleStruct->stadiumMvpFlags & (1 << 0)) != 0;
-        bool8 doHeal = IsStadiumGymLeaderOrRivalTrainer(gTrainerBattleOpponent_A);
+        bool8 doRankUp = FALSE;
+        bool8 doBossFlow = (IsStadiumBossBattle() && !gBattleStruct->stadiumPostBattleHealed);
 
-        gBattleStruct->stadiumPostBattleHealed = TRUE;
-        if (doHeal)
-            HealPlayerParty();
+        if ((gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+         && StadiumPresentationEnabled()
+         && !gBattleStruct->stadiumRankUpShown
+         && gBattleStruct->stadiumPreBattleRank != 0)
+        {
+            u8 newRank = GetStadiumPostWinRank(gTrainerBattleOpponent_A);
+            gBattleStruct->stadiumRankUpShown = TRUE;
+            if (newRank < gBattleStruct->stadiumPreBattleRank)
+            {
+                gBattleStruct->stadiumNewRank = newRank;
+                gBattleStruct->stadiumNewTier = GetStadiumTierFromRank(newRank);
+                doRankUp = TRUE;
+                PlaySE(SE_EXP_MAX);
+            }
+        }
 
-        if (hasMvp && doHeal)
+        if (doBossFlow)
         {
+            bool8 hasMvp = (gBattleStruct->stadiumMvpFlags & (1 << 0)) != 0;
+            bool8 doHeal = IsStadiumGymLeaderOrRivalTrainer(gTrainerBattleOpponent_A);
+
+            gBattleStruct->stadiumPostBattleHealed = TRUE;
+            if (doHeal)
+                HealPlayerParty();
+
             BattleScriptPushCursor();
-            gBattlescriptCurrInstr = BattleScript_StadiumMvpAndHeal;
+            if (doRankUp)
+                BattleScriptPush(BattleScript_StadiumRankUp);
+
+            if (hasMvp && doHeal)
+                gBattlescriptCurrInstr = BattleScript_StadiumMvpAndHeal;
+            else if (hasMvp)
+                gBattlescriptCurrInstr = BattleScript_StadiumMvpSpotlight;
+            else if (doHeal)
+                gBattlescriptCurrInstr = BattleScript_StadiumPostBattleHeal;
+            else if (doRankUp)
+            {
+                // Pop the duplicate RankUp we just pushed and run it directly.
+                gBattleResources->battleScriptsStack->size--;
+                gBattlescriptCurrInstr = BattleScript_StadiumRankUp;
+            }
+            else
+            {
+                gBattleResources->battleScriptsStack->size--;
+            }
         }
-        else if (hasMvp)
+        else if (doRankUp)
         {
             BattleScriptPushCursor();
-            gBattlescriptCurrInstr = BattleScript_StadiumMvpSpotlight;
-        }
-        else if (doHeal)
-        {
-            BattleScriptPushCursor();
-            gBattlescriptCurrInstr = BattleScript_StadiumPostBattleHeal;
+            gBattlescriptCurrInstr = BattleScript_StadiumRankUp;
         }
     }
 }

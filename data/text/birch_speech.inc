@@ -1,9 +1,6 @@
 gText_Birch_Welcome::
-	.string "Hi! Sorry to keep you waiting!\p"
-	.string "Welcome to the world of POKéMON!\p"
-	.string "My name is BIRCH.\p"
-	.string "But everyone calls me the POKéMON\n"
-	.string "PROFESSOR.\p"
+	.string "Hi! Welcome to the world of POKéMON!\n"
+	.string "I'm PROF. BIRCH.\p"
 	.string "$"
 
 gText_Birch_Pokemon::
@@ -12,16 +9,11 @@ gText_Birch_Pokemon::
 	.string "$"
 
 gText_Birch_MainSpeech::
-	.string "A Lineage Boom is sweeping HOENN.\n"
-	.string "Wild biome sparks are awakening\l"
-	.string "43 rare Lineage Variants!\p"
-	.string "Champion WALLACE holds the No.1\n"
-	.string "Charter, sealing the rarest lines\l"
-	.string "behind the Championship Bracket.\p"
-	.string "You were pulled off the waitlist as\n"
-	.string "HOENN's Unseeded No.100 Wild-Card!\p"
-	.string "Draft your ace at the Broadcast Hub\n"
-	.string "and climb to No.1 to break the lock!\p"
+	.string "A Lineage Boom is sweeping HOENN -\n"
+	.string "wild sparks awaken 43 Variants!\p"
+	.string "WALLACE's No.1 Charter locks the\n"
+	.string "rarest lines behind the Finals.\l"
+	.string "You're our No.100 Wild-Card!\p"
 	.string "$"
 
 gText_Birch_AndYouAre::
@@ -39,15 +31,11 @@ gText_Birch_SoItsPlayer::
 	.string "So it's {PLAYER}{KUN}?$"
 
 gText_Birch_YourePlayer::
-	.string "Confirmed!\p"
-	.string "{PLAYER}{KUN}, Unseeded No.100\n"
+	.string "Confirmed: {PLAYER}{KUN}, No.100\n"
 	.string "Wild-Card of the Open Circuit!\p"
 	.string "$"
 
 gText_Birch_AreYouReady::
-	.string "All right, are you ready?\p"
-	.string "Your Broadcast Hub arrival starts\n"
-	.string "live right now!\p"
-	.string "Draft your partner, use the Port\n"
-	.string "Console, and claim Rank No.1!\p"
+	.string "Your Broadcast Hub arrival is live!\n"
+	.string "Draft, use Port Console, hit No.1!\p"
 	.string "$"

@@ -47,6 +47,7 @@ SlateportCity_BattleTentLobby_EventScript_HubDraftFlow::
 	special SetUnlockedPokedexFlags
 	setflag FLAG_RECEIVED_POKEDEX_FROM_BIRCH
 	giveitem ITEM_POKE_BALL, 5
+	call_if_unset FLAG_RECEIVED_BIKE, SlateportCity_BattleTentLobby_EventScript_GrantEarlyBike
 	setflag FLAG_RESCUED_BIRCH
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
@@ -63,6 +64,20 @@ SlateportCity_BattleTentLobby_EventScript_HubDraftFlow::
 	msgbox SlateportCity_BattleTentLobby_Text_HubCharterUnlocked, MSGBOX_DEFAULT
 	releaseall
 	end
+
+SlateportCity_BattleTentLobby_EventScript_GrantEarlyBike::
+	msgbox SlateportCity_BattleTentLobby_Text_EarlyMachBike, MSGBOX_DEFAULT
+	giveitem ITEM_MACH_BIKE
+	setflag FLAG_RECEIVED_BIKE
+	return
+
+SlateportCity_BattleTentLobby_EventScript_GrantEarlyBikeQuiet::
+	additem ITEM_MACH_BIKE
+	setflag FLAG_RECEIVED_BIKE
+	return
+
+SlateportCity_BattleTentLobby_Text_EarlyMachBike:
+	.string "Take this MACH BIKE to roll fast!$"
 
 SlateportCity_BattleTentLobby_EventScript_HubDraftCancelled::
 	msgbox SlateportCity_BattleTentLobby_Text_HubDraftLater, MSGBOX_DEFAULT
@@ -85,11 +100,8 @@ SlateportCity_BattleTentLobby_EventScript_HubScrimmageWin::
 	return
 
 SlateportCity_BattleTentLobby_Text_WildCardWelcome:
-	.string "HOST: Welcome to the Drome,\n"
-	.string "Unseeded No.100 Wild-Card!\p"
-	.string "Fight here to climb No.100 to No.1.\n"
-	.string "Port to HOENN anytime to catch new\l"
-	.string "partners, then Port back to battle!\p"
+	.string "HOST: Welcome to the Drome, No.100!\n"
+	.string "Port to HOENN to scout partners.\p"
 	.string "Draft your Lv.5 ace right now!$"
 
 SlateportCity_BattleTentLobby_Text_HubDraftRegistered:
@@ -310,7 +322,6 @@ SlateportCity_BattleTentLobby_EventScript_ReceivedTorment::
 SlateportCity_BattleTentLobby_EventScript_Man::
 	lock
 	faceplayer
-	msgbox SlateportCity_BattleTentLobby_Text_CupWelcome, MSGBOX_DEFAULT
 	msgbox SlateportCity_BattleTentLobby_Text_AskRookieCup, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_RookieCup
 	msgbox SlateportCity_BattleTentLobby_Text_AskMidtierCup, MSGBOX_YESNO
@@ -529,15 +540,10 @@ SlateportCity_BattleTentLobby_EventScript_Woman::
 SlateportCity_BattleTentLobby_EventScript_HealNurse::
 	lock
 	faceplayer
-	msgbox SlateportCity_BattleTentLobby_Text_HealPrepAsk, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, SlateportCity_BattleTentLobby_EventScript_HealNurseAskPC
+	call_if_unset FLAG_RECEIVED_BIKE, SlateportCity_BattleTentLobby_EventScript_GrantEarlyBikeQuiet
 	playse SE_USE_ITEM
 	special HealPlayerParty
-	waitse
 	msgbox SlateportCity_BattleTentLobby_Text_HealPrepDone, MSGBOX_DEFAULT
-SlateportCity_BattleTentLobby_EventScript_HealNurseAskPC::
-	msgbox SlateportCity_BattleTentLobby_Text_HealNursePCAsk, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, EventScript_PC
 	release
 	end
 

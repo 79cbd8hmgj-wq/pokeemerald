@@ -51,6 +51,13 @@ extern u8 gBattleAnimTarget;
 extern u16 gAnimBattlerSpecies[MAX_BATTLERS_COUNT];
 extern u8 gAnimCustomPanning;
 
+#define STADIUM_MOVE_FLAG_SE          (1 << 0)
+#define STADIUM_MOVE_FLAG_CRIT        (1 << 1)
+#define STADIUM_MOVE_FLAG_KO          (1 << 2)
+#define STADIUM_MOVE_FLAG_BOSS        (1 << 3)
+#define STADIUM_MOVE_FLAG_WILD        (1 << 4)
+#define STADIUM_MOVE_FLAG_MULTI_LAST  (1 << 5)
+
 s16 GetStadiumImpactShake(void);
 s16 GetStadiumCameraOffsetX(void);
 void StartStadiumCameraShake(u8 frames, u8 strength);
@@ -59,6 +66,9 @@ void StartStadiumLetterbox(u16 holdFrames, u8 barHeight);
 void StartStadiumWhipPan(s8 dirX, u8 frames, u8 strength);
 void StartStadiumSpriteZoom(u8 battlerId, u16 scalePct, u16 holdFrames);
 void StartStadiumScanlineAccent(u8 mode, u16 frames);
+void StartStadiumElementalFlash(u8 moveType, u16 holdFrames, u8 intensity);
+void StartStadiumHitstop(u8 frames);
+void TriggerStadiumMoveChoreography(u8 attacker, u8 target, u16 move, u8 moveType, u8 power, u8 flags);
 void ResetStadiumCameraFX(void);
 void ApplyStadiumImpactPalette(void);
 

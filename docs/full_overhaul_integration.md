@@ -397,3 +397,23 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 3. **Affine Zoom & Matrix Safety:** Trigger critical hits and Variant debuts in Single and Double Battles (e.g., Tate & Liza); confirm sprites scale crisply (`115–118%`) and return cleanly to `100%` with no stuck stretched sprites.
 4. **Whip-Pan + Shake Layering:** Confirm whip-pan and camera shake feel smooth together without fighting or leaving a permanent horizontal offset.
 5. **Whiteout / Forfeit / Battle End Cleanup:** Exit battles via win, loss, forfeit, and whiteout; verify zero residual letterboxing, BG3 drift, H-Blank flicker, or corrupted windows in the overworld.
+
+## PR #33 — Anime Move Impact Pass: Elemental Stage Lighting, Hitstop, Power-Scaled Camera Choreography, Multi-Beat Signatures & Audio Layering (`codex/anime-move-impact-pass`)
+- **17-Type Elemental Stage Lighting (`include/battle_anim.h`, `src/battle_anim.c`):**
+  - Added `GetStadiumElementalColor(u8 moveType)` covering all 17 Gen 3 types (`TYPE_NORMAL`..`TYPE_DARK`) and `StartStadiumElementalFlash(moveType, holdFrames, intensity)` / `Task_StadiumElementalFlash` using `BeginNormalPaletteFade(PALETTES_BG, ...)` with duplicate-task and `gPaletteFade.active` guards.
+  - Type palette map: `FIRE (31,10,2)`, `WATER (4,14,31)`, `ELECTRIC (31,29,6)`, `GRASS (6,28,10)`, `ICE (14,28,31)`, `FIGHTING (30,16,4)`, `POISON (20,6,26)`, `GROUND (24,17,6)`, `FLYING (18,23,30)`, `PSYCHIC (30,10,22)`, `BUG (18,28,6)`, `ROCK (22,18,12)`, `GHOST (10,6,22)`, `DRAGON (16,10,30)`, `DARK (6,6,10)`, `STEEL (20,24,28)`, `NORMAL (31,31,28)`.
+- **Bounded Anime Hitstop (`StartStadiumHitstop`):**
+  - Unified with PR #29's `gBattleStruct->stadiumImpactFrames`, clamped to max `8` frames (`2f` wild, `3f` Tier 1, `5f` Tier 2, `8f` boss KO).
+- **Power-Scaled Choreography Dispatcher (`TriggerStadiumMoveChoreography` in `src/battle_anim.c` & `Cmd_hitanimation` in `src/battle_script_commands.c`):**
+  - **Tier 0 (`< 80 BP`, neutral):** `2px` micro-shake only (`StartStadiumCameraShake(3, 1)`).
+  - **Tier 1 (`80–109 BP` or Super-Effective):** BG3 shake + directional whip-pan (`14f, 10px`) + target zoom (`112%`) + subtle elemental flash (`10f, intensity 6`) + hitstop (`2–3f`) + non-SE `SE_EFFECTIVE` accent.
+  - **Tier 2 (`>= 110 BP`, Critical Hit, or KO):** Heavy shake + letterbox (`22f, 16px`, skipped on non-KO wilds) + Mode 0 speed-line warp (`18f`) + whip-pan (`18f, 16px`) + target zoom (`120%`) + full elemental flash (`16f, intensity 10`) + hitstop (`5–8f`) + `SE_PIN` on non-SE crits; boss/Cup KOs add `StartStadiumConfettiBurst(10)` + `SE_APPLAUSE`.
+- **16 Flagship Multi-Beat Signatures (`data/battle_anim_scripts.s`):**
+  - Added lean Wind-Up / Impact accents (verified `playsewithpan`, `simple_palette_blend`, `AnimTask_HorizontalShake`) to `Move_FIRE_BLAST`, `Move_EARTHQUAKE`, `Move_BRICK_BREAK`, `Move_PSYCHIC`, `Move_THUNDER`, `Move_SOLAR_BEAM`, `Move_BLIZZARD`, `Move_HYDRO_PUMP`, `Move_SLUDGE_BOMB`, `Move_MEGAHORN`, `Move_CROSS_CHOP`, `Move_IRON_TAIL`, `Move_SHADOW_BALL`, `Move_HYPER_BEAM`, `Move_DRAGON_CLAW`, and `Move_OVERHEAT`.
+- **Cleanup:** `ResetStadiumCameraFX()` now also destroys `Task_StadiumElementalFlash` and clears `sElementalFlashActive` and `sStadiumHitstopFrames`.
+
+### PR #33 Emulator Checks
+1. **Elemental Domain Flashes:** Test Fire, Water, Electric, Psychic, Ghost, and Dragon attacks (`>= 80 BP` and `>= 110 BP`) and confirm BG-only type tinting returns cleanly to the arena palette with zero permanent dimming.
+2. **Tier 0 / 1 / 2 Scaling:** Compare a routine move (`< 80 BP`), a heavy/SE move (`80–109 BP`), and a `>= 110 BP` / crit / KO move; confirm hitstop stays snappy (`<= 8f`) and never stalls HP drain.
+3. **16 Flagship Wind-Ups:** Spot-check `HYPER BEAM`, `FIRE BLAST`, `EARTHQUAKE`, `SHADOW BALL`, `DRAGON CLAW`, and `OVERHEAT` to confirm crisp Wind-Up beats with zero hung animations or audio clipping.
+4. **Boss KO & Cleanup:** Finish a Gym/Cup bout with a Tier 2 move; confirm confetti + applause + speed-line warp + letterbox all clean up completely on return to the overworld.

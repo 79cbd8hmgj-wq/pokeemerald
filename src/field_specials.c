@@ -4354,10 +4354,10 @@ void BufferStadiumRankChatter(void)
 
 u16 CheckStadiumCircuitGate(void)
 {
-    static const u8 sNeedStage2[] = _("Clear VERDANTURF & catch 10 POKéMON");
-    static const u8 sNeedStage3[] = _("Clear ROOKIE, hatch 1 Egg, 20 caught");
-    static const u8 sNeedStage4[] = _("Clear LINEAGE, FALLARBOR, 35 caught");
-    static const u8 sStage4Max[]  = _("All 4 Stadium Stages unlocked!");
+    static const u8 sNeedStage2[] = _("Clear VERDANTURF ARENA!");
+    static const u8 sNeedStage3[] = _("Clear ROOKIE CUP in the Drome!");
+    static const u8 sNeedStage4[] = _("Clear LINEAGE CUP & FALLARBOR!");
+    static const u8 sStage4Max[]  = _("All 4 Drome Stages unlocked!");
     u8 stage = GetStadiumCircuitStage();
 
     switch (stage)
@@ -4372,31 +4372,20 @@ u16 CheckStadiumCircuitGate(void)
 
 u16 CheckStadiumGymReadiness(void)
 {
-    static const u8 sNeed5[]       = _("Catch 5 POKéMON to enter this Trial!");
-    static const u8 sNeed10[]      = _("Catch 10 POKéMON to enter this Trial!");
-    static const u8 sNeed15[]      = _("Catch 15 POKéMON to enter this Trial!");
-    static const u8 sNeedMid[]     = _("Clear VERDANTURF ARENA & hatch 1 Egg!");
-    static const u8 sNeedStage3[]  = _("Reach Stage 3 (ROOKIE CUP, 1 Egg, 20)!");
-    static const u8 sNeedLate7[]   = _("Clear LINEAGE/FALLARBOR & catch 25!");
-    static const u8 sNeedLate8[]   = _("Clear LINEAGE/FALLARBOR & catch 35!");
-    u16 caught = GetNationalPokedexCount(FLAG_GET_CAUGHT);
-    bool8 hasEgg = (GetGameStat(GAME_STAT_HATCHED_EGGS) >= 1);
+    static const u8 sNeedMid[]     = _("Clear VERDANTURF ARENA first!");
+    static const u8 sNeedStage3[]  = _("Clear ROOKIE CUP in the Drome!");
+    static const u8 sNeedLate[]    = _("Clear LINEAGE CUP or FALLARBOR!");
     bool8 hasLineageOrFallarbor = (FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED) || FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED));
 
     switch (gSpecialVar_0x8004)
     {
     case 1:
-        if (caught < 5) { StringCopy(gStringVar1, sNeed5); return FALSE; }
-        return TRUE;
     case 2:
-        if (caught < 10) { StringCopy(gStringVar1, sNeed10); return FALSE; }
-        return TRUE;
     case 3:
-        if (caught < 15) { StringCopy(gStringVar1, sNeed15); return FALSE; }
         return TRUE;
     case 4:
     case 5:
-        if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED) || !hasEgg)
+        if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED))
         {
             StringCopy(gStringVar1, sNeedMid);
             return FALSE;
@@ -4406,10 +4395,8 @@ u16 CheckStadiumGymReadiness(void)
         if (GetStadiumCircuitStage() < 3) { StringCopy(gStringVar1, sNeedStage3); return FALSE; }
         return TRUE;
     case 7:
-        if (!hasLineageOrFallarbor || caught < 25) { StringCopy(gStringVar1, sNeedLate7); return FALSE; }
-        return TRUE;
     case 8:
-        if (!hasLineageOrFallarbor || caught < 35) { StringCopy(gStringVar1, sNeedLate8); return FALSE; }
+        if (!hasLineageOrFallarbor) { StringCopy(gStringVar1, sNeedLate); return FALSE; }
         return TRUE;
     default:
         return TRUE;
@@ -4418,11 +4405,11 @@ u16 CheckStadiumGymReadiness(void)
 
 void BufferStadiumArcBroadcast(void)
 {
-    static const u8 sArc1Msg[] = _("ARC 1 · OPEN QUALIFIER (No.{STR_VAR_2}):\nHunt sparks and clear VERDANTURF!");
-    static const u8 sArc2Msg[] = _("ARC 2 · LINEAGE (No.{STR_VAR_2}):\nHatch an Egg for SLATEPORT's Cup!");
-    static const u8 sArc3Msg[] = _("ARC 3 · GAUNTLET (No.{STR_VAR_2}):\nA dark horse--hit FALLARBOR next!");
-    static const u8 sArc4Msg[] = _("ARC 4 · UNDISPUTED No.1 (No.{STR_VAR_2}):\nBeat WALLACE and the CHAMP CUP!");
-    static const u8 sCrownedMsg[] = _("SEASON FINALE · WORLD CHAMPION No.1!\nEveryone is celebrating your crown!");
+    static const u8 sArc1Msg[] = _("ARC 1 - QUALIFIER (No.{STR_VAR_2}):\nClear VERDANTURF or Port to HOENN!");
+    static const u8 sArc2Msg[] = _("ARC 2 - LINEAGE (No.{STR_VAR_2}):\nEnter ROOKIE CUP in the Drome!");
+    static const u8 sArc3Msg[] = _("ARC 3 - GAUNTLET (No.{STR_VAR_2}):\nClear LINEAGE CUP & FALLARBOR!");
+    static const u8 sArc4Msg[] = _("ARC 4 - FINALE (No.{STR_VAR_2}):\nBeat WALLACE for the No.1 Charter!");
+    static const u8 sCrownedMsg[] = _("SEASON FINALE - No.1 CHAMPION!\nThe Drome celebrates your crown!");
     u8 stage = GetStadiumCircuitStage();
     u8 rank = GetStadiumPlayerRank();
     const u8 *fmt;
@@ -4992,15 +4979,15 @@ void BufferStadiumCircuitTicker(void)
 
 static const u8 *const sCharterLabels[15] =
 {
-    _("QUALIFIER GROUNDS"),
-    _("DAY CARE SECTOR"),
-    _("BIRCH STUDIO"),
+    _("PORT: ROUTE 101"),
+    _("PORT: DAY CARE"),
+    _("PORT: BIRCH LAB"),
     _("RUSTBORO ARENA"),
-    _("VERDANTURF HUB"),
-    _("SLATEPORT HUB"),
+    _("VERDANTURF ARENA"),
+    _("DROME HUB"),
     _("DEWFORD ARENA"),
     _("MAUVILLE ARENA"),
-    _("FALLARBOR HUB"),
+    _("FALLARBOR ARENA"),
     _("LAVARIDGE ARENA"),
     _("PETALBURG ARENA"),
     _("FORTREE ARENA"),
@@ -5046,9 +5033,9 @@ static bool8 IsStadiumCharterUnlocked(u8 idx)
 
 static void DrawStadiumCharterPage(u8 windowId, u8 page, u8 cursor)
 {
-    static const u8 sTitle1[] = _("CHARTER DESK - PAGE 1/2");
-    static const u8 sTitle2[] = _("CHARTER DESK - PAGE 2/2");
-    static const u8 sHint[] = _("L/R PAGE  A GO  B EXIT");
+    static const u8 sTitle1[] = _("PORT CONSOLE - PAGE 1/2");
+    static const u8 sTitle2[] = _("PORT CONSOLE - PAGE 2/2");
+    static const u8 sHint[] = _("L/R PAGE  A PORT  B EXIT");
     static const u8 sLocked[] = _("LOCKED");
     static const u8 sOpen[] = _("OPEN");
     static const u8 sCursor[] = _(">");

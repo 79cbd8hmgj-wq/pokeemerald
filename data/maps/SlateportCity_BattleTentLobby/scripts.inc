@@ -84,10 +84,11 @@ SlateportCity_BattleTentLobby_EventScript_HubScrimmageWin::
 	return
 
 SlateportCity_BattleTentLobby_Text_WildCardWelcome:
-	.string "HOST: Welcome to the Broadcast Hub,\n"
+	.string "HOST: Welcome to the Drome,\n"
 	.string "Unseeded No.100 Wild-Card!\p"
-	.string "WALLACE's No.1 Charter seals the\n"
-	.string "rarest Lineage lines behind No.1.\p"
+	.string "Fight here to climb No.100 to No.1.\n"
+	.string "Port to HOENN anytime to catch new\l"
+	.string "partners, then Port back to battle!\p"
 	.string "Draft your Lv.5 ace right now!$"
 
 SlateportCity_BattleTentLobby_Text_HubDraftRegistered:
@@ -114,9 +115,9 @@ SlateportCity_BattleTentLobby_Text_HubScrimmageLoss:
 	.string "Take 3 POKE BALLS to scout!$"
 
 SlateportCity_BattleTentLobby_Text_HubCharterUnlocked:
-	.string "CHARTER DESK UNLOCKED!\n"
-	.string "Check the Rules Board to deploy\l"
-	.string "to ROUTE 101 or RUSTBORO!$"
+	.string "PORT CONSOLE UNLOCKED!\n"
+	.string "Check the Rules Board to Port to\l"
+	.string "HOENN or Arenas anytime!$"
 
 SlateportCity_BattleTentLobby_EventScript_QuitWithoutSaving::
 	lockall
@@ -594,7 +595,7 @@ Common_EventScript_CharterEverGrande::
 	return
 
 StadiumLobby_Text_OpenCharterPrompt:
-	.string "Open Charter Warp Desk?$"
+	.string "Open Port Console (Drome/HOENN)?$"
 
 Common_EventScript_StadiumCircuitTicker::
 	special BufferStadiumCircuitTicker

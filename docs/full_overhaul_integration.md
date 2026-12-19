@@ -508,3 +508,12 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 2. **Hub Arrival Cutscene:** Confirm Draft Desk opens, `B`-cancel can be retried from the Rules Board, and the optional 1v1 scrimmage heals on win/loss.
 3. **Charter Desk:** Open Charter Desk in all 3 lobbies, flip pages with `L/R`, confirm locked arenas buzz (`SE_BOO`), and deploy to `QUALIFIER GROUNDS`, `DAY CARE SECTOR`, and `BIRCH STUDIO`.
 4. **Arc Mutators:** Confirm `+5` SE/Crit Hype in Stage 1, `+20` Spark/Variant Hype in Stage 2, and `+25%` Recap payout in Stage 3-4.
+
+### PR #39 Refocus — Drome <-> Hoenn ("Perim") Two-World Port Loop
+- **Zero Mandatory Dex or Egg Gates:**
+  - `GetStadiumCircuitStage()`, `CheckStadiumCircuitGate()`, and `CheckStadiumGymReadiness()` now gate progression strictly by **prior Arena/Cup wins** (`VERDANTURF ARENA` -> `ROOKIE CUP` -> `LINEAGE CUP` / `FALLARBOR ARENA` -> `CHAMPION CUP`).
+  - Catching milestones (`5 / 10 / 15`) remain **optional Sponsor Bounties** (`CheckStadiumSponsorDrop`) paying out Balls and healing items, and `Route117_Text_DayCareSign` frames Egg hatching as optional bonus power.
+- **Port Console Framing:**
+  - Reframed the 15-sector Charter Desk as the **Port Console** (`DROME HUB` <-> `PORT: ROUTE 101`, `PORT: DAY CARE`, `PORT: BIRCH LAB`, and ranked Hoenn Arenas) with all 15 verified `warpsilent` coordinates unchanged.
+  - Opening arrival cutscene explicitly states the loop: fight in **the Drome** to climb `No. 100 -> No. 1`, **Port** out to Hoenn anytime to catch new partners, then **Port** back to battle with them.
+- **No Random Twists / No Extra Giveaways:** Zero random pre-match Broadcast Twists and zero new `ScriptGiveMon` calls outside the opening 36-pick Draft Desk.

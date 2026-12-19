@@ -348,60 +348,36 @@ SlateportCity_BattleTentLobby_EventScript_Sparring::
 SlateportCity_BattleTentLobby_EventScript_MidtierCup::
 	specialvar VAR_RESULT, CheckStadiumCircuitGate
 	goto_if_lt VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_StageLocked
-	special HealPlayerParty
-	trainerbattle_no_intro TRAINER_STADIUM_MIDTIER, SlateportCity_BattleTentLobby_Text_MidtierDefeat
-	special HealPlayerParty
-	msgbox SlateportCity_BattleTentLobby_Text_MidtierWin, MSGBOX_DEFAULT
-	giveitem ITEM_HYPER_POTION, 1
+	setvar VAR_STADIUM_TOURNAMENT_BRACKET, 2
+	warp MAP_SLATEPORT_CITY_BATTLE_TENT_BATTLE_ROOM, 4, 8
+	waitstate
 	release
 	end
 
 SlateportCity_BattleTentLobby_EventScript_RookieCup::
 	specialvar VAR_RESULT, CheckStadiumCircuitGate
 	goto_if_lt VAR_RESULT, 2, SlateportCity_BattleTentLobby_EventScript_StageLocked
-	special HealPlayerParty
-	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
-	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
-	special HealPlayerParty
-	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
-	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
-	special HealPlayerParty
-	setflag FLAG_STADIUM_CUP_ROOKIE_CLEARED
-	msgbox SlateportCity_BattleTentLobby_Text_RookieCleared, MSGBOX_DEFAULT
-	giveitem ITEM_HEART_SCALE, 1
+	setvar VAR_STADIUM_TOURNAMENT_BRACKET, 1
+	warp MAP_SLATEPORT_CITY_BATTLE_TENT_BATTLE_ROOM, 4, 8
+	waitstate
 	release
 	end
 
 SlateportCity_BattleTentLobby_EventScript_LineageCup::
 	specialvar VAR_RESULT, CheckStadiumCircuitGate
 	goto_if_lt VAR_RESULT, 3, SlateportCity_BattleTentLobby_EventScript_StageLocked
-	special HealPlayerParty
-	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
-	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
-	special HealPlayerParty
-	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
-	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
-	special HealPlayerParty
-	setflag FLAG_STADIUM_CUP_LINEAGE_CLEARED
-	msgbox SlateportCity_BattleTentLobby_Text_LineageCleared, MSGBOX_DEFAULT
-	giveitem ITEM_RARE_CANDY, 1
+	setvar VAR_STADIUM_TOURNAMENT_BRACKET, 3
+	warp MAP_SLATEPORT_CITY_BATTLE_TENT_BATTLE_ROOM, 4, 8
+	waitstate
 	release
 	end
 
 SlateportCity_BattleTentLobby_EventScript_ChampionCup::
 	specialvar VAR_RESULT, CheckStadiumCircuitGate
 	goto_if_lt VAR_RESULT, 4, SlateportCity_BattleTentLobby_EventScript_StageLocked
-	special HealPlayerParty
-	msgbox SlateportCity_BattleTentLobby_Text_CupRound1, MSGBOX_DEFAULT
-	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_1, SlateportCity_BattleTentLobby_Text_CupRoundWin
-	special HealPlayerParty
-	msgbox SlateportCity_BattleTentLobby_Text_CupFinal, MSGBOX_DEFAULT
-	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_2, SlateportCity_BattleTentLobby_Text_CupRoundWin
-	special HealPlayerParty
-	setflag FLAG_STADIUM_CUP_CHAMPION_CLEARED
-	msgbox SlateportCity_BattleTentLobby_Text_ChampionCleared, MSGBOX_DEFAULT
-	giveitem ITEM_NUGGET, 1
-	giveitem ITEM_LEFTOVERS, 1
+	setvar VAR_STADIUM_TOURNAMENT_BRACKET, 4
+	warp MAP_SLATEPORT_CITY_BATTLE_TENT_BATTLE_ROOM, 4, 8
+	waitstate
 	release
 	end
 

@@ -1433,12 +1433,35 @@ void BattleSetup_StartTrainerBattle(void)
     ScriptContext_Stop();
 }
 
+static bool8 IsStadiumLoseSafeTrainer(u16 trainerId)
+{
+    switch (trainerId)
+    {
+    case TRAINER_STADIUM_LAB_AIDE:
+    case TRAINER_STADIUM_SPARRING:
+    case TRAINER_STADIUM_MIDTIER:
+    case TRAINER_STADIUM_ROOKIE_1:
+    case TRAINER_STADIUM_ROOKIE_2:
+    case TRAINER_STADIUM_LINEAGE_1:
+    case TRAINER_STADIUM_LINEAGE_2:
+    case TRAINER_STADIUM_FALLARBOR_1:
+    case TRAINER_STADIUM_FALLARBOR_2:
+    case TRAINER_STADIUM_CHAMPION_1:
+    case TRAINER_STADIUM_CHAMPION_2:
+    case TRAINER_STADIUM_VERDANTURF_1:
+    case TRAINER_STADIUM_VERDANTURF_2:
+        return TRUE;
+    default:
+        return FALSE;
+    }
+}
+
 static void CB2_EndTrainerBattle(void)
 {
     RestoreStadiumMatchParity();
-    if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE || gTrainerBattleOpponent_A == TRAINER_STADIUM_LAB_AIDE)
+    if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE || IsStadiumLoseSafeTrainer(gTrainerBattleOpponent_A))
     {
-        if (gTrainerBattleOpponent_A == TRAINER_STADIUM_LAB_AIDE)
+        if (IsStadiumLoseSafeTrainer(gTrainerBattleOpponent_A))
             gSpecialVar_Result = (IsPlayerDefeated(gBattleOutcome) == TRUE) ? 0 : 1;
         SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
     }

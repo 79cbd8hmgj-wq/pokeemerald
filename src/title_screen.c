@@ -410,8 +410,8 @@ static void SpriteCB_PressStartCopyrightBanner(struct Sprite *sprite)
 {
     if (sprite->sAnimate == TRUE)
     {
-        // Alternate between hidden and shown every 16th frame
-        if (++sprite->sTimer & 16)
+        // Broadcast-style blink: visible 20 frames, hidden 12 frames per cycle.
+        if ((++sprite->sTimer & 31) < 20)
             sprite->invisible = FALSE;
         else
             sprite->invisible = TRUE;

@@ -575,3 +575,17 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   - **`data/maps/FallarborTown/scripts.inc`:** Updated exterior sign (`FALLARBOR DROME - TRIAL ARENA`) and `POKéMON LEAGUE` → `OPEN CIRCUIT`.
   - **`data/maps/FallarborTown_BattleTentLobby/scripts.inc`:** Rewrote `FallarborTentMyFavorite` and `CameToCampOut` to `DROME ARENAS` / `FALLARBOR DROME`.
   - **`data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`:** Replaced `BATTLE FRONTIER` → `DROME CIRCUIT` in May/Brendan postgame lines.
+
+## PR #44 — Early Mach Bike & Anti-A-Mashing Pacing Pass (`codex/early-bike-pacing-pass`)
+- **Early `ITEM_MACH_BIKE` (`SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Opening arrival cutscene grants `ITEM_MACH_BIKE` + sets `FLAG_RECEIVED_BIKE` (`"Take this MACH BIKE to roll fast!"`).
+  - Older saves get `ITEM_MACH_BIKE` quietly on first Heal Nurse visit (`GrantEarlyBikeQuiet`).
+  - Rydel's Cycles (`MauvilleCity_BikeShop/scripts.inc:7`) already branches on `FLAG_RECEIVED_BIKE` to `AskSwitchBikes`, so free swapping between Mach and Acro Bike stays intact with zero duplicates.
+- **Default Fast Text (`src/new_game.c`):**
+  - Changed `optionsTextSpeed` default from `OPTIONS_TEXT_SPEED_MID` to `OPTIONS_TEXT_SPEED_FAST` (leaving `optionsBattleSceneOff` untouched so animations stay ON).
+- **Cut Redundant Boxes & Waits (`data/text/birch_speech.inc`, `SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Trimmed Birch intro speech from 11 `\p` boxes down to 6 crisp boxes.
+  - Trimmed Drome `WildCardWelcome` from 3 boxes down to 2 boxes.
+  - Made Drome **Heal Nurse** 1-tap (dropped yes/no ask, `waitse`, and redundant PC prompt — PC Terminal sits adjacent at `(9, 5)`).
+  - Removed extra `CupWelcome` greeting box from `EventScript_Man` (Match Desk) on repeat visits.
+  - Audit note: `src/text.c:950` uses `JOY_NEW(A_BUTTON | B_BUTTON)` (tap to finish a line, not hold), while `OPTIONS_TEXT_SPEED_FAST` (`speed = 4`, `delay = 1`) cuts per-character wait significantly.

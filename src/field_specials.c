@@ -4761,17 +4761,17 @@ static void UpgradeStadiumDraftStarterLoadout(u16 species)
 static void DrawStadiumDraftBoard(u8 windowId, u8 page, u8 cursor)
 {
     static const u8 sColX[3] = {8, 60, 112};
-    static const u8 sRowY[3] = {23, 45, 67};
+    static const u8 sRowY[3] = {26, 47, 68};
     u8 row;
     u8 col;
     u8 baseIdx = page * STADIUM_DRAFT_PER_PAGE;
     u8 globalIdx = baseIdx + cursor;
 
     FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
-    AddTextPrinterParameterized(windowId, FONT_NORMAL, sDraftHeaders[page], 10, 2, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 0], 6, 12, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 1], 6, 34, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 2], 6, 56, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_NORMAL, sDraftHeaders[page], 10, 5, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 0], 6, 16, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 1], 6, 37, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 2], 6, 58, TEXT_SKIP_DRAW, NULL);
 
     for (row = 0; row < 3; row++)
     {
@@ -4787,7 +4787,7 @@ static void DrawStadiumDraftBoard(u8 windowId, u8 page, u8 cursor)
     }
 
     AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftInfoText[globalIdx], 6, 84, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftHint, 6, 99, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftHint, 6, 98, TEXT_SKIP_DRAW, NULL);
     CopyWindowToVram(windowId, COPYWIN_GFX);
     UpdateStadiumDraftPreview(GetStadiumDraftSpecies(globalIdx));
 }

@@ -745,11 +745,14 @@ void InitBattleBgsVideo(void)
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJWIN_ON | DISPCNT_WIN0_ON | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
 }
 
+static void ApplyStadiumBroadcastUIPalette(void);
+
 void LoadBattleMenuWindowGfx(void)
 {
     LoadUserWindowBorderGfx(2, 0x12, BG_PLTT_ID(1));
     LoadUserWindowBorderGfx(2, 0x22, BG_PLTT_ID(1));
     LoadCompressedPalette(gBattleWindowTextPalette, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
+    ApplyStadiumBroadcastUIPalette();
 
     if (gBattleTypeFlags & BATTLE_TYPE_ARENA)
     {
@@ -1012,31 +1015,63 @@ static void ApplyStadiumArenaPaletteTint(void)
 
 static void ApplyStadiumBroadcastUIPalette(void)
 {
-    /* Palette-level Stadium Broadcast grade on BG slots 0 (textbox) and 1 (menu frame).
-     * Text colors (indices 1 & 5) stay crisp white for maximum readability. */
-    u16 *unfad = &gPlttBufferUnfaded[BG_PLTT_ID(0)];
-    u16 *fad = &gPlttBufferFaded[BG_PLTT_ID(0)];
+    /* Palette-level Stadium Broadcast grade on BG slots:
+     *   0 = left battle dialogue box (gBattleTextboxPalette)
+     *   1 = action/move window border & bevel frame (LoadUserWindowBorderGfx)
+     *   5 = action/move interior fill, text, shadow & PP accents (gBattleWindowTextPalette)
+     * Every grey bevel and bright white fill is remapped to deep slate-navy so
+     * dialogue, FIGHT/BAG/POKEMON/RUN, and move-select panels match seamlessly. */
+    u16 *p0Unfad = &gPlttBufferUnfaded[BG_PLTT_ID(0)];
+    u16 *p0Fad = &gPlttBufferFaded[BG_PLTT_ID(0)];
+    u16 *p1Unfad = &gPlttBufferUnfaded[BG_PLTT_ID(1)];
+    u16 *p1Fad = &gPlttBufferFaded[BG_PLTT_ID(1)];
+    u16 *p5Unfad = &gPlttBufferUnfaded[BG_PLTT_ID(5)];
+    u16 *p5Fad = &gPlttBufferFaded[BG_PLTT_ID(5)];
 
     if (!StadiumPresentationEnabled())
         return;
 
-    unfad[1] = RGB(31, 31, 31);
-    unfad[3] = RGB(4, 8, 16);
-    unfad[4] = RGB(6, 24, 31);
-    unfad[5] = RGB(31, 31, 31);
-    unfad[8] = RGB(2, 5, 11);
-    unfad[12] = RGB(24, 18, 4);
-    unfad[13] = RGB(31, 25, 6);
-    unfad[14] = RGB(16, 11, 2);
-    unfad[15] = RGB(3, 6, 12);
+    /* BG slot 0: left dialogue box */
+    p0Unfad[1] = RGB(31, 31, 31);
+    p0Unfad[3] = RGB(4, 8, 16);
+    p0Unfad[4] = RGB(6, 24, 31);
+    p0Unfad[5] = RGB(31, 31, 31);
+    p0Unfad[8] = RGB(2, 5, 11);
+    p0Unfad[12] = RGB(24, 18, 4);
+    p0Unfad[13] = RGB(31, 25, 6);
+    p0Unfad[14] = RGB(16, 11, 2);
+    p0Unfad[15] = RGB(3, 6, 12);
+    CpuCopy16(p0Unfad, p0Fad, PLTT_SIZE_4BPP);
 
-    CpuCopy16(unfad, fad, PLTT_SIZE_4BPP);
+    /* BG slot 1: action/move window frame & bevels (zero grey shading) */
+    p1Unfad[1] = RGB(3, 6, 12);     /* inner slate-navy fill */
+    p1Unfad[2] = RGB(4, 8, 16);     /* subtle dark-navy bevel */
+    p1Unfad[3] = RGB(6, 24, 31);    /* cyan inner accent */
+    p1Unfad[4] = RGB(2, 5, 11);     /* outer midnight shadow */
+    p1Unfad[5] = RGB(31, 31, 31);   /* crisp white text */
+    p1Unfad[6] = RGB(4, 9, 18);     /* dark-navy mid-tone */
+    p1Unfad[7] = RGB(24, 18, 4);    /* warm gold bevel */
+    p1Unfad[8] = RGB(2, 5, 11);     /* deep shadow */
+    p1Unfad[9] = RGB(6, 24, 31);    /* cyan highlight */
+    p1Unfad[10] = RGB(4, 12, 20);   /* deep cyan-navy bevel */
+    p1Unfad[11] = RGB(16, 11, 2);   /* dark gold shadow */
+    p1Unfad[12] = RGB(24, 18, 4);   /* gold border */
+    p1Unfad[13] = RGB(31, 25, 6);   /* bright broadcast gold */
+    p1Unfad[14] = RGB(31, 25, 6);   /* bright gold highlight */
+    p1Unfad[15] = RGB(3, 6, 12);    /* slate-navy background */
+    CpuCopy16(p1Unfad, p1Fad, PLTT_SIZE_4BPP);
 
-    /* Subtle cool navy tint on menu/border palette slot 1. */
-    BlendPalette(BG_PLTT_ID(1), 16, 4, RGB(4, 9, 18));
-    gPlttBufferFaded[BG_PLTT_ID(1) + 5] = RGB(31, 31, 31);
-    gPlttBufferFaded[BG_PLTT_ID(1) + 7] = RGB(27, 29, 31);
-    CpuCopy16(&gPlttBufferFaded[BG_PLTT_ID(1)], &gPlttBufferUnfaded[BG_PLTT_ID(1)], PLTT_SIZE_4BPP);
+    /* BG slot 5: action/move interior fill, text, shadow & PP accents */
+    p5Unfad[1] = RGB(31, 25, 6);    /* broadcast gold accent */
+    p5Unfad[2] = RGB(16, 11, 2);    /* dark gold shadow */
+    p5Unfad[3] = RGB(6, 24, 31);    /* electric cyan accent */
+    p5Unfad[4] = RGB(4, 12, 18);    /* deep cyan shadow */
+    p5Unfad[11] = RGB(10, 14, 22);  /* cool slate text drop-shadow */
+    p5Unfad[12] = RGB(31, 31, 31);  /* crisp white text/cursor */
+    p5Unfad[13] = RGB(31, 31, 31);  /* crisp white text */
+    p5Unfad[14] = RGB(3, 6, 12);    /* dark slate-navy interior fill */
+    p5Unfad[15] = RGB(4, 9, 18);    /* subtle dark-navy bevel (no grey) */
+    CpuCopy16(p5Unfad, p5Fad, PLTT_SIZE_4BPP);
 }
 
 void LoadBattleTextboxAndBackground(void)

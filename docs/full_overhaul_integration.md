@@ -482,3 +482,29 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 2. **Hype Meter:** Trigger SE (`+15`), Crit (`+20`), KO (`+25`), and switch-in (`+10`) in a trainer bout; verify `50` flash, `75` applause, and `100` Fever (`+1 Atk/Sp.Atk`, letterbox, scanline pulse, reset to `40`).
 3. **Post-Match Recap:** Win a Gym/Arena/Cup bout and verify peak Hype, bonus money award, and next target display cleanly, then reset to `0` on the next battle.
 4. **Lobby Hub:** Interact with the Rules Board in Verdanturf, Slateport, and Fallarbor to verify Bracket Viewer, Circuit Ticker, and stage-gated Prize Shop inventory.
+
+## PR #39 — Wild-Card Origin, Arena Hub Spawn, Hub-and-Spoke Charter Desk, Arc Mutators & Broadcast Title Screen (`codex/wildcard-arena-hub`)
+- **First-Frame Broadcast Identity (`src/title_screen.c`, `src/text_window.c`, `data/text/birch_speech.inc`):**
+  - Applied slate-navy / electric cyan / gold palette grading in `CB2_InitTitleScreen()` (`BG_PLTT_ID(0..14)` + `OBJ_PLTT_ID(0)`) right after palette load without altering Press Start or save-check flow.
+  - Extended unified slate-navy Broadcast border tinting to `LoadMessageBoxGfx()` and `LoadWindowGfx()` in `src/text_window.c`.
+  - Rewrote `birch_speech.inc` around the **Wild-Card Origin** (Lineage Boom, Wallace's **No. 1 Charter**, arriving straight at the **Broadcast Hub** as **Unseeded No. 100**).
+- **Arena Hub Spawn & Opening Arrival Cutscene (`src/new_game.c`, `include/constants/flags.h`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Rewired `WarpToTruck()` to spawn New Game directly inside `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY` at `(6, 8)` facing north, initializing `FLAG_RECEIVED_RUNNING_SHOES`, `FLAG_SYS_B_DASH`, `FLAG_SET_WALL_CLOCK`, `FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE`, and clearing `FLAG_HIDE_MAP_NAME_POPUP`.
+  - Added one-time arrival cutscene guarded by `FLAG_STADIUM_HUB_OPENING_DONE` (`0x30`): introduces the player as Unseeded No. 100, opens the **36-Pick Draft Desk** immediately, sets opening progression flags, and offers the optional lose-safe 1v1 exhibition scrimmage (`TRAINER_STADIUM_LAB_AIDE`).
+  - Littleroot Town and Birch's Lab remain 100% playable and directly reachable via the Charter Desk.
+- **Hub-and-Spoke Charter / Warp Desk (`src/field_specials.c`, `data/specials.inc`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
+  - Added non-blocking task-based `ShowStadiumCharterMenu` (`CreateTask` + `ScriptContext_Enable`) accessible from all 3 Battle Tent lobbies (`Common_EventScript_StadiumLobbyHubMenu`), featuring **15 sectors** across 2 pages (`L/R` flip, `A` deploy, `B` exit):
+    - Always open: `QUALIFIER GROUNDS` (`MAP_ROUTE101`, `10,18`), `DAY CARE SECTOR` (`MAP_ROUTE117`, `51,6`), `BIRCH STUDIO` (`MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB`, `6,11`), `RUSTBORO ARENA` (`MAP_RUSTBORO_CITY`, `27,20`), `VERDANTURF HUB` (`6,8`), `SLATEPORT HUB` (`6,8`).
+    - Stage/Badge-gated: `DEWFORD` (`B1`, `3,4`), `MAUVILLE` (`B2`, `8,6`), `FALLARBOR HUB` (`S2`, `6,8`), `LAVARIDGE` (`S2`, `12,16`), `PETALBURG` (`B4`, `10,20`), `FORTREE` (`B5`, `5,7`), `MOSSDEEP` (`S3`, `28,10`), `SOOTOPOLIS` (`B7`, `43,32`), `EVER GRANDE` (`B8`, `18,6`).
+- **4 Arc Mutators (`include/battle.h`, `src/battle_anim.c`, `src/battle_script_commands.c`, `src/battle_message.c`):**
+  - **Arc 1 (`FAST 3v3`):** `+5` extra Hype on player SE/Crit hits.
+  - **Arc 2 (`LINEAGE SURGE`):** `+20` bonus Hype once per battle (`stadiumArcMutatorUsed`) on sending out a Lineage Spark or Variant mon.
+  - **Arc 3 (`GAUNTLET PACE`):** `+25%` Hype Bonus payout at post-match Recap.
+  - **Arc 4 (`NO. 1 CHARTER`):** Full broadcast presentation + `+25%` Hype Bonus payout at Recap.
+  - `ResetStadiumCameraFX()` clears `stadiumArcMutatorUsed` and all Hype state cleanly between battles.
+
+### PR #39 Emulator Checks
+1. **Title & New Game:** Confirm slate-navy/cyan/gold Title Screen, Wild-Card Origin Birch intro, and direct spawn inside `SlateportCity_BattleTentLobby` with Running Shoes working immediately.
+2. **Hub Arrival Cutscene:** Confirm Draft Desk opens, `B`-cancel can be retried from the Rules Board, and the optional 1v1 scrimmage heals on win/loss.
+3. **Charter Desk:** Open Charter Desk in all 3 lobbies, flip pages with `L/R`, confirm locked arenas buzz (`SE_BOO`), and deploy to `QUALIFIER GROUNDS`, `DAY CARE SECTOR`, and `BIRCH STUDIO`.
+4. **Arc Mutators:** Confirm `+5` SE/Crit Hype in Stage 1, `+20` Spark/Variant Hype in Stage 2, and `+25%` Recap payout in Stage 3-4.

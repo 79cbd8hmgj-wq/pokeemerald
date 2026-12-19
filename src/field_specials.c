@@ -4989,3 +4989,185 @@ void BufferStadiumCircuitTicker(void)
     else
         StringCopy(gStringVar3, sWallaceChamp);
 }
+
+static const u8 *const sCharterLabels[15] =
+{
+    _("QUALIFIER GROUNDS"),
+    _("DAY CARE SECTOR"),
+    _("BIRCH STUDIO"),
+    _("RUSTBORO ARENA"),
+    _("VERDANTURF HUB"),
+    _("SLATEPORT HUB"),
+    _("DEWFORD ARENA"),
+    _("MAUVILLE ARENA"),
+    _("FALLARBOR HUB"),
+    _("LAVARIDGE ARENA"),
+    _("PETALBURG ARENA"),
+    _("FORTREE ARENA"),
+    _("MOSSDEEP ARENA"),
+    _("SOOTOPOLIS ARENA"),
+    _("EVER GRANDE"),
+};
+
+static bool8 IsStadiumCharterUnlocked(u8 idx)
+{
+    u8 stage = GetStadiumCircuitStage();
+
+    switch (idx)
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        return TRUE;
+    case 6:
+        return FlagGet(FLAG_BADGE01_GET);
+    case 7:
+        return FlagGet(FLAG_BADGE02_GET);
+    case 8:
+    case 9:
+        return stage >= 2;
+    case 10:
+        return FlagGet(FLAG_BADGE04_GET);
+    case 11:
+        return FlagGet(FLAG_BADGE05_GET);
+    case 12:
+        return stage >= 3;
+    case 13:
+        return FlagGet(FLAG_BADGE07_GET);
+    case 14:
+        return FlagGet(FLAG_BADGE08_GET);
+    default:
+        return FALSE;
+    }
+}
+
+static void DrawStadiumCharterPage(u8 windowId, u8 page, u8 cursor)
+{
+    static const u8 sTitle1[] = _("CHARTER DESK - PAGE 1/2");
+    static const u8 sTitle2[] = _("CHARTER DESK - PAGE 2/2");
+    static const u8 sHint[] = _("L/R PAGE  A GO  B EXIT");
+    static const u8 sLocked[] = _("LOCKED");
+    static const u8 sOpen[] = _("OPEN");
+    static const u8 sCursor[] = _(">");
+    u8 baseIdx = page * 8;
+    u8 pageCount = (page == 0) ? 8 : 7;
+    u8 i;
+
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+    AddTextPrinterParameterized(windowId, FONT_NORMAL, (page == 0) ? sTitle1 : sTitle2, 8, 0, TEXT_SKIP_DRAW, NULL);
+    for (i = 0; i < pageCount; i++)
+    {
+        u8 idx = baseIdx + i;
+        u8 y = 16 + i * 12;
+        bool8 open = IsStadiumCharterUnlocked(idx);
+
+        if (i == cursor)
+            AddTextPrinterParameterized(windowId, FONT_SMALL, sCursor, 4, y, TEXT_SKIP_DRAW, NULL);
+        AddTextPrinterParameterized(windowId, FONT_SMALL, sCharterLabels[idx], 14, y, TEXT_SKIP_DRAW, NULL);
+        AddTextPrinterParameterized(windowId, FONT_SMALL, open ? sOpen : sLocked, 160, y, TEXT_SKIP_DRAW, NULL);
+    }
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sHint, 8, 114, TEXT_SKIP_DRAW, NULL);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+}
+
+static void Task_StadiumCharterMenu(u8 taskId)
+{
+    u8 windowId = gTasks[taskId].data[0];
+    u8 page = gTasks[taskId].data[1];
+    u8 cursor = gTasks[taskId].data[2];
+    u8 pageCount = (page == 0) ? 8 : 7;
+
+    if (JOY_NEW(DPAD_UP))
+    {
+        cursor = (cursor == 0) ? (pageCount - 1) : (cursor - 1);
+        gTasks[taskId].data[2] = cursor;
+        PlaySE(SE_SELECT);
+        DrawStadiumCharterPage(windowId, page, cursor);
+    }
+    else if (JOY_NEW(DPAD_DOWN))
+    {
+        cursor = (cursor + 1 >= pageCount) ? 0 : (cursor + 1);
+        gTasks[taskId].data[2] = cursor;
+        PlaySE(SE_SELECT);
+        DrawStadiumCharterPage(windowId, page, cursor);
+    }
+    else if (JOY_NEW(L_BUTTON | R_BUTTON | DPAD_LEFT | DPAD_RIGHT))
+    {
+        page ^= 1;
+        pageCount = (page == 0) ? 8 : 7;
+        if (cursor >= pageCount)
+            cursor = pageCount - 1;
+        gTasks[taskId].data[1] = page;
+        gTasks[taskId].data[2] = cursor;
+        PlaySE(SE_SELECT);
+        DrawStadiumCharterPage(windowId, page, cursor);
+    }
+    else if (JOY_NEW(A_BUTTON))
+    {
+        u8 pick = page * 8 + cursor;
+        if (IsStadiumCharterUnlocked(pick))
+        {
+            PlaySE(SE_SELECT);
+            gSpecialVar_Result = pick;
+            ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+            RemoveWindow(windowId);
+            DestroyTask(taskId);
+            ScriptContext_Enable();
+        }
+        else
+        {
+            PlaySE(SE_BOO);
+        }
+    }
+    else if (JOY_NEW(B_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        gSpecialVar_Result = 255;
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+        DestroyTask(taskId);
+        ScriptContext_Enable();
+    }
+}
+
+void ShowStadiumCharterMenu(void)
+{
+    static const struct WindowTemplate sCharterWin =
+    {
+        .bg = 0,
+        .tilemapLeft = 2,
+        .tilemapTop = 2,
+        .width = 26,
+        .height = 16,
+        .paletteNum = 15,
+        .baseBlock = 0x194,
+    };
+    u8 windowId;
+    u8 taskId;
+
+    windowId = AddWindow(&sCharterWin);
+    if (windowId == WINDOW_NONE)
+    {
+        gSpecialVar_Result = 255;
+        ScriptContext_Enable();
+        return;
+    }
+
+    SetStandardWindowBorderStyle(windowId, FALSE);
+    DrawStadiumCharterPage(windowId, 0, 0);
+    taskId = CreateTask(Task_StadiumCharterMenu, 80);
+    if (taskId == TASK_NONE)
+    {
+        gSpecialVar_Result = 255;
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+        ScriptContext_Enable();
+        return;
+    }
+    gTasks[taskId].data[0] = windowId;
+    gTasks[taskId].data[1] = 0;
+    gTasks[taskId].data[2] = 0;
+}

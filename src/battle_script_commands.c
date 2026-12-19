@@ -6141,11 +6141,14 @@ static void Cmd_hitanimation(void)
         u8 movePower = gBattleMoves[gCurrentMove].power;
         u8 moveType = gBattleMoves[gCurrentMove].type;
         u8 choreoFlags = 0;
-        bool8 heavy = movePower >= 80 || IsStadiumSignatureMove();
+        bool8 signature = IsStadiumSignatureMove();
+        bool8 heavy = movePower >= 80 || signature;
         bool8 critical = gCritMultiplier == 2;
         bool8 effective = (gMoveResultFlags & MOVE_RESULT_SUPER_EFFECTIVE) != 0;
         bool8 willKo = (gBattleMoveDamage >= gBattleMons[gActiveBattler].hp) && (gBattleMons[gActiveBattler].hp > 0);
 
+        if (signature)
+            choreoFlags |= STADIUM_MOVE_FLAG_SIGNATURE;
         if (effective)
             choreoFlags |= STADIUM_MOVE_FLAG_SE;
         if (critical)
@@ -6165,7 +6168,11 @@ static void Cmd_hitanimation(void)
             gBattleStruct->stadiumImpactStrength = (movePower >= 110 || (heavy && critical)) ? 4 : (heavy || effective ? 3 : 2);
             gBattleStruct->stadiumImpactDarken = (movePower >= 110 || critical || willKo);
             TriggerStadiumMoveChoreography(gBattlerAttacker, gActiveBattler, gCurrentMove, moveType, movePower, choreoFlags);
-            return;
+            // Only re-enter this instruction if choreography actually armed
+            // a countdown. Otherwise the same hit would restart forever.
+            if (gBattleStruct->stadiumImpactFrames != 0)
+                return;
+            gBattleStruct->stadiumImpactDarken = FALSE;
         }
     }
 

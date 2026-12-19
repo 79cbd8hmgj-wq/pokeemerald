@@ -186,6 +186,14 @@ void StartStadiumConfettiBurst(u8 count)
 
     LoadCompressedSpriteSheet(&sSpriteSheet_StadiumConfetti);
     LoadCompressedSpritePalette(&sSpritePalette_StadiumConfetti);
+    if (GetSpriteTileStartByTag(TAG_STADIUM_CONFETTI) == 0xFFFF
+     || IndexOfSpritePaletteTag(TAG_STADIUM_CONFETTI) == 0xFF)
+    {
+        FreeSpriteTilesByTag(TAG_STADIUM_CONFETTI);
+        FreeSpritePaletteByTag(TAG_STADIUM_CONFETTI);
+        DestroyTask(taskId);
+        return;
+    }
 
     gTasks[taskId].data[0] = 64;
     for (i = 0; i < MAX_STADIUM_CONFETTI; i++)
@@ -380,7 +388,9 @@ void StartStadiumWhipPan(s8 dirX, u8 frames, u8 strength)
 
 static void RestoreStadiumSpriteZoom(void)
 {
-    if (sZoomSpriteId < MAX_SPRITES && gSprites[sZoomSpriteId].inUse)
+    if (sZoomSpriteId < MAX_SPRITES && gSprites[sZoomSpriteId].inUse
+     && gSprites[sZoomSpriteId].oam.affineMode == ST_OAM_AFFINE_NORMAL
+     && gSprites[sZoomSpriteId].oam.matrixNum == sZoomMatrixNum)
     {
         if (sZoomMatrixNum != 0xFF)
             SetOamMatrix(sZoomMatrixNum, 0x100, 0, 0, 0x100);
@@ -518,12 +528,14 @@ static void StopStadiumScanlineAccent(void)
     if (!sScanlineActive)
         return;
 
-    SetHBlankCallback(NULL);
-    if (sScanlineOwnedHBlank)
+    // Do not tear down a callback installed by another battle effect.
+    if (gMain.hblankCallback == HBlankCB_StadiumScanline)
     {
-        DisableInterrupts(INTR_FLAG_HBLANK);
-        sScanlineOwnedHBlank = FALSE;
+        SetHBlankCallback(NULL);
+        if (sScanlineOwnedHBlank)
+            DisableInterrupts(INTR_FLAG_HBLANK);
     }
+    sScanlineOwnedHBlank = FALSE;
     SetGpuReg(REG_OFFSET_BG3HOFS, (u16)(gBattle_BG3_X + sStadiumWhipPanX));
     SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y);
     sScanlineActive = FALSE;
@@ -547,7 +559,7 @@ void StartStadiumScanlineAccent(u8 mode, u16 frames)
 
     if (sScanlineActive || FuncIsActiveTask(Task_StadiumScanlineAccent))
         return;
-    if (gScanlineEffect.state != 0 || frames == 0)
+    if (gScanlineEffect.state != 0 || gMain.hblankCallback != NULL || frames == 0)
         return;
 
     taskId = CreateTask(Task_StadiumScanlineAccent, 82);
@@ -645,6 +657,7 @@ void TriggerStadiumMoveChoreography(u8 attacker, u8 target, u16 move, u8 moveTyp
     bool8 isKo = (flags & STADIUM_MOVE_FLAG_KO) != 0;
     bool8 isBoss = (flags & STADIUM_MOVE_FLAG_BOSS) != 0;
     bool8 isWild = (flags & STADIUM_MOVE_FLAG_WILD) != 0;
+    bool8 isSignature = (flags & STADIUM_MOVE_FLAG_SIGNATURE) != 0;
 
     (void)attacker;
     (void)move;
@@ -681,7 +694,7 @@ void TriggerStadiumMoveChoreography(u8 attacker, u8 target, u16 move, u8 moveTyp
     }
 
     /* Tier 1: Heavy (80-109 BP or Super-Effective) */
-    if (power >= 80 || isSe)
+    if (power >= 80 || isSe || isSignature)
     {
         StartStadiumCameraShake(5, 2);
         StartStadiumWhipPan(dirToTarget, 14, 10);
@@ -700,6 +713,16 @@ void TriggerStadiumMoveChoreography(u8 attacker, u8 target, u16 move, u8 moveTyp
 void ResetStadiumCameraFX(void)
 {
     u8 taskId;
+
+    taskId = FindTaskIdByFunc(Task_StadiumCameraShake);
+    if (taskId != TASK_NONE)
+        DestroyTask(taskId);
+    taskId = FindTaskIdByFunc(Task_StadiumConfettiBurst);
+    if (taskId != TASK_NONE)
+    {
+        gTasks[taskId].data[0] = 1;
+        Task_StadiumConfettiBurst(taskId);
+    }
 
     taskId = FindTaskIdByFunc(Task_StadiumLetterbox);
     if (taskId != TASK_NONE)

@@ -387,7 +387,9 @@ SlateportCity_BattleTentLobby_Text_LeaderboardTop10:
 SlateportCity_BattleTentLobby_EventScript_RulesBoard::
 	lockall
 	special ShowStadiumBracketViewer
+	goto_if_eq VAR_RESULT, FALSE, SlateportCity_BattleTentLobby_EventScript_CloseStadiumBracket
 	waitstate
+SlateportCity_BattleTentLobby_EventScript_CloseStadiumBracket:
 	releaseall
 	end
 

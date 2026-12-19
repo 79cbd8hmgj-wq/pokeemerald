@@ -310,7 +310,9 @@ VerdanturfTown_BattleTentLobby_Text_ArenaDecline:
 VerdanturfTown_BattleTentLobby_EventScript_RulesBoard::
 	lockall
 	special ShowStadiumBracketViewer
+	goto_if_eq VAR_RESULT, FALSE, VerdanturfTown_BattleTentLobby_EventScript_CloseStadiumBracket
 	waitstate
+VerdanturfTown_BattleTentLobby_EventScript_CloseStadiumBracket:
 	releaseall
 	end
 

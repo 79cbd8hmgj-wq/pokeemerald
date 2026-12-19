@@ -1888,6 +1888,8 @@ static void PlayStadiumSignatureStinger(u16 move)
     case MOVE_CRUNCH:
     case MOVE_SLUDGE_BOMB:
         PlaySE(SE_SUCCESS);
+        if (!gPaletteFade.active && !gBattleStruct->stadiumImpactDarken)
+            BeginNormalPaletteFade(PALETTES_BG, 0, 5, 0, RGB(31, 28, 16));
         break;
     }
 }

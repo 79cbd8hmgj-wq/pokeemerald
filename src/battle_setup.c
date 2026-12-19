@@ -2,6 +2,7 @@
 #include "battle.h"
 #include "battle_setup.h"
 #include "battle_transition.h"
+#include "battle_util.h"
 #include "main.h"
 #include "task.h"
 #include "safari_zone.h"
@@ -456,8 +457,83 @@ static void DoBattlePikeWildBattle(void)
     TryUpdateGymLeaderRematchFromWild();
 }
 
+static EWRAM_DATA struct Pokemon sStadiumSavedPlayerParty[PARTY_SIZE] = {0};
+static EWRAM_DATA u8 sStadiumSavedPartyCount = 0;
+static EWRAM_DATA u8 sStadiumSavedSlotMap[PARTY_SIZE] = {0};
+static EWRAM_DATA bool8 sStadiumPartyTrimmed = FALSE;
+
+static void TryApplyStadiumMatchParity(void)
+{
+    u8 foeSize;
+    u8 healthyCount = 0;
+    u8 selected = 0;
+    u8 i;
+
+    sStadiumPartyTrimmed = FALSE;
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+     || (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_FRONTIER
+                           | BATTLE_TYPE_PYRAMID | BATTLE_TYPE_TRAINER_HILL | BATTLE_TYPE_TWO_OPPONENTS))
+     || !IsStadiumBossBattle())
+        return;
+
+    foeSize = gTrainers[gTrainerBattleOpponent_A].partySize;
+    if ((gBattleTypeFlags & BATTLE_TYPE_DOUBLE) && foeSize < 2)
+        foeSize = 2;
+    if (foeSize == 0 || foeSize >= PARTY_SIZE)
+        return;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        u16 species = GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG);
+        if (species != SPECIES_NONE && species != SPECIES_EGG && GetMonData(&gPlayerParty[i], MON_DATA_HP) > 0)
+            healthyCount++;
+    }
+    if (healthyCount <= foeSize)
+        return;
+
+    memcpy(sStadiumSavedPlayerParty, gPlayerParty, sizeof(gPlayerParty));
+    sStadiumSavedPartyCount = gPlayerPartyCount;
+    sStadiumPartyTrimmed = TRUE;
+
+    for (i = 0; i < PARTY_SIZE && selected < foeSize; i++)
+    {
+        u16 species = GetMonData(&sStadiumSavedPlayerParty[i], MON_DATA_SPECIES_OR_EGG);
+        if (species != SPECIES_NONE && species != SPECIES_EGG && GetMonData(&sStadiumSavedPlayerParty[i], MON_DATA_HP) > 0)
+        {
+            gPlayerParty[selected] = sStadiumSavedPlayerParty[i];
+            sStadiumSavedSlotMap[selected] = i;
+            selected++;
+        }
+    }
+    for (i = selected; i < PARTY_SIZE; i++)
+    {
+        ZeroMonData(&gPlayerParty[i]);
+        sStadiumSavedSlotMap[i] = PARTY_SIZE;
+    }
+    gPlayerPartyCount = selected;
+}
+
+static void RestoreStadiumMatchParity(void)
+{
+    u8 i;
+
+    if (!sStadiumPartyTrimmed)
+        return;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        u8 origSlot = sStadiumSavedSlotMap[i];
+        if (origSlot < PARTY_SIZE && GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG) != SPECIES_NONE)
+            sStadiumSavedPlayerParty[origSlot] = gPlayerParty[i];
+    }
+    memcpy(gPlayerParty, sStadiumSavedPlayerParty, sizeof(gPlayerParty));
+    gPlayerPartyCount = sStadiumSavedPartyCount;
+    sStadiumPartyTrimmed = FALSE;
+}
+
 static void DoTrainerBattle(void)
 {
+    TryApplyStadiumMatchParity();
     CreateBattleStartTask(GetTrainerBattleTransition(), 0);
     IncrementGameStat(GAME_STAT_TOTAL_BATTLES);
     IncrementGameStat(GAME_STAT_TRAINER_BATTLES);
@@ -1326,6 +1402,7 @@ void BattleSetup_StartTrainerBattle(void)
 
 static void CB2_EndTrainerBattle(void)
 {
+    RestoreStadiumMatchParity();
     if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE)
     {
         SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
@@ -1350,6 +1427,7 @@ static void CB2_EndTrainerBattle(void)
 
 static void CB2_EndRematchBattle(void)
 {
+    RestoreStadiumMatchParity();
     if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE)
     {
         SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);

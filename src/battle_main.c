@@ -3944,6 +3944,8 @@ static void BattleIntroPrintPlayerSendsOut(void)
              && TryStadiumTrainerReaction(STADIUM_REACTION_VARIANT_REVEAL))
             {
                 PlaySE(SE_SHINY);
+                if (!gPaletteFade.active)
+                    BeginNormalPaletteFade(PALETTES_BG, 0, 6, 0, RGB(31, 30, 18));
                 PrepareStringBattle(STRINGID_STADIUM_REACTION, GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
                 gBattleStruct->stadiumIntroDelay = STADIUM_REACTION_HOLD_FRAMES;
                 return;

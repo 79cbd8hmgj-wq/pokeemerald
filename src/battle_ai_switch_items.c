@@ -3,11 +3,13 @@
 #include "battle_anim.h"
 #include "battle_controllers.h"
 #include "battle_main.h"
+#include "battle_setup.h"
 #include "data.h"
 #include "pokemon.h"
 #include "random.h"
 #include "util.h"
 #include "constants/abilities.h"
+#include "constants/battle_ai.h"
 #include "constants/item_effects.h"
 #include "constants/items.h"
 #include "constants/moves.h"
@@ -510,10 +512,26 @@ static bool8 ShouldSwitch(void)
         return TRUE;
     if (ShouldSwitchIfWonderGuard())
         return TRUE;
+    if (gBattleMons[gActiveBattler].hp * 10 <= gBattleMons[gActiveBattler].maxHP)
+        return FALSE;
     if (FindMonThatAbsorbsOpponentsMove())
         return TRUE;
     if (ShouldSwitchIfNaturalCure())
         return TRUE;
+    if (!(gBattleTypeFlags & BATTLE_TYPE_DOUBLE)
+     && (gTrainers[gTrainerBattleOpponent_A].aiFlags & AI_SCRIPT_CHECK_VIABILITY))
+    {
+        if (gBattleMons[gActiveBattler].hp * 2 > gBattleMons[gActiveBattler].maxHP
+         && FindMonWithFlagsAndSuperEffective(MOVE_RESULT_DOESNT_AFFECT_FOE, 1))
+            return TRUE;
+        if (HasSuperEffectiveMoveAgainstOpponents(FALSE))
+            return FALSE;
+        if (AreStatsRaised())
+            return FALSE;
+        if (FindMonWithFlagsAndSuperEffective(MOVE_RESULT_DOESNT_AFFECT_FOE, 1)
+         || FindMonWithFlagsAndSuperEffective(MOVE_RESULT_NOT_VERY_EFFECTIVE, 2))
+            return TRUE;
+    }
     if (HasSuperEffectiveMoveAgainstOpponents(FALSE))
         return FALSE;
     if (AreStatsRaised())

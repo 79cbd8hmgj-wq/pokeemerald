@@ -393,6 +393,77 @@ u8 BattleAI_ChooseMoveOrAction(void)
     return ret;
 }
 
+static void ApplyStadiumTacticalAIScoring(u8 target)
+{
+    s32 j;
+
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+     || !(gTrainers[gTrainerBattleOpponent_A].aiFlags & AI_SCRIPT_CHECK_VIABILITY)
+     || (target & BIT_SIDE) == (sBattler_AI & BIT_SIDE))
+        return;
+
+    for (j = 0; j < MAX_MON_MOVES; j++)
+    {
+        u16 move = gBattleMons[sBattler_AI].moves[j];
+        s32 score = AI_THINKING_STRUCT->score[j];
+
+        if (move == MOVE_NONE || gBattleMons[sBattler_AI].pp[j] == 0 || score <= 80)
+            continue;
+
+        if (gBattleMoves[move].power > 1)
+        {
+            u8 flags;
+
+            gCurrentMove = move;
+            AI_CalcDmg(sBattler_AI, target);
+            flags = TypeCalc(gCurrentMove, sBattler_AI, target);
+
+            if (flags & MOVE_RESULT_NO_EFFECT)
+                score -= 10;
+            else if ((flags & MOVE_RESULT_NOT_VERY_EFFECTIVE) && gBattleMoveDamage * 4 <= gBattleMons[target].maxHP / 5)
+                score -= 3;
+            else if (gBattleMoveDamage >= gBattleMons[target].hp)
+                score += 6;
+        }
+
+        if (WEATHER_HAS_EFFECT)
+        {
+            if (gBattleWeather & B_WEATHER_SUN)
+            {
+                if (move == MOVE_SOLAR_BEAM || gBattleMoves[move].type == TYPE_FIRE)
+                    score += 3;
+                else if (gBattleMoves[move].type == TYPE_WATER)
+                    score -= 2;
+            }
+            else if (gBattleWeather & B_WEATHER_RAIN)
+            {
+                if (move == MOVE_THUNDER || gBattleMoves[move].type == TYPE_WATER)
+                    score += 3;
+                else if (gBattleMoves[move].type == TYPE_FIRE || move == MOVE_SOLAR_BEAM)
+                    score -= 2;
+            }
+        }
+
+        if (move == MOVE_DRAGON_DANCE || move == MOVE_BULK_UP
+         || move == MOVE_CALM_MIND || move == MOVE_SWORDS_DANCE)
+        {
+            if (gBattleMons[sBattler_AI].hp * 100 <= gBattleMons[sBattler_AI].maxHP * 40)
+                score -= 6;
+            else if (gBattleMons[sBattler_AI].hp * 100 >= gBattleMons[sBattler_AI].maxHP * 75
+                  && gBattleResults.battleTurnCounter <= 1
+                  && gBattleMons[sBattler_AI].statStages[STAT_ATK] == DEFAULT_STAT_STAGE
+                  && gBattleMons[sBattler_AI].statStages[STAT_SPATK] == DEFAULT_STAT_STAGE)
+                score += 3;
+        }
+
+        if (score < 1)
+            score = 1;
+        else if (score > 250)
+            score = 250;
+        AI_THINKING_STRUCT->score[j] = (u8)score;
+    }
+}
+
 static u8 ChooseMoveOrAction_Singles(void)
 {
     u8 currentMoveArray[MAX_MON_MOVES];
@@ -413,6 +484,8 @@ static u8 ChooseMoveOrAction_Singles(void)
         AI_THINKING_STRUCT->aiLogicId++;
         AI_THINKING_STRUCT->movesetIndex = 0;
     }
+
+    ApplyStadiumTacticalAIScoring(gBattlerTarget);
 
     // Check special AI actions.
     if (AI_THINKING_STRUCT->aiAction & AI_ACTION_FLEE)
@@ -501,6 +574,8 @@ static u8 ChooseMoveOrAction_Doubles(void)
                 AI_THINKING_STRUCT->aiLogicId++;
                 AI_THINKING_STRUCT->movesetIndex = 0;
             }
+
+            ApplyStadiumTacticalAIScoring(i);
 
             if (AI_THINKING_STRUCT->aiAction & AI_ACTION_FLEE)
             {

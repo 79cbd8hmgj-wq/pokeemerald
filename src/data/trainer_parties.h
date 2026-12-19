@@ -12716,3 +12716,47 @@ static const struct TrainerMonNoItemDefaultMoves sParty_MayLinkPlaceholder[] = {
     .species = SPECIES_KYOGRE,
     }
 };
+
+static const struct TrainerMonNoItemDefaultMoves sParty_StadiumRookie1[] = {
+    { .iv = 120, .lvl = 22, .species = SPECIES_GROWLITHE },
+    { .iv = 120, .lvl = 23, .species = SPECIES_KIRLIA },
+    { .iv = 140, .lvl = 24, .species = SPECIES_MARSHTOMP },
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_StadiumRookie2[] = {
+    { .iv = 140, .lvl = 23, .species = SPECIES_BRELOOM },
+    { .iv = 140, .lvl = 23, .species = SPECIES_MANECTRIC },
+    { .iv = 160, .lvl = 24, .species = SPECIES_GROVYLE },
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_StadiumLineage1[] = {
+    { .iv = 180, .lvl = 40, .species = SPECIES_SKARMORY },
+    { .iv = 180, .lvl = 41, .species = SPECIES_VENOMSCEPT },
+    { .iv = 180, .lvl = 41, .species = SPECIES_MILOTIC },
+    { .iv = 200, .lvl = 42, .species = SPECIES_EMBERWAK },
+};
+
+static const struct TrainerMonNoItemDefaultMoves sParty_StadiumLineage2[] = {
+    { .iv = 200, .lvl = 40, .species = SPECIES_SCIZUSK },
+    { .iv = 200, .lvl = 41, .species = SPECIES_GARDFLARE },
+    { .iv = 200, .lvl = 41, .species = SPECIES_DUSKFLY },
+    { .iv = 220, .lvl = 42, .species = SPECIES_PHANTGROSS },
+};
+
+static const struct TrainerMonItemDefaultMoves sParty_StadiumChampion1[] = {
+    { .iv = 220, .lvl = 55, .species = SPECIES_AERODACTYL, .heldItem = ITEM_NONE },
+    { .iv = 220, .lvl = 56, .species = SPECIES_GARDEVOIR, .heldItem = ITEM_NONE },
+    { .iv = 220, .lvl = 56, .species = SPECIES_FROSTLAX, .heldItem = ITEM_SITRUS_BERRY },
+    { .iv = 230, .lvl = 57, .species = SPECIES_TOXIPERT, .heldItem = ITEM_NONE },
+    { .iv = 230, .lvl = 57, .species = SPECIES_MINDGAR, .heldItem = ITEM_NONE },
+    { .iv = 255, .lvl = 58, .species = SPECIES_DRAGONITE, .heldItem = ITEM_LEFTOVERS },
+};
+
+static const struct TrainerMonItemDefaultMoves sParty_StadiumChampion2[] = {
+    { .iv = 240, .lvl = 56, .species = SPECIES_METAGROSS, .heldItem = ITEM_NONE },
+    { .iv = 240, .lvl = 57, .species = SPECIES_SALAMENCE, .heldItem = ITEM_NONE },
+    { .iv = 240, .lvl = 57, .species = SPECIES_VENOMSCEPT, .heldItem = ITEM_SITRUS_BERRY },
+    { .iv = 240, .lvl = 57, .species = SPECIES_GARDFLARE, .heldItem = ITEM_NONE },
+    { .iv = 255, .lvl = 58, .species = SPECIES_PHANTGROSS, .heldItem = ITEM_LEFTOVERS },
+    { .iv = 255, .lvl = 58, .species = SPECIES_MILOTIC, .heldItem = ITEM_SITRUS_BERRY },
+};

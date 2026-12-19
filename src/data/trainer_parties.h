@@ -12730,9 +12730,9 @@ static const struct TrainerMonItemDefaultMoves sParty_StadiumChampion2[] = {
 };
 
 static const struct TrainerMonNoItemDefaultMoves sParty_StadiumSparring[] = {
-    { .iv = 140, .lvl = 24, .species = SPECIES_ELECTRIKE },
-    { .iv = 140, .lvl = 26, .species = SPECIES_BRELOOM },
-    { .iv = 160, .lvl = 28, .species = SPECIES_NUMEL },
+    { .iv = 100, .lvl = 10, .species = SPECIES_ELECTRIKE },
+    { .iv = 100, .lvl = 12, .species = SPECIES_SHROOMISH },
+    { .iv = 120, .lvl = 15, .species = SPECIES_NUMEL },
 };
 
 static const struct TrainerMonNoItemDefaultMoves sParty_StadiumVerdanturf1[] = {

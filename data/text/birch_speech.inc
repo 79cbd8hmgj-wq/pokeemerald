@@ -48,6 +48,6 @@ gText_Birch_AreYouReady::
 	.string "All right, are you ready?\p"
 	.string "Your Broadcast Hub arrival starts\n"
 	.string "live right now!\p"
-	.string "Draft your partner, read the Charter\n"
-	.string "Desk, and claim Rank No.1!\p"
+	.string "Draft your partner, use the Port\n"
+	.string "Console, and claim Rank No.1!\p"
 	.string "$"

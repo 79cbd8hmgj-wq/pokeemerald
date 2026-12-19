@@ -17,6 +17,8 @@
 #include "palette.h"
 #include "pokemon.h"
 #include "sound.h"
+#include "battle_message.h"
+#include "battle_util.h"
 #include "sprite.h"
 #include "task.h"
 #include "constants/battle_anim.h"
@@ -741,7 +743,63 @@ void ResetStadiumCameraFX(void)
         gBattleStruct->stadiumImpactFrames = 0;
         gBattleStruct->stadiumImpactDarken = FALSE;
         gBattleStruct->stadiumArenaMoodFrames = 0;
+        gBattleStruct->stadiumHype = 0;
+        gBattleStruct->stadiumHypePeak = 0;
+        gBattleStruct->stadiumHypeTier = 0;
+        gBattleStruct->stadiumHypeFeverUsed = FALSE;
+        gBattleStruct->stadiumRecapShown = FALSE;
+        gBattleStruct->stadiumHypeBonus = 0;
     }
+}
+
+u8 AddStadiumHype(u8 amount, u8 battlerId)
+{
+    u16 next;
+
+    if (gBattleStruct == NULL || !(gBattleTypeFlags & BATTLE_TYPE_TRAINER) || !StadiumPresentationEnabled())
+        return 0xFF;
+
+    next = (u16)gBattleStruct->stadiumHype + amount;
+    if (next > 100)
+        next = 100;
+    gBattleStruct->stadiumHype = (u8)next;
+
+    if (gBattleStruct->stadiumHype > gBattleStruct->stadiumHypePeak)
+        gBattleStruct->stadiumHypePeak = gBattleStruct->stadiumHype;
+
+    if (gBattleStruct->stadiumHype >= 100 && !gBattleStruct->stadiumHypeFeverUsed)
+    {
+        gBattleStruct->stadiumHypeFeverUsed = TRUE;
+        gBattleStruct->stadiumHypeTier = 3;
+        gBattleStruct->stadiumHype = 40;
+        StartStadiumLetterbox(22, 16);
+        StartStadiumScanlineAccent(1, 20);
+        PlaySE(SE_EXP_MAX);
+        if (battlerId < gBattlersCount && GetBattlerSide(battlerId) == B_SIDE_PLAYER)
+        {
+            if (gBattleMons[battlerId].statStages[STAT_ATK] < 12)
+                gBattleMons[battlerId].statStages[STAT_ATK]++;
+            if (gBattleMons[battlerId].statStages[STAT_SPATK] < 12)
+                gBattleMons[battlerId].statStages[STAT_SPATK]++;
+        }
+        return STADIUM_ANNOUNCER_HYPE_FEVER;
+    }
+
+    if (gBattleStruct->stadiumHype >= 75 && gBattleStruct->stadiumHypeTier < 2)
+    {
+        gBattleStruct->stadiumHypeTier = 2;
+        PlaySE(SE_APPLAUSE);
+        return STADIUM_ANNOUNCER_HYPE_ELECTRIC;
+    }
+
+    if (gBattleStruct->stadiumHype >= 50 && gBattleStruct->stadiumHypeTier < 1)
+    {
+        gBattleStruct->stadiumHypeTier = 1;
+        StartStadiumElementalFlash(TYPE_ELECTRIC, 10, 5);
+        return STADIUM_ANNOUNCER_HYPE_HEATED;
+    }
+
+    return 0xFF;
 }
 
 // BG3 terrain uses palette slots 2-4. Darken the *displayed* colors only,

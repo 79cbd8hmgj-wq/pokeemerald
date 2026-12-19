@@ -4947,3 +4947,45 @@ u16 CheckStadiumSponsorDrop(void)
     }
     return 0;
 }
+
+u16 GetStadiumCircuitStageSpecial(void)
+{
+    return GetStadiumCircuitStage();
+}
+
+void BufferStadiumCircuitTicker(void)
+{
+    static const u8 sRivalEarly[] = _("No.62 (Route 110)");
+    static const u8 sRivalMid[] = _("No.38 (Route 119)");
+    static const u8 sRivalLate[] = _("No.18 (Lilycove)");
+    static const u8 sRivalClear[] = _("Contender Clear");
+    static const u8 sWallyEarly[] = _("No.85 (Mauville)");
+    static const u8 sWallyMid[] = _("No.45 (Training)");
+    static const u8 sWallyLate[] = _("No.9 (Victory Rd)");
+    static const u8 sWallyClear[] = _("No.4 (Finals)");
+    static const u8 sWallaceChamp[] = _("No.1 CHAMPION");
+    static const u8 sWallacePost[] = _("No.2 CHALLENGER");
+
+    if (FlagGet(FLAG_SYS_GAME_CLEAR))
+        StringCopy(gStringVar1, sRivalClear);
+    else if (FlagGet(FLAG_BADGE06_GET))
+        StringCopy(gStringVar1, sRivalLate);
+    else if (FlagGet(FLAG_BADGE03_GET))
+        StringCopy(gStringVar1, sRivalMid);
+    else
+        StringCopy(gStringVar1, sRivalEarly);
+
+    if (FlagGet(FLAG_SYS_GAME_CLEAR))
+        StringCopy(gStringVar2, sWallyClear);
+    else if (FlagGet(FLAG_BADGE07_GET))
+        StringCopy(gStringVar2, sWallyLate);
+    else if (FlagGet(FLAG_BADGE03_GET))
+        StringCopy(gStringVar2, sWallyMid);
+    else
+        StringCopy(gStringVar2, sWallyEarly);
+
+    if (FlagGet(FLAG_STADIUM_CUP_CHAMPION_CLEARED))
+        StringCopy(gStringVar3, sWallacePost);
+    else
+        StringCopy(gStringVar3, sWallaceChamp);
+}

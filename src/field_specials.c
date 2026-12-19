@@ -4353,9 +4353,9 @@ void BufferStadiumRankChatter(void)
 
 u16 CheckStadiumCircuitGate(void)
 {
-    static const u8 sNeedStage2[] = _("Clear VERDANTURF ARENA & catch 10 POKéMON");
-    static const u8 sNeedStage3[] = _("Clear ROOKIE CUP, hatch 1 Egg & catch 20");
-    static const u8 sNeedStage4[] = _("Clear LINEAGE CUP, FALLARBOR & catch 35");
+    static const u8 sNeedStage2[] = _("Clear VERDANTURF & catch 10 POKéMON");
+    static const u8 sNeedStage3[] = _("Clear ROOKIE, hatch 1 Egg, 20 caught");
+    static const u8 sNeedStage4[] = _("Clear LINEAGE, FALLARBOR, 35 caught");
     static const u8 sStage4Max[]  = _("All 4 Stadium Stages unlocked!");
     u8 stage = GetStadiumCircuitStage();
 
@@ -4418,8 +4418,8 @@ u16 CheckStadiumGymReadiness(void)
 void BufferStadiumArcBroadcast(void)
 {
     static const u8 sArc1Msg[] = _("ARC 1 · OPEN QUALIFIER (No.{STR_VAR_2}):\nHunt sparks and clear VERDANTURF!");
-    static const u8 sArc2Msg[] = _("ARC 2 · LINEAGE AWAKENING (No.{STR_VAR_2}):\nHatch an Egg for SLATEPORT's Cup!");
-    static const u8 sArc3Msg[] = _("ARC 3 · CONTENDER'S GAUNTLET (No.{STR_VAR_2}):\nA dark horse--hit FALLARBOR next!");
+    static const u8 sArc2Msg[] = _("ARC 2 · LINEAGE (No.{STR_VAR_2}):\nHatch an Egg for SLATEPORT's Cup!");
+    static const u8 sArc3Msg[] = _("ARC 3 · GAUNTLET (No.{STR_VAR_2}):\nA dark horse--hit FALLARBOR next!");
     static const u8 sArc4Msg[] = _("ARC 4 · UNDISPUTED No.1 (No.{STR_VAR_2}):\nBeat WALLACE and the CHAMP CUP!");
     static const u8 sCrownedMsg[] = _("SEASON FINALE · WORLD CHAMPION No.1!\nEveryone is celebrating your crown!");
     u8 stage = GetStadiumCircuitStage();

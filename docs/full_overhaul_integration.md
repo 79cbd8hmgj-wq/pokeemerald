@@ -635,12 +635,12 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
 
 ## PR #48 — Perim Bounties & Quick-Return Loop (`codex/perim-bounties-quick-return`)
 - **Repeatable `DROME` Start Menu Quick-Return (`src/start_menu.c`, `include/event_scripts.h`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
-  - Added `MENU_ACTION_DROME` (`"DROME"`) in `BuildNormalStartMenu()` once `FLAG_STADIUM_HUB_OPENING_DONE` is set, capping total rows at **`<= 8`** (`<= 144px` inside the `160px` GBA screen; `B`/`START` always close).
-  - Blocks cleanly with `SE_FAILURE` + `"Cannot port to the Drome right now."` if already in `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY`, inside an active tournament (`VAR_STADIUM_TOURNAMENT_BRACKET != 0`), before arrival finishes, in Safari Zone, in Link/Union Room, or when field controls are locked.
-  - Otherwise plays `SE_WARP_OUT`, resets avatar flags to `PLAYER_AVATAR_FLAG_ON_FOOT`, clears `VAR_WEATHER_CHANGE_CYCLE`, prints `"Porting to SLATEPORT DROME..."`, and warps cleanly to `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6`.
+  - Added `MENU_ACTION_DROME` (`"DROME"`) in `BuildNormalStartMenu()` once `FLAG_STADIUM_HUB_OPENING_DONE` and `FLAG_SYS_POKEMON_GET` are set, capping total rows at **`<= 8`** (`<= 144px` inside the `160px` GBA screen; `B`/`START` always close).
+  - Blocks cleanly with `SE_FAILURE` + `"Cannot port to the Drome right now."` if already in `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY`, inside an active tournament (`VAR_STADIUM_TOURNAMENT_BRACKET != 0`), before arrival finishes, in Safari Zone, in Link/Union Room, a Trainer Hill challenge, cruise mode, underwater, or while a script is running. The Start menu lock itself is expected.
+  - Otherwise plays `SE_WARP_OUT`, prints `"Porting to SLATEPORT DROME..."`, and warps to `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6` using the normal avatar reset and destination weather handling. Temporary field flags are cleared; the route weather cycle is preserved.
 - **Optional Perim Bounties Desk (`include/constants/flags.h`, `data/maps/SlateportCity_BattleTentLobby/scripts.inc`):**
   - Claimed verified unused flags `0x31–0x39` as `FLAG_PERIM_BOUNTY_ROXANNE`..`JUAN` + `FLAG_PERIM_BOUNTY_SWEEP` (zero SaveBlock resizing).
-  - Added `PERIM BOUNTIES` to the Drome Hub Menu showing `X/8 CLAIMED` and checking `checkitemspace` for all items in a bounty before calling `setflag`, `addmoney`, and `giveitem` (never marks claimed if Bag is full):
+  - Added `PERIM BOUNTIES` to the Drome Hub Menu showing `X/8 CLAIMED` and checking space, granting items with checked `additem` results, rolling back the first item if a second grant fails, and only then marking claimed and paying money:
     - **Roxanne (`BADGE01`):** `3000` + `ITEM_HARD_STONE`
     - **Brawly (`BADGE02`):** `4000` + `ITEM_BLACK_BELT`
     - **Wattson (`BADGE03`):** `5000` + `ITEM_MAGNET`
@@ -649,5 +649,5 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
     - **Winona (`BADGE06`):** `9000` + `ITEM_SHARP_BEAK`
     - **Tate & Liza (`BADGE07`):** `10000` + `ITEM_TWISTED_SPOON` + `ITEM_SCOPE_LENS`
     - **Juan (`BADGE08`):** `12000` + `ITEM_MYSTIC_WATER` + `2x ITEM_RARE_CANDY`
-    - **All 8 Sweep Bonus:** `20000` + `ITEM_PP_MAX` (`MUS_CONTEST_WINNER`)
+    - **All 8 Sweep Bonus:** `20000` + `ITEM_PP_MAX` (`MUS_LEVEL_UP`)
 - **Stage 3 Mart Cleanup:** Removed duplicate vanilla `ITEM_RARE_CANDY` from `StadiumPrizeShop_Stage3` so players use Fast Prep's discounted `2000`/`9000` packs.

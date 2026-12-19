@@ -270,6 +270,8 @@ bool8 AddBagItem(u16 itemId, u16 count)
 
         itemPocket = &gBagPockets[pocket];
         newItems = AllocZeroed(itemPocket->capacity * sizeof(struct ItemSlot));
+        if (newItems == NULL)
+            return FALSE;
         memcpy(newItems, itemPocket->itemSlots, itemPocket->capacity * sizeof(struct ItemSlot));
 
         if (pocket != BERRIES_POCKET)

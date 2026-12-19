@@ -41,10 +41,12 @@
 #include "text.h"
 #include "text_window.h"
 #include "trainer_card.h"
+#include "trainer_hill.h"
 #include "window.h"
 #include "union_room.h"
 #include "constants/battle_frontier.h"
 #include "constants/maps.h"
+#include "constants/map_types.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
 
@@ -331,7 +333,7 @@ static void BuildNormalStartMenu(void)
 
     AddStartMenuAction(MENU_ACTION_BAG);
 
-    if (FlagGet(FLAG_STADIUM_HUB_OPENING_DONE) == TRUE)
+    if (FlagGet(FLAG_STADIUM_HUB_OPENING_DONE) && FlagGet(FLAG_SYS_POKEMON_GET))
     {
         AddStartMenuAction(MENU_ACTION_DROME);
     }
@@ -632,7 +634,8 @@ static bool8 HandleStartMenuInput(void)
         if (gMenuCallback != StartMenuSaveCallback
             && gMenuCallback != StartMenuExitCallback
             && gMenuCallback != StartMenuSafariZoneRetireCallback
-            && gMenuCallback != StartMenuBattlePyramidRetireCallback)
+            && gMenuCallback != StartMenuBattlePyramidRetireCallback
+            && gMenuCallback != StartMenuDromeCallback)
         {
            FadeScreen(FADE_TO_BLACK, 0);
         }
@@ -770,12 +773,17 @@ static bool8 StartMenuDromeCallback(void)
 {
     bool8 blocked = FALSE;
 
+    // ShowStartMenu itself locks field controls. That lock is expected here.
     if (!FlagGet(FLAG_STADIUM_HUB_OPENING_DONE)
+     || !FlagGet(FLAG_SYS_POKEMON_GET)
      || VarGet(VAR_STADIUM_TOURNAMENT_BRACKET) != 0
      || GetSafariZoneFlag()
      || IsOverworldLinkActive()
      || InUnionRoom()
-     || ArePlayerFieldControlsLocked())
+     || InTrainerHillChallenge()
+     || FlagGet(FLAG_SYS_CRUISE_MODE)
+     || GetCurrentMapType() == MAP_TYPE_UNDERWATER
+     || ScriptContext_IsEnabled())
     {
         blocked = TRUE;
     }
@@ -796,7 +804,7 @@ static bool8 StartMenuDromeCallback(void)
     }
 
     PlaySE(SE_WARP_OUT);
-    SetPlayerAvatarTransitionFlags(PLAYER_AVATAR_FLAG_ON_FOOT);
+    // The warp command resets avatar state after scheduling the transition.
     ScriptContext_SetupScript(Common_EventScript_QuickReturnToDrome);
     return TRUE;
 }

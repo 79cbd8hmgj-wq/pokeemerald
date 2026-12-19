@@ -1265,7 +1265,10 @@ Common_EventScript_QuickReturnToDrome::
 	lockall
 	msgbox StadiumLobby_Text_PortingToDrome, MSGBOX_DEFAULT
 	closemessage
-	setvar VAR_WEATHER_CHANGE_CYCLE, 0
+	@ The destination map header sets weather; keep the route weather cycle intact.
+	clearflag FLAG_SYS_CYCLING_ROAD
+	clearflag FLAG_SYS_USE_STRENGTH
+	clearflag FLAG_SYS_USE_FLASH
 	warp MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6
 	waitstate
 	releaseall
@@ -1316,10 +1319,13 @@ Common_EventScript_TryBountyRoxanne::
 	setvar VAR_TEMP_3, 1
 	checkitemspace ITEM_HARD_STONE, 1
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_HARD_STONE, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
 	setflag FLAG_PERIM_BOUNTY_ROXANNE
 	addvar VAR_TEMP_2, 1
 	addmoney 3000
-	giveitem ITEM_HARD_STONE, 1
+	playfanfare MUS_OBTAIN_ITEM
+	waitfanfare
 	msgbox StadiumLobby_Text_BountyRoxanne, MSGBOX_DEFAULT
 	return
 
@@ -1329,10 +1335,13 @@ Common_EventScript_TryBountyBrawly::
 	setvar VAR_TEMP_3, 1
 	checkitemspace ITEM_BLACK_BELT, 1
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_BLACK_BELT, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
 	setflag FLAG_PERIM_BOUNTY_BRAWLY
 	addvar VAR_TEMP_2, 1
 	addmoney 4000
-	giveitem ITEM_BLACK_BELT, 1
+	playfanfare MUS_OBTAIN_ITEM
+	waitfanfare
 	msgbox StadiumLobby_Text_BountyBrawly, MSGBOX_DEFAULT
 	return
 
@@ -1342,10 +1351,13 @@ Common_EventScript_TryBountyWattson::
 	setvar VAR_TEMP_3, 1
 	checkitemspace ITEM_MAGNET, 1
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_MAGNET, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
 	setflag FLAG_PERIM_BOUNTY_WATTSON
 	addvar VAR_TEMP_2, 1
 	addmoney 5000
-	giveitem ITEM_MAGNET, 1
+	playfanfare MUS_OBTAIN_ITEM
+	waitfanfare
 	msgbox StadiumLobby_Text_BountyWattson, MSGBOX_DEFAULT
 	return
 
@@ -1355,10 +1367,13 @@ Common_EventScript_TryBountyFlannery::
 	setvar VAR_TEMP_3, 1
 	checkitemspace ITEM_CHARCOAL, 1
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_CHARCOAL, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
 	setflag FLAG_PERIM_BOUNTY_FLANNERY
 	addvar VAR_TEMP_2, 1
 	addmoney 6000
-	giveitem ITEM_CHARCOAL, 1
+	playfanfare MUS_OBTAIN_ITEM
+	waitfanfare
 	msgbox StadiumLobby_Text_BountyFlannery, MSGBOX_DEFAULT
 	return
 
@@ -1370,13 +1385,21 @@ Common_EventScript_TryBountyNorman::
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
 	checkitemspace ITEM_RARE_CANDY, 1
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_SILK_SCARF, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_RARE_CANDY, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_RollbackBountyNorman
 	setflag FLAG_PERIM_BOUNTY_NORMAN
 	addvar VAR_TEMP_2, 1
 	addmoney 7500
-	giveitem ITEM_SILK_SCARF, 1
-	giveitem ITEM_RARE_CANDY, 1
+	playfanfare MUS_OBTAIN_ITEM
+	waitfanfare
 	msgbox StadiumLobby_Text_BountyNorman, MSGBOX_DEFAULT
 	return
+
+Common_EventScript_RollbackBountyNorman::
+	removeitem ITEM_SILK_SCARF, 1
+	goto Common_EventScript_DromeBagFull
 
 Common_EventScript_TryBountyWinona::
 	goto_if_unset FLAG_BADGE06_GET, Common_EventScript_DromeCancel
@@ -1384,10 +1407,13 @@ Common_EventScript_TryBountyWinona::
 	setvar VAR_TEMP_3, 1
 	checkitemspace ITEM_SHARP_BEAK, 1
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_SHARP_BEAK, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
 	setflag FLAG_PERIM_BOUNTY_WINONA
 	addvar VAR_TEMP_2, 1
 	addmoney 9000
-	giveitem ITEM_SHARP_BEAK, 1
+	playfanfare MUS_OBTAIN_ITEM
+	waitfanfare
 	msgbox StadiumLobby_Text_BountyWinona, MSGBOX_DEFAULT
 	return
 
@@ -1399,13 +1425,21 @@ Common_EventScript_TryBountyTateLiza::
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
 	checkitemspace ITEM_SCOPE_LENS, 1
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_TWISTED_SPOON, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_SCOPE_LENS, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_RollbackBountyTateLiza
 	setflag FLAG_PERIM_BOUNTY_TATE_LIZA
 	addvar VAR_TEMP_2, 1
 	addmoney 10000
-	giveitem ITEM_TWISTED_SPOON, 1
-	giveitem ITEM_SCOPE_LENS, 1
+	playfanfare MUS_OBTAIN_ITEM
+	waitfanfare
 	msgbox StadiumLobby_Text_BountyTateLiza, MSGBOX_DEFAULT
 	return
+
+Common_EventScript_RollbackBountyTateLiza::
+	removeitem ITEM_TWISTED_SPOON, 1
+	goto Common_EventScript_DromeBagFull
 
 Common_EventScript_TryBountyJuan::
 	goto_if_unset FLAG_BADGE08_GET, Common_EventScript_DromeCancel
@@ -1415,13 +1449,21 @@ Common_EventScript_TryBountyJuan::
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
 	checkitemspace ITEM_RARE_CANDY, 2
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_MYSTIC_WATER, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_RARE_CANDY, 2
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_RollbackBountyJuan
 	setflag FLAG_PERIM_BOUNTY_JUAN
 	addvar VAR_TEMP_2, 1
 	addmoney 12000
-	giveitem ITEM_MYSTIC_WATER, 1
-	giveitem ITEM_RARE_CANDY, 2
+	playfanfare MUS_OBTAIN_ITEM
+	waitfanfare
 	msgbox StadiumLobby_Text_BountyJuan, MSGBOX_DEFAULT
 	return
+
+Common_EventScript_RollbackBountyJuan::
+	removeitem ITEM_MYSTIC_WATER, 1
+	goto Common_EventScript_DromeBagFull
 
 Common_EventScript_TryBountySweep::
 	goto_if_lt VAR_TEMP_2, 8, Common_EventScript_DromeCancel
@@ -1429,10 +1471,11 @@ Common_EventScript_TryBountySweep::
 	setvar VAR_TEMP_3, 1
 	checkitemspace ITEM_PP_MAX, 1
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
+	additem ITEM_PP_MAX, 1
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_DromeBagFull
 	setflag FLAG_PERIM_BOUNTY_SWEEP
 	addmoney 20000
-	giveitem ITEM_PP_MAX, 1
-	playfanfare MUS_CONTEST_WINNER
+	playfanfare MUS_LEVEL_UP
 	waitfanfare
 	msgbox StadiumLobby_Text_BountySweep, MSGBOX_DEFAULT
 	return
@@ -1466,16 +1509,19 @@ StadiumLobby_Text_BountyFlannery:
 	.string "FLANNERY Bounty: 6000 + CHARCOAL!$"
 
 StadiumLobby_Text_BountyNorman:
-	.string "NORMAN Bounty: 7500 + Gear!$"
+	.string "NORMAN: 7500 + SILK SCARF\n"
+	.string "+ RARE CANDY!$"
 
 StadiumLobby_Text_BountyWinona:
 	.string "WINONA Bounty: 9000 + SHARP BEAK!$"
 
 StadiumLobby_Text_BountyTateLiza:
-	.string "TATE & LIZA Bounty: 10000 + Gear!$"
+	.string "TATE & LIZA: 10000\n"
+	.string "TWISTED SPOON + SCOPE LENS!$"
 
 StadiumLobby_Text_BountyJuan:
-	.string "JUAN Bounty: 12000 + Gear!$"
+	.string "JUAN: 12000 + MYSTIC WATER\n"
+	.string "+ 2 RARE CANDIES!$"
 
 StadiumLobby_Text_BountySweep:
 	.string "ALL 8 SWEEP! 20000 + PP MAX!$"

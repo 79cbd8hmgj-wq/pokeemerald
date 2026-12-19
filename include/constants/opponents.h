@@ -857,6 +857,7 @@
 #define TRAINER_LEAF                        852
 #define TRAINER_STADIUM_FALLARBOR_2         852
 #define TRAINER_BRENDAN_PLACEHOLDER         853
+#define TRAINER_STADIUM_LAB_AIDE            853
 #define TRAINER_MAY_PLACEHOLDER             854
 #define TRAINER_STADIUM_ROOKIE_1            855
 #define TRAINER_STADIUM_ROOKIE_2            856

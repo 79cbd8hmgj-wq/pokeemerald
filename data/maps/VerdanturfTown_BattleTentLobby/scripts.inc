@@ -311,6 +311,7 @@ VerdanturfTown_BattleTentLobby_EventScript_RulesBoard::
 	lockall
 	special ShowStadiumBracketViewer
 	waitstate
+	call Common_EventScript_StadiumLobbyHubMenu
 	releaseall
 	end
 

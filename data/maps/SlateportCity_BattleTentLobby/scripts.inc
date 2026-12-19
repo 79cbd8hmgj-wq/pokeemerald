@@ -21,8 +21,103 @@ SlateportCity_BattleTentLobby_OnFrame:
 	.2byte 0
 
 SlateportCity_BattleTentLobby_EventScript_GetChallengeStatus::
+	goto_if_unset FLAG_STADIUM_HUB_OPENING_DONE, SlateportCity_BattleTentLobby_EventScript_HubOpeningCutscene
 	frontier_getstatus
 	end
+
+SlateportCity_BattleTentLobby_EventScript_HubOpeningCutscene::
+	lockall
+	setflag FLAG_STADIUM_HUB_OPENING_DONE
+	msgbox SlateportCity_BattleTentLobby_Text_WildCardWelcome, MSGBOX_DEFAULT
+	goto_if_unset FLAG_SYS_POKEMON_GET, SlateportCity_BattleTentLobby_EventScript_HubDraftFlow
+	releaseall
+	end
+
+SlateportCity_BattleTentLobby_EventScript_HubDraftFlow::
+	closemessage
+	special ShowStadiumDraftBoard
+	waitstate
+	goto_if_eq VAR_RESULT, 36, SlateportCity_BattleTentLobby_EventScript_HubDraftCancelled
+	playfanfare MUS_OBTAIN_ITEM
+	message SlateportCity_BattleTentLobby_Text_HubDraftRegistered
+	waitmessage
+	waitfanfare
+	setflag FLAG_SYS_POKEDEX_GET
+	special SetUnlockedPokedexFlags
+	setflag FLAG_RECEIVED_POKEDEX_FROM_BIRCH
+	giveitem ITEM_POKE_BALL, 5
+	setflag FLAG_RESCUED_BIRCH
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
+	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
+	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON
+	clearflag FLAG_HIDE_ROUTE_101_BOY
+	setflag FLAG_ADVENTURE_STARTED
+	setvar VAR_ROUTE101_STATE, 3
+	setvar VAR_BIRCH_LAB_STATE, 5
+	setvar VAR_LITTLEROOT_TOWN_STATE, 3
+	setvar VAR_OLDALE_TOWN_STATE, 1
+	setvar VAR_LITTLEROOT_RIVAL_STATE, 4
+	msgbox SlateportCity_BattleTentLobby_Text_HubScrimmagePrompt, MSGBOX_YESNO
+	call_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_HubScrimmage
+	msgbox SlateportCity_BattleTentLobby_Text_HubCharterUnlocked, MSGBOX_DEFAULT
+	releaseall
+	end
+
+SlateportCity_BattleTentLobby_EventScript_HubDraftCancelled::
+	msgbox SlateportCity_BattleTentLobby_Text_HubDraftLater, MSGBOX_DEFAULT
+	releaseall
+	end
+
+SlateportCity_BattleTentLobby_EventScript_HubScrimmage::
+	setflag FLAG_STADIUM_LAB_SCRIMMAGE_DONE
+	trainerbattle_no_intro TRAINER_STADIUM_LAB_AIDE, SlateportCity_BattleTentLobby_Text_HubScrimmageDefeat
+	special HealPlayerParty
+	goto_if_eq VAR_RESULT, 1, SlateportCity_BattleTentLobby_EventScript_HubScrimmageWin
+	msgbox SlateportCity_BattleTentLobby_Text_HubScrimmageLoss, MSGBOX_DEFAULT
+	giveitem ITEM_POKE_BALL, 3
+	return
+
+SlateportCity_BattleTentLobby_EventScript_HubScrimmageWin::
+	msgbox SlateportCity_BattleTentLobby_Text_HubScrimmageWin, MSGBOX_DEFAULT
+	giveitem ITEM_POTION, 1
+	giveitem ITEM_POKE_BALL, 5
+	return
+
+SlateportCity_BattleTentLobby_Text_WildCardWelcome:
+	.string "HOST: Welcome to the Drome,\n"
+	.string "Unseeded No.100 Wild-Card!\p"
+	.string "Fight here to climb No.100 to No.1.\n"
+	.string "Port to HOENN anytime to catch new\l"
+	.string "partners, then Port back to battle!\p"
+	.string "Draft your Lv.5 ace right now!$"
+
+SlateportCity_BattleTentLobby_Text_HubDraftRegistered:
+	.string "DRAFTED! {STR_VAR_1} locked in\n"
+	.string "for Rank No.100!$"
+
+SlateportCity_BattleTentLobby_Text_HubDraftLater:
+	.string "HOST: Check the Rules Board anytime\n"
+	.string "to open the 36-Pick Draft Desk!$"
+
+SlateportCity_BattleTentLobby_Text_HubScrimmagePrompt:
+	.string "Run an optional 1v1 exhibition\n"
+	.string "scrimmage right now?$"
+
+SlateportCity_BattleTentLobby_Text_HubScrimmageDefeat:
+	.string "WHOA! What a Wild-Card debut!$"
+
+SlateportCity_BattleTentLobby_Text_HubScrimmageWin:
+	.string "HOST: Winning debut! Team healed.\n"
+	.string "Bonus gear incoming!$"
+
+SlateportCity_BattleTentLobby_Text_HubScrimmageLoss:
+	.string "HOST: Great hustle! Team healed.\n"
+	.string "Take 3 POKE BALLS to scout!$"
+
+SlateportCity_BattleTentLobby_Text_HubCharterUnlocked:
+	.string "PORT CONSOLE UNLOCKED!\n"
+	.string "Check the Rules Board to Port to\l"
+	.string "HOENN or Arenas anytime!$"
 
 SlateportCity_BattleTentLobby_EventScript_QuitWithoutSaving::
 	lockall
@@ -393,11 +488,114 @@ SlateportCity_BattleTentLobby_EventScript_RulesBoard::
 	end
 
 Common_EventScript_StadiumLobbyHubMenu::
+	goto_if_unset FLAG_SYS_POKEMON_GET, SlateportCity_BattleTentLobby_EventScript_HubDraftFlow
+	msgbox StadiumLobby_Text_OpenCharterPrompt, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, Common_EventScript_StadiumCharterDesk
 	msgbox StadiumLobby_Text_ViewTickerPrompt, MSGBOX_YESNO
 	call_if_eq VAR_RESULT, YES, Common_EventScript_StadiumCircuitTicker
 	msgbox StadiumLobby_Text_OpenPrizeShopPrompt, MSGBOX_YESNO
 	call_if_eq VAR_RESULT, YES, Common_EventScript_StadiumPrizeShop
 	return
+
+Common_EventScript_StadiumCharterDesk::
+	closemessage
+	special ShowStadiumCharterMenu
+	waitstate
+	switch VAR_RESULT
+	case 0, Common_EventScript_CharterRoute101
+	case 1, Common_EventScript_CharterRoute117
+	case 2, Common_EventScript_CharterBirchLab
+	case 3, Common_EventScript_CharterRustboro
+	case 4, Common_EventScript_CharterVerdanturf
+	case 5, Common_EventScript_CharterSlateport
+	case 6, Common_EventScript_CharterDewford
+	case 7, Common_EventScript_CharterMauville
+	case 8, Common_EventScript_CharterFallarbor
+	case 9, Common_EventScript_CharterLavaridge
+	case 10, Common_EventScript_CharterPetalburg
+	case 11, Common_EventScript_CharterFortree
+	case 12, Common_EventScript_CharterMossdeep
+	case 13, Common_EventScript_CharterSootopolis
+	case 14, Common_EventScript_CharterEverGrande
+	return
+
+Common_EventScript_CharterRoute101::
+	warpsilent MAP_ROUTE101, 10, 18
+	waitstate
+	return
+
+Common_EventScript_CharterRoute117::
+	warpsilent MAP_ROUTE117, 51, 6
+	waitstate
+	return
+
+Common_EventScript_CharterBirchLab::
+	warpsilent MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, 6, 11
+	waitstate
+	return
+
+Common_EventScript_CharterRustboro::
+	warpsilent MAP_RUSTBORO_CITY, 27, 20
+	waitstate
+	return
+
+Common_EventScript_CharterVerdanturf::
+	warpsilent MAP_VERDANTURF_TOWN_BATTLE_TENT_LOBBY, 6, 8
+	waitstate
+	return
+
+Common_EventScript_CharterSlateport::
+	warpsilent MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 8
+	waitstate
+	return
+
+Common_EventScript_CharterDewford::
+	warpsilent MAP_DEWFORD_TOWN, 3, 4
+	waitstate
+	return
+
+Common_EventScript_CharterMauville::
+	warpsilent MAP_MAUVILLE_CITY, 8, 6
+	waitstate
+	return
+
+Common_EventScript_CharterFallarbor::
+	warpsilent MAP_FALLARBOR_TOWN_BATTLE_TENT_LOBBY, 6, 8
+	waitstate
+	return
+
+Common_EventScript_CharterLavaridge::
+	warpsilent MAP_LAVARIDGE_TOWN, 12, 16
+	waitstate
+	return
+
+Common_EventScript_CharterPetalburg::
+	warpsilent MAP_PETALBURG_CITY, 10, 20
+	waitstate
+	return
+
+Common_EventScript_CharterFortree::
+	warpsilent MAP_FORTREE_CITY, 5, 7
+	waitstate
+	return
+
+Common_EventScript_CharterMossdeep::
+	warpsilent MAP_MOSSDEEP_CITY, 28, 10
+	waitstate
+	return
+
+Common_EventScript_CharterSootopolis::
+	warpsilent MAP_SOOTOPOLIS_CITY, 43, 32
+	waitstate
+	return
+
+Common_EventScript_CharterEverGrande::
+	warpsilent MAP_EVER_GRANDE_CITY, 18, 6
+	waitstate
+	return
+
+StadiumLobby_Text_OpenCharterPrompt:
+	.string "Open Port Console (Drome/HOENN)?$"
 
 Common_EventScript_StadiumCircuitTicker::
 	special BufferStadiumCircuitTicker

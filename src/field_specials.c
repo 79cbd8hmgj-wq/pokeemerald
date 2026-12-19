@@ -4354,10 +4354,10 @@ void BufferStadiumRankChatter(void)
 
 u16 CheckStadiumCircuitGate(void)
 {
-    static const u8 sNeedStage2[] = _("Clear VERDANTURF & catch 10 POKéMON");
-    static const u8 sNeedStage3[] = _("Clear ROOKIE, hatch 1 Egg, 20 caught");
-    static const u8 sNeedStage4[] = _("Clear LINEAGE, FALLARBOR, 35 caught");
-    static const u8 sStage4Max[]  = _("All 4 Stadium Stages unlocked!");
+    static const u8 sNeedStage2[] = _("Clear VERDANTURF ARENA!");
+    static const u8 sNeedStage3[] = _("Clear ROOKIE CUP in the Drome!");
+    static const u8 sNeedStage4[] = _("Clear LINEAGE CUP & FALLARBOR!");
+    static const u8 sStage4Max[]  = _("All 4 Drome Stages unlocked!");
     u8 stage = GetStadiumCircuitStage();
 
     switch (stage)
@@ -4372,31 +4372,20 @@ u16 CheckStadiumCircuitGate(void)
 
 u16 CheckStadiumGymReadiness(void)
 {
-    static const u8 sNeed5[]       = _("Catch 5 POKéMON to enter this Trial!");
-    static const u8 sNeed10[]      = _("Catch 10 POKéMON to enter this Trial!");
-    static const u8 sNeed15[]      = _("Catch 15 POKéMON to enter this Trial!");
-    static const u8 sNeedMid[]     = _("Clear VERDANTURF ARENA & hatch 1 Egg!");
-    static const u8 sNeedStage3[]  = _("Reach Stage 3 (ROOKIE CUP, 1 Egg, 20)!");
-    static const u8 sNeedLate7[]   = _("Clear LINEAGE/FALLARBOR & catch 25!");
-    static const u8 sNeedLate8[]   = _("Clear LINEAGE/FALLARBOR & catch 35!");
-    u16 caught = GetNationalPokedexCount(FLAG_GET_CAUGHT);
-    bool8 hasEgg = (GetGameStat(GAME_STAT_HATCHED_EGGS) >= 1);
+    static const u8 sNeedMid[]     = _("Clear VERDANTURF ARENA first!");
+    static const u8 sNeedStage3[]  = _("Clear ROOKIE CUP in the Drome!");
+    static const u8 sNeedLate[]    = _("Clear LINEAGE CUP or FALLARBOR!");
     bool8 hasLineageOrFallarbor = (FlagGet(FLAG_STADIUM_CUP_LINEAGE_CLEARED) || FlagGet(FLAG_STADIUM_ARENA_FALLARBOR_CLEARED));
 
     switch (gSpecialVar_0x8004)
     {
     case 1:
-        if (caught < 5) { StringCopy(gStringVar1, sNeed5); return FALSE; }
-        return TRUE;
     case 2:
-        if (caught < 10) { StringCopy(gStringVar1, sNeed10); return FALSE; }
-        return TRUE;
     case 3:
-        if (caught < 15) { StringCopy(gStringVar1, sNeed15); return FALSE; }
         return TRUE;
     case 4:
     case 5:
-        if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED) || !hasEgg)
+        if (!FlagGet(FLAG_STADIUM_ARENA_VERDANTURF_CLEARED))
         {
             StringCopy(gStringVar1, sNeedMid);
             return FALSE;
@@ -4406,10 +4395,8 @@ u16 CheckStadiumGymReadiness(void)
         if (GetStadiumCircuitStage() < 3) { StringCopy(gStringVar1, sNeedStage3); return FALSE; }
         return TRUE;
     case 7:
-        if (!hasLineageOrFallarbor || caught < 25) { StringCopy(gStringVar1, sNeedLate7); return FALSE; }
-        return TRUE;
     case 8:
-        if (!hasLineageOrFallarbor || caught < 35) { StringCopy(gStringVar1, sNeedLate8); return FALSE; }
+        if (!hasLineageOrFallarbor) { StringCopy(gStringVar1, sNeedLate); return FALSE; }
         return TRUE;
     default:
         return TRUE;
@@ -4418,11 +4405,11 @@ u16 CheckStadiumGymReadiness(void)
 
 void BufferStadiumArcBroadcast(void)
 {
-    static const u8 sArc1Msg[] = _("ARC 1 · OPEN QUALIFIER (No.{STR_VAR_2}):\nHunt sparks and clear VERDANTURF!");
-    static const u8 sArc2Msg[] = _("ARC 2 · LINEAGE (No.{STR_VAR_2}):\nHatch an Egg for SLATEPORT's Cup!");
-    static const u8 sArc3Msg[] = _("ARC 3 · GAUNTLET (No.{STR_VAR_2}):\nA dark horse--hit FALLARBOR next!");
-    static const u8 sArc4Msg[] = _("ARC 4 · UNDISPUTED No.1 (No.{STR_VAR_2}):\nBeat WALLACE and the CHAMP CUP!");
-    static const u8 sCrownedMsg[] = _("SEASON FINALE · WORLD CHAMPION No.1!\nEveryone is celebrating your crown!");
+    static const u8 sArc1Msg[] = _("ARC 1 - QUALIFIER (No.{STR_VAR_2}):\nClear VERDANTURF or Port to HOENN!");
+    static const u8 sArc2Msg[] = _("ARC 2 - LINEAGE (No.{STR_VAR_2}):\nEnter ROOKIE CUP in the Drome!");
+    static const u8 sArc3Msg[] = _("ARC 3 - GAUNTLET (No.{STR_VAR_2}):\nClear LINEAGE CUP & FALLARBOR!");
+    static const u8 sArc4Msg[] = _("ARC 4 - FINALE (No.{STR_VAR_2}):\nBeat WALLACE for the No.1 Charter!");
+    static const u8 sCrownedMsg[] = _("SEASON FINALE - No.1 CHAMPION!\nThe Drome celebrates your crown!");
     u8 stage = GetStadiumCircuitStage();
     u8 rank = GetStadiumPlayerRank();
     const u8 *fmt;
@@ -4988,4 +4975,186 @@ void BufferStadiumCircuitTicker(void)
         StringCopy(gStringVar3, sWallacePost);
     else
         StringCopy(gStringVar3, sWallaceChamp);
+}
+
+static const u8 *const sCharterLabels[15] =
+{
+    _("PORT: ROUTE 101"),
+    _("PORT: DAY CARE"),
+    _("PORT: BIRCH LAB"),
+    _("RUSTBORO ARENA"),
+    _("VERDANTURF ARENA"),
+    _("DROME HUB"),
+    _("DEWFORD ARENA"),
+    _("MAUVILLE ARENA"),
+    _("FALLARBOR ARENA"),
+    _("LAVARIDGE ARENA"),
+    _("PETALBURG ARENA"),
+    _("FORTREE ARENA"),
+    _("MOSSDEEP ARENA"),
+    _("SOOTOPOLIS ARENA"),
+    _("EVER GRANDE"),
+};
+
+static bool8 IsStadiumCharterUnlocked(u8 idx)
+{
+    u8 stage = GetStadiumCircuitStage();
+
+    switch (idx)
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        return TRUE;
+    case 6:
+        return FlagGet(FLAG_BADGE01_GET);
+    case 7:
+        return FlagGet(FLAG_BADGE02_GET);
+    case 8:
+    case 9:
+        return stage >= 2;
+    case 10:
+        return FlagGet(FLAG_BADGE04_GET);
+    case 11:
+        return FlagGet(FLAG_BADGE05_GET);
+    case 12:
+        return stage >= 3;
+    case 13:
+        return FlagGet(FLAG_BADGE07_GET);
+    case 14:
+        return FlagGet(FLAG_BADGE08_GET);
+    default:
+        return FALSE;
+    }
+}
+
+static void DrawStadiumCharterPage(u8 windowId, u8 page, u8 cursor)
+{
+    static const u8 sTitle1[] = _("PORT CONSOLE - PAGE 1/2");
+    static const u8 sTitle2[] = _("PORT CONSOLE - PAGE 2/2");
+    static const u8 sHint[] = _("L/R PAGE  A PORT  B EXIT");
+    static const u8 sLocked[] = _("LOCKED");
+    static const u8 sOpen[] = _("OPEN");
+    static const u8 sCursor[] = _(">");
+    u8 baseIdx = page * 8;
+    u8 pageCount = (page == 0) ? 8 : 7;
+    u8 i;
+
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+    AddTextPrinterParameterized(windowId, FONT_NORMAL, (page == 0) ? sTitle1 : sTitle2, 8, 0, TEXT_SKIP_DRAW, NULL);
+    for (i = 0; i < pageCount; i++)
+    {
+        u8 idx = baseIdx + i;
+        u8 y = 16 + i * 12;
+        bool8 open = IsStadiumCharterUnlocked(idx);
+
+        if (i == cursor)
+            AddTextPrinterParameterized(windowId, FONT_SMALL, sCursor, 4, y, TEXT_SKIP_DRAW, NULL);
+        AddTextPrinterParameterized(windowId, FONT_SMALL, sCharterLabels[idx], 14, y, TEXT_SKIP_DRAW, NULL);
+        AddTextPrinterParameterized(windowId, FONT_SMALL, open ? sOpen : sLocked, 160, y, TEXT_SKIP_DRAW, NULL);
+    }
+    AddTextPrinterParameterized(windowId, FONT_SMALL, sHint, 8, 114, TEXT_SKIP_DRAW, NULL);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+}
+
+static void Task_StadiumCharterMenu(u8 taskId)
+{
+    u8 windowId = gTasks[taskId].data[0];
+    u8 page = gTasks[taskId].data[1];
+    u8 cursor = gTasks[taskId].data[2];
+    u8 pageCount = (page == 0) ? 8 : 7;
+
+    if (JOY_NEW(DPAD_UP))
+    {
+        cursor = (cursor == 0) ? (pageCount - 1) : (cursor - 1);
+        gTasks[taskId].data[2] = cursor;
+        PlaySE(SE_SELECT);
+        DrawStadiumCharterPage(windowId, page, cursor);
+    }
+    else if (JOY_NEW(DPAD_DOWN))
+    {
+        cursor = (cursor + 1 >= pageCount) ? 0 : (cursor + 1);
+        gTasks[taskId].data[2] = cursor;
+        PlaySE(SE_SELECT);
+        DrawStadiumCharterPage(windowId, page, cursor);
+    }
+    else if (JOY_NEW(L_BUTTON | R_BUTTON | DPAD_LEFT | DPAD_RIGHT))
+    {
+        page ^= 1;
+        pageCount = (page == 0) ? 8 : 7;
+        if (cursor >= pageCount)
+            cursor = pageCount - 1;
+        gTasks[taskId].data[1] = page;
+        gTasks[taskId].data[2] = cursor;
+        PlaySE(SE_SELECT);
+        DrawStadiumCharterPage(windowId, page, cursor);
+    }
+    else if (JOY_NEW(A_BUTTON))
+    {
+        u8 pick = page * 8 + cursor;
+        if (IsStadiumCharterUnlocked(pick))
+        {
+            PlaySE(SE_SELECT);
+            gSpecialVar_Result = pick;
+            ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+            RemoveWindow(windowId);
+            DestroyTask(taskId);
+            ScriptContext_Enable();
+        }
+        else
+        {
+            PlaySE(SE_BOO);
+        }
+    }
+    else if (JOY_NEW(B_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        gSpecialVar_Result = 255;
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+        DestroyTask(taskId);
+        ScriptContext_Enable();
+    }
+}
+
+void ShowStadiumCharterMenu(void)
+{
+    static const struct WindowTemplate sCharterWin =
+    {
+        .bg = 0,
+        .tilemapLeft = 2,
+        .tilemapTop = 2,
+        .width = 26,
+        .height = 16,
+        .paletteNum = 15,
+        .baseBlock = 0x194,
+    };
+    u8 windowId;
+    u8 taskId;
+
+    windowId = AddWindow(&sCharterWin);
+    if (windowId == WINDOW_NONE)
+    {
+        gSpecialVar_Result = 255;
+        ScriptContext_Enable();
+        return;
+    }
+
+    SetStandardWindowBorderStyle(windowId, FALSE);
+    DrawStadiumCharterPage(windowId, 0, 0);
+    taskId = CreateTask(Task_StadiumCharterMenu, 80);
+    if (taskId == TASK_NONE)
+    {
+        gSpecialVar_Result = 255;
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+        ScriptContext_Enable();
+        return;
+    }
+    gTasks[taskId].data[0] = windowId;
+    gTasks[taskId].data[1] = 0;
+    gTasks[taskId].data[2] = 0;
 }

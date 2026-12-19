@@ -482,6 +482,7 @@ struct BattleStruct
     bool8 stadiumHypeFeverUsed;
     bool8 stadiumRecapShown;
     u16 stadiumHypeBonus;
+    bool8 stadiumArcMutatorUsed;
 };
 
 // The palaceFlags member of struct BattleStruct contains 1 flag per move to indicate which moves the AI should consider,

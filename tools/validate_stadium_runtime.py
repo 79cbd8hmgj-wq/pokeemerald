@@ -122,6 +122,15 @@ int main(void) {
     assert "if (power >= 80 || isSe || isSignature)" in choreography
 
 
+def test_battle_fanfare():
+    scripts = read("data/battle_scripts_1.s")
+    rank_script = scripts.split("BattleScript_StadiumRankUp::", 1)[1].split("return", 1)[0]
+    assert not re.search(r"^\s*waitfanfare\s*$", rank_script, re.M)
+    song = re.search(r"^\s*fanfare (MUS_\w+)", rank_script, re.M)[1]
+    duration = int(re.search(r"\{\s*" + song + r",\s*(\d+)\s*\}", read("src/sound.c"))[1])
+    assert int(re.search(r"^\s*waitmessage (\d+)", rank_script, re.M)[1]) >= duration
+
+
 def test_windows():
     source = read("src/field_specials.c")
     for name in ("Bracket", "Draft"):
@@ -141,4 +150,5 @@ if __name__ == "__main__":
     test_party_restore()
     test_hit_dispatch()
     test_windows()
-    print("Stadium host regressions passed: party restoration, hit dispatch, field UI bounds and wait-state guards.")
+    test_battle_fanfare()
+    print("Stadium host regressions passed: party restoration, hit dispatch, field UI bounds, wait-state guards and fanfare.")

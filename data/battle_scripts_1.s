@@ -3238,10 +3238,10 @@ BattleScript_StadiumFieldEffect::
 	return
 
 BattleScript_StadiumRankUp::
-	fanfare MUS_CONTEST_WINNER
+	@ Level-up is a registered 80-frame fanfare. waitfanfare is field-only.
+	fanfare MUS_LEVEL_UP
 	printstring STRINGID_STADIUM_RANK_UP
-	waitfanfare
-	waitmessage STADIUM_REACTION_HOLD_FRAMES
+	waitmessage 80
 	return
 
 BattleScript_Pausex20::

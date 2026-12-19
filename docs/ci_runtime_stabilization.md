@@ -18,6 +18,10 @@ Corrections:
   original party slots; apply the promised gym/rival heal to reserves too.
   Prevent camera cleanup from overriding an unrelated HBlank callback,
   terminate residual camera/confetti effects, and guard confetti allocation.
+- First PR CI passed C compilation but stopped at battle_scripts_1.s:3243.
+  Replace the field-only waitfanfare with a valid battle waitmessage and
+  use a registered 80-frame fanfare (MUS_LEVEL_UP); the original contest
+  song was not in the fanfare table and silently fell back to this song.
 - Add targeted host verification to the build workflow.
 
 No persistent save types, indexes, flags or battle balance data changed.

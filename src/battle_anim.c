@@ -780,6 +780,8 @@ void ResetStadiumCameraFX(void)
         gBattleStruct->stadiumRecapShown = FALSE;
         gBattleStruct->stadiumHypeBonus = 0;
         gBattleStruct->stadiumArcMutatorUsed = FALSE;
+        gBattleStruct->stadiumPerimSpark = FALSE;
+        gBattleStruct->stadiumScoutBounty = 0;
     }
 }
 

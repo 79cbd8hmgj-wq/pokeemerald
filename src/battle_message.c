@@ -130,6 +130,8 @@ static const u8 sText_FieldDromeClimateSun[] = _("MUTATOR: CLIMATE STAGE!\nHarsh
 static const u8 sText_FieldDromeClimateRain[] = _("MUTATOR: CLIMATE STAGE!\nHeavy rain floods the Drome!");
 static const u8 sText_FieldDromeClimateSand[] = _("MUTATOR: CLIMATE STAGE!\nSandstorm sweeps the Drome!");
 static const u8 sText_FieldDromeOverdrive[] = _("MUTATOR: CHAMPION OVERDRIVE!\nWeather active · 2x Fever bonus!");
+static const u8 sText_FieldPerimSpark[] = _("PERIM SPARK!\nHigh-grade wild signal!");
+static const u8 sText_ScoutBounty[] = _("SCOUT BONUS! Broadcast paid {B_BUFF2}!\p");
 static const u8 sText_StadiumLeadBond[] = _("{B_SCR_ACTIVE_NAME_WITH_PREFIX} steps up\nwith fierce determination!\p");
 static const u8 sText_StadiumSquadBannerRanked[] = _("LIVE: No.{B_BUFF1} vs No.{B_BUFF2} ({B_BUFF3})\nOfficial Match - No Bag Items!\p");
 static const u8 sText_StadiumRankUp[] = _("RANK UP! You climbed from\nNo.{B_BUFF1} to No.{B_BUFF2}!\p");
@@ -2499,6 +2501,12 @@ void BufferStringBattle(u16 stringID)
         }
         GetMonData(&gEnemyParty[0], MON_DATA_NICKNAME, gBattleTextBuff1);
         StringGet_Nickname(gBattleTextBuff1);
+        if (gBattleStruct->stadiumHeroicCatch == 5)
+        {
+            ConvertIntToDecimalStringN(gBattleTextBuff2, gBattleStruct->stadiumScoutBounty, STR_CONV_MODE_LEFT_ALIGN, 4);
+            stringPtr = sText_ScoutBounty;
+            break;
+        }
         if (gBattleStruct->stadiumHeroicCatch == 2)
             stringPtr = sText_HeroicCatchVariant;
         else if (gBattleStruct->stadiumHeroicCatch == 1)
@@ -2669,6 +2677,9 @@ void BufferStringBattle(u16 stringID)
             break;
         case STADIUM_FIELD_DROME_OVERDRIVE:
             stringPtr = sText_FieldDromeOverdrive;
+            break;
+        case STADIUM_FIELD_PERIM_SPARK:
+            stringPtr = sText_FieldPerimSpark;
             break;
         case STADIUM_FIELD_BIOME_MIST:
         default:

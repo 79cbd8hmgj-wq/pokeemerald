@@ -338,13 +338,36 @@ SlateportCity_BattleTentLobby_EventScript_Man::
 	end
 
 SlateportCity_BattleTentLobby_EventScript_Sparring::
-	special HealPlayerParty
-	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentLobby_Text_CupRoundWin
-	special HealPlayerParty
-	msgbox SlateportCity_BattleTentLobby_Text_CupChampion, MSGBOX_DEFAULT
-	giveitem ITEM_HEART_SCALE, 1
+	msgbox SlateportCity_BattleTentLobby_Text_AskExhibitionBlitz, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_StartBlitzSpar
+	msgbox SlateportCity_BattleTentLobby_Text_AskExhibitionDoubles, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, SlateportCity_BattleTentLobby_EventScript_StartDoublesSpar
 	release
 	end
+
+SlateportCity_BattleTentLobby_EventScript_StartBlitzSpar::
+	setvar VAR_STADIUM_TOURNAMENT_BRACKET, 5
+	warp MAP_SLATEPORT_CITY_BATTLE_TENT_BATTLE_ROOM, 4, 8
+	waitstate
+	release
+	end
+
+SlateportCity_BattleTentLobby_EventScript_StartDoublesSpar::
+	special HasEnoughMonsForDoubleBattle
+	goto_if_ne VAR_RESULT, PLAYER_HAS_TWO_USABLE_MONS, SlateportCity_BattleTentLobby_EventScript_NeedTwoMons
+	setvar VAR_STADIUM_TOURNAMENT_BRACKET, 6
+	warp MAP_SLATEPORT_CITY_BATTLE_TENT_BATTLE_ROOM, 4, 8
+	waitstate
+	release
+	end
+
+SlateportCity_BattleTentLobby_Text_AskExhibitionBlitz:
+	.string "Exhibition: 1v1 Blitz Spar?\n"
+	.string "(Scaled · Bag OK · HEART SCALE)$"
+
+SlateportCity_BattleTentLobby_Text_AskExhibitionDoubles:
+	.string "Exhibition: 2v2 Doubles Spar?\n"
+	.string "(Scaled · Bag OK · HEART SCALE)$"
 
 SlateportCity_BattleTentLobby_EventScript_MidtierCup::
 	specialvar VAR_RESULT, CheckStadiumCircuitGate

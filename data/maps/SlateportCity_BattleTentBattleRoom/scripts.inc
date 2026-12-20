@@ -113,6 +113,8 @@ SlateportCity_BattleTentBattleRoom_EventScript_StagedTournament::
 	case 2, SlateportCity_BattleTentBattleRoom_EventScript_BracketMidtier
 	case 3, SlateportCity_BattleTentBattleRoom_EventScript_BracketLineage
 	case 4, SlateportCity_BattleTentBattleRoom_EventScript_BracketChampion
+	case 5, SlateportCity_BattleTentBattleRoom_EventScript_ExhibitionBlitz
+	case 6, SlateportCity_BattleTentBattleRoom_EventScript_ExhibitionDoubles
 	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 
 SlateportCity_BattleTentBattleRoom_EventScript_BracketRookie::
@@ -243,3 +245,27 @@ SlateportCity_BattleTentBattleRoom_Text_RuleLineage:
 SlateportCity_BattleTentBattleRoom_Text_RuleChampion:
 	.string "RULE: OVERDRIVE! No Bag items.\n"
 	.string "Weather active · 2x Fever bonus!$"
+
+SlateportCity_BattleTentBattleRoom_EventScript_ExhibitionBlitz::
+	msgbox SlateportCity_BattleTentBattleRoom_Text_ExhibitionBlitz, MSGBOX_DEFAULT
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	giveitem ITEM_HEART_SCALE, 1
+	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
+
+SlateportCity_BattleTentBattleRoom_EventScript_ExhibitionDoubles::
+	msgbox SlateportCity_BattleTentBattleRoom_Text_ExhibitionDoubles, MSGBOX_DEFAULT
+	special HealPlayerParty
+	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentBattleRoom_Text_RoundWin
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
+	giveitem ITEM_HEART_SCALE, 1
+	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
+
+SlateportCity_BattleTentBattleRoom_Text_ExhibitionBlitz:
+	.string "EXHIBITION: 1v1 BLITZ SPAR!\n"
+	.string "Scaled foe · Bag items allowed!$"
+
+SlateportCity_BattleTentBattleRoom_Text_ExhibitionDoubles:
+	.string "EXHIBITION: 2v2 DOUBLES SPAR!\n"
+	.string "Scaled foe · Bag items allowed!$"

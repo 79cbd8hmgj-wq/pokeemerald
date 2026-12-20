@@ -1110,9 +1110,12 @@ bool8 IsStadiumBossBattle(void)
 
 bool8 IsOfficialDromeTournamentBattle(void)
 {
+    u16 bracket;
+
     if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
         return FALSE;
-    return (VarGet(VAR_STADIUM_TOURNAMENT_BRACKET) != 0);
+    bracket = VarGet(VAR_STADIUM_TOURNAMENT_BRACKET);
+    return (bracket >= 1 && bracket <= 4);
 }
 
 struct StadiumLevelCapEntry

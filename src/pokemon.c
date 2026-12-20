@@ -6637,9 +6637,12 @@ u16 GetBattleBGM(void)
             case TRAINER_STADIUM_VERDANTURF_2:
                 return MUS_VS_GYM_LEADER;
             case TRAINER_STADIUM_SPARRING:
+                return MUS_B_DOME;
             case TRAINER_STADIUM_ROOKIE_1:
             case TRAINER_STADIUM_ROOKIE_2:
-                return MUS_VS_RIVAL;
+                return MUS_B_FACTORY;
+            case TRAINER_STADIUM_MIDTIER:
+                return MUS_B_PALACE;
             case TRAINER_STADIUM_LINEAGE_1:
             case TRAINER_STADIUM_LINEAGE_2:
             case TRAINER_STADIUM_FALLARBOR_1:

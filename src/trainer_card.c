@@ -1149,40 +1149,6 @@ static void PrintTimeOnCard(void)
     AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, x, y, sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
 }
 
-static const u8 *GetStadiumNextBossName(void)
-{
-    static const u8 sBossRoxanne[] = _("ROXANNE");
-    static const u8 sBossBrawly[] = _("BRAWLY");
-    static const u8 sBossWattson[] = _("WATTSON");
-    static const u8 sBossFlannery[] = _("FLANNERY");
-    static const u8 sBossNorman[] = _("NORMAN");
-    static const u8 sBossWinona[] = _("WINONA");
-    static const u8 sBossTateLiza[] = _("TATE & LIZA");
-    static const u8 sBossJuan[] = _("JUAN");
-    static const u8 sBossE4Wallace[] = _("E4 / WALLACE");
-    static const u8 sBossClear[] = _("CLEAR");
-
-    if (FlagGet(FLAG_SYS_GAME_CLEAR))
-        return sBossClear;
-    if (FlagGet(FLAG_BADGE08_GET))
-        return sBossE4Wallace;
-    if (FlagGet(FLAG_BADGE07_GET))
-        return sBossJuan;
-    if (FlagGet(FLAG_BADGE06_GET))
-        return sBossTateLiza;
-    if (FlagGet(FLAG_BADGE05_GET))
-        return sBossWinona;
-    if (FlagGet(FLAG_BADGE04_GET))
-        return sBossNorman;
-    if (FlagGet(FLAG_BADGE03_GET))
-        return sBossFlannery;
-    if (FlagGet(FLAG_BADGE02_GET))
-        return sBossWattson;
-    if (FlagGet(FLAG_BADGE01_GET))
-        return sBossBrawly;
-    return sBossRoxanne;
-}
-
 static void PrintProfilePhraseOnCard(void)
 {
     static const u8 yOffsetsLine1[] = {113, 104};
@@ -1198,13 +1164,20 @@ static void PrintProfilePhraseOnCard(void)
     else
     {
         static const u8 sCapClearFmt[] = _("CAP: MAX · {STR_VAR_2}");
-        static const u8 sCapLvlFmt[] = _("CAP: Lv.{STR_VAR_1} · {STR_VAR_2}");
+        static const u8 sCapLvlFmt[] = _("CAP: Lv.{STR_VAR_1} · {STR_VAR_2} (No.{STR_VAR_3})");
         static const u8 sRankFmt[] = _("RANK No.{STR_VAR_1} · {STR_VAR_2}");
         static const u8 sChampShort[] = _("CHAMP");
         u8 rank = GetStadiumPlayerRank();
         u8 tier = GetStadiumPlayerRankTier();
+        u8 targetRank = 1;
+        const u8 *targetName = GetStadiumNextRankedTarget(&targetRank);
 
-        StringCopy(gStringVar2, GetStadiumNextBossName());
+        ConvertIntToDecimalStringN(gStringVar1, rank, STR_CONV_MODE_LEFT_ALIGN, 3);
+        StringCopy(gStringVar2, (tier == STADIUM_RANK_TIER_CHAMPION) ? sChampShort : GetStadiumRankTierName(tier));
+        StringExpandPlaceholders(gStringVar4, sRankFmt);
+        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 16, 22, sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
+
+        StringCopy(gStringVar2, targetName);
         if (FlagGet(FLAG_SYS_GAME_CLEAR))
         {
             StringExpandPlaceholders(gStringVar4, sCapClearFmt);
@@ -1212,14 +1185,10 @@ static void PrintProfilePhraseOnCard(void)
         else
         {
             ConvertIntToDecimalStringN(gStringVar1, GetStadiumLevelCap(), STR_CONV_MODE_LEFT_ALIGN, 2);
+            ConvertIntToDecimalStringN(gStringVar3, targetRank, STR_CONV_MODE_LEFT_ALIGN, 2);
             StringExpandPlaceholders(gStringVar4, sCapLvlFmt);
         }
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 8, yOffsetsLine1[sData->isHoenn], sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
-
-        ConvertIntToDecimalStringN(gStringVar1, rank, STR_CONV_MODE_LEFT_ALIGN, 3);
-        StringCopy(gStringVar2, (tier == STADIUM_RANK_TIER_CHAMPION) ? sChampShort : GetStadiumRankTierName(tier));
-        StringExpandPlaceholders(gStringVar4, sRankFmt);
-        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 8, yOffsetsLine2[sData->isHoenn], sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
+        AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 8, 131, sTrainerCardTextColors, TEXT_SKIP_DRAW, gStringVar4);
     }
 }
 

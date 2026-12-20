@@ -1066,11 +1066,17 @@ static void ApplyStadiumBroadcastUIPalette(void)
     p5Unfad[2] = RGB(16, 11, 2);    /* dark gold shadow */
     p5Unfad[3] = RGB(6, 24, 31);    /* electric cyan accent */
     p5Unfad[4] = RGB(4, 12, 18);    /* deep cyan shadow */
-    p5Unfad[11] = RGB(10, 14, 22);  /* cool slate text drop-shadow */
-    p5Unfad[12] = RGB(31, 31, 31);  /* crisp white text/cursor */
+    p5Unfad[5] = RGB(3, 6, 12);     /* slate-navy fill */
+    p5Unfad[6] = RGB(3, 6, 12);     /* slate-navy fill */
+    p5Unfad[7] = RGB(3, 6, 12);     /* slate-navy fill */
+    p5Unfad[8] = RGB(3, 6, 12);     /* slate-navy fill */
+    p5Unfad[9] = RGB(3, 6, 12);     /* slate-navy fill */
+    p5Unfad[10] = RGB(3, 6, 12);    /* slate-navy fill */
+    p5Unfad[11] = RGB(10, 14, 22);  /* cool slate PP drop-shadow */
+    p5Unfad[12] = RGB(31, 31, 31);  /* crisp white text/PP/cursor */
     p5Unfad[13] = RGB(31, 31, 31);  /* crisp white text */
     p5Unfad[14] = RGB(3, 6, 12);    /* dark slate-navy interior fill */
-    p5Unfad[15] = RGB(4, 9, 18);    /* subtle dark-navy bevel (no grey) */
+    p5Unfad[15] = RGB(10, 14, 22);  /* cool slate text drop-shadow */
     CpuCopy16(p5Unfad, p5Fad, PLTT_SIZE_4BPP);
 }
 

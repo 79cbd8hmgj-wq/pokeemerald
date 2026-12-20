@@ -651,3 +651,17 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
     - **Juan (`BADGE08`):** `12000` + `ITEM_MYSTIC_WATER` + `2x ITEM_RARE_CANDY`
     - **All 8 Sweep Bonus:** `20000` + `ITEM_PP_MAX` (`MUS_CONTEST_WINNER`)
 - **Stage 3 Mart Cleanup:** Removed duplicate vanilla `ITEM_RARE_CANDY` from `StadiumPrizeShop_Stage3` so players use Fast Prep's discounted `2000`/`9000` packs.
+
+## PR #49 — Manic EMU UI & Text Polish (`codex/ui-polish-card-draft-battlemenu`)
+- **Battle Action/Move Menu & PP Dark Palette (`src/battle_bg.c`, `src/battle_message.c`):**
+  - `BG_PLTT_ID(5)` (`gBattleWindowTextPalette` / `text.pal`, `.paletteNum = 5`): filled previously ungraded slots `5–10` with `RGB(3, 6, 12)`, kept slot `14` fill at `RGB(3, 6, 12)`, slots `12–13` text/cursor at `RGB(31, 31, 31)`, and raised slot `15` shadow from `RGB(4, 9, 18)` to `RGB(10, 14, 22)`.
+  - Fixed `SetPpNumbersPaletteInMoveSelection()` (`src/battle_message.c`), which was overwriting `BG_PLTT_ID(5) + 12` (text) and `+ 11` (shadow) with vanilla `gPPTextPalette` (dark grey text / white shadow at full PP). Added dark-mode Stadium PP colors (`white` / `gold` / `amber` / `red`).
+- **Draft Desk Vertical Row Slicing (`src/field_specials.c`):**
+  - Kept `sWindowTemplate_StadiumDraft` at `28x14` (`112px`, `baseBlock = 8`, `400/404` tiles inside `0x194` VRAM budget).
+  - Switched all `DrawStadiumDraftBoard` text prints to `AddTextPrinterParameterized3(..., sDraftTextColors, ...)` with `TEXT_COLOR_TRANSPARENT` (`0`) background so rows never erase neighboring lines.
+  - Updated `y` table: header `1`, tier0 `15`, row0 `26`, tier1 `38`, row1 `49`, tier2 `61`, row2 `72`, info `87`, hint `100` (all fit in `0..111px`, zero overlap).
+- **Trainer Card Overlap & Stale Target (`src/trainer_card.c`):**
+  - Replaced stale `GetStadiumNextBossName()` (`ROXANNE`) with decoupled `GetStadiumNextRankedTarget(&targetRank)` (`VERDANTURF (No.75)` etc.) and removed the unused helper.
+  - Moved `RANK No.X · TIER` to `y = 22` (`FONT_SMALL`, clear between `IDNo.` and `NAME`) and `CAP: Lv.X · TARGET (No.Y)` to `y = 131` (`FONT_SMALL`, cleanly below badge tiles at `winY = 112..127`).
+- **Literal `"Player defeated"` Fix (`src/battle_message.c`):**
+  - Updated `sText_PlayerDefeatedLinkTrainerTrainer1` from `"Player defeated"` to `"{B_PLAYER_NAME} defeated"`.

@@ -675,3 +675,20 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   - `src/overworld.c`: Changed `gFieldCallback = ExecuteTruckSequence;` to `gFieldCallback = FieldCB_WarpExitFadeFromBlack;` (starts `MUS_B_DOME_LOBBY` immediately via `Overworld_PlaySpecialMapMusic()`, fades in cleanly from black, zero truck SFX or metatile overwrites).
   - `data/maps/SlateportCity_BattleTentLobby/scripts.inc`: Added `turnobject LOCALID_PLAYER, DIR_NORTH` at the start of `HubOpeningCutscene` so the player always faces up toward the Host/counters on arrival.
   - Confirmed Draft Desk `TEXT_COLOR_TRANSPARENT` + non-overlapping `y` spacing (`1, 15, 26, 38, 49, 61, 72, 87, 100`) is already merged on `master` from PR #49 (`e70e1fc32`).
+
+## PR #51 — Battle Atmosphere, Perim Hunts & Exhibition Sparring (`codex/battle-atmosphere-perim-hunts`)
+- **Spotlight-Graded Battle Backgrounds (`src/battle_bg.c`):**
+  - Grades `BG_PLTT_ID(2)` (`48` colors = slots `2, 3, 4` — never touching menu palettes `0, 1, 5` or `OBJ_PLTT_ID` sprites) when no boss/biome tint matched:
+    - **Regular trainer / Drome battles:** `RGB(6, 10, 20), coeff = 4` (cool slate-indigo broadcast spotlight).
+    - **Wild Perim hunts:** `RGB(8, 12, 18), coeff = 3` (richer dusk expedition contrast).
+  - Re-invoked `ApplyStadiumArenaPaletteTint()` in `LoadChosenBattleElement` (`case 6`) so grading persists after Bag/Party/Summary reloads.
+- **Arena BGM, Crowd Audio & Anti-Grind XP (`src/pokemon.c`, `src/battle_script_commands.c`):**
+  - Upgraded `GetBattleBGM()`: `TRAINER_STADIUM_SPARRING` → `MUS_B_DOME`, `ROOKIE_1/2` → `MUS_B_FACTORY`, `MIDTIER` → `MUS_B_PALACE`, `LAB_AIDE` stays `MUS_B_ARENA`.
+  - Non-blocking `PlaySE(SE_APPLAUSE)` on player Critical Hits, Super-Effective hits, and Opponent KOs across all trainer fights (zero extra textboxes).
+  - `Cmd_getexp`: **`1.35x`** XP for trainer/scrimmage battles, **`1.75x`** XP for wild Perim Spark battles (`u32` math clamped to `<= 0xFFFF`).
+- **Perim Spark Wild Hunts & Scout Capture Bounties (`include/battle.h`, `src/battle_main.c`, `src/battle_anim.c`, `src/battle_message.c`, `src/battle_script_commands.c`):**
+  - Added temporary RAM-only fields `stadiumPerimSpark` (`bool8`) and `stadiumScoutBounty` (`u16`) to `BattleStruct` (cleared in `ResetStadiumCameraFX()`, zero SaveBlock changes).
+  - **Perim Spark (~20% of wild spawns or lineage spark):** Raises 2 distinct IVs to `>= 20`, recalculates stats, plays `SE_PIN` (or `SE_SHINY` for lineage sparks), and prints `"PERIM SPARK! High-grade wild signal!"` once on intro.
+  - **Scout Capture Bounty:** Checked **before** `GiveMonToPlayer()` registers the Pokédex entry: pays **`200 + (level * 20)`** (**`2x`** if new species, capped at **`5000`**), plays `SE_APPLAUSE`, and prints `"SCOUT BONUS! Broadcast paid {B_BUFF2}!"`.
+- **Exhibition Sparring (`src/battle_util.c`, `src/battle_main.c`, `SlateportCity_BattleTentLobby/scripts.inc`, `SlateportCity_BattleTentBattleRoom/scripts.inc`):**
+  - Scoped `IsOfficialDromeTournamentBattle()` strictly to brackets `1..4` so **Exhibition `1v1 Blitz` (`5`) / `2v2 Doubles Spar` (`6`)** allow Bag items, scale dynamically to `playerMaxLv` (floor Lv. 8, cap Lv. 100), guard Doubles with `HasEnoughMonsForDoubleBattle`, and run lose-safely on the BattleRoom stage returning healed to `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6`.

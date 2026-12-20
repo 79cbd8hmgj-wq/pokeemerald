@@ -2236,6 +2236,12 @@ static void Cmd_datahpupdate(void)
             hypeEvent = AddStadiumHype(hypeAdd, gBattlerAttacker);
             if (hypeEvent != 0xFF && TryQueueStadiumAnnouncer(hypeEvent))
                 return;
+            if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+                PlaySE(SE_APPLAUSE);
+        }
+        else if (opponentDamaged && gBattleMons[gActiveBattler].hp == 0 && (gBattleTypeFlags & BATTLE_TYPE_TRAINER))
+        {
+            PlaySE(SE_APPLAUSE);
         }
     }
 
@@ -3779,6 +3785,18 @@ static void Cmd_getexp(void)
             }
 
             calculatedExp = gSpeciesInfo[gBattleMons[gBattlerFainted].species].expYield * gBattleMons[gBattlerFainted].level / 7;
+            {
+                u32 scaledExp = calculatedExp;
+
+                if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+                    scaledExp = (scaledExp * 135) / 100;
+                else if (gBattleStruct != NULL && gBattleStruct->stadiumPerimSpark)
+                    scaledExp = (scaledExp * 175) / 100;
+
+                if (scaledExp > 0xFFFF)
+                    scaledExp = 0xFFFF;
+                calculatedExp = (u16)scaledExp;
+            }
             expShareEnabled = IsPartyWideExpShareEnabled();
 
             *exp = SAFE_DIV(calculatedExp, viaSentIn);
@@ -10909,6 +10927,13 @@ static void Cmd_givecaughtmon(void)
 {
     struct Pokemon *caughtMon = &gEnemyParty[gBattlerPartyIndexes[BATTLE_OPPOSITE(gBattlerAttacker)]];
     u16 caughtSpecies = GetMonData(caughtMon, MON_DATA_SPECIES, NULL);
+    bool8 isNewSpecies = !GetSetPokedexFlag(SpeciesToNationalPokedexNum(caughtSpecies), FLAG_GET_CAUGHT);
+    u32 scoutBounty = 200 + ((u32)GetMonData(caughtMon, MON_DATA_LEVEL, NULL) * 20);
+
+    if (isNewSpecies)
+        scoutBounty *= 2;
+    if (scoutBounty > 5000)
+        scoutBounty = 5000;
 
     if (GiveMonToPlayer(caughtMon) != MON_GIVEN_TO_PARTY)
     {
@@ -10939,6 +10964,11 @@ static void Cmd_givecaughtmon(void)
     if (StadiumPresentationEnabled() && !(gBattleTypeFlags & BATTLE_TYPE_WALLY_TUTORIAL))
     {
         u8 catchType = 0;
+
+        gBattleStruct->stadiumScoutBounty = (u16)scoutBounty;
+        AddMoney(&gSaveBlock1Ptr->money, scoutBounty);
+        PlaySE(SE_APPLAUSE);
+
         if (IsLineageVariantSpecies(caughtSpecies))
             catchType = 2;
         else if (GetMonLineageType(caughtMon) != TYPE_NONE)
@@ -10951,9 +10981,9 @@ static void Cmd_givecaughtmon(void)
             StartStadiumSpriteZoom(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT), 110, 12);
             PlaySE(SE_SHINY);
         }
-        else if (catchType == 0 && GetNationalPokedexCount(FLAG_GET_CAUGHT) < 35)
+        else if (catchType == 0)
         {
-            catchType = 4;
+            catchType = 5;
         }
 
         if (catchType != 0)

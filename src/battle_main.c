@@ -2011,10 +2011,13 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
             monsCount = gTrainers[trainerNum].partySize;
         }
 
-        if (IsOfficialDromeTournamentBattle())
+        if (IsOfficialDromeTournamentBattle()
+         || VarGet(VAR_STADIUM_TOURNAMENT_BRACKET) == 5
+         || VarGet(VAR_STADIUM_TOURNAMENT_BRACKET) == 6)
         {
             u8 playerMaxLv = 0;
             u8 oppMaxLv = 0;
+            u16 bracketVal = VarGet(VAR_STADIUM_TOURNAMENT_BRACKET);
 
             for (i = 0; i < PARTY_SIZE; i++)
             {
@@ -2026,6 +2029,8 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
                         playerMaxLv = lv;
                 }
             }
+            if ((bracketVal == 5 || bracketVal == 6) && playerMaxLv < 8)
+                playerMaxLv = 8;
             if (playerMaxLv > MAX_LEVEL)
                 playerMaxLv = MAX_LEVEL;
 
@@ -2150,7 +2155,8 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
         }
 
         gBattleTypeFlags |= gTrainers[trainerNum].doubleBattle;
-        if (IsOfficialDromeTournamentBattle() && VarGet(VAR_STADIUM_TOURNAMENT_BRACKET) == 2)
+        if (VarGet(VAR_STADIUM_TOURNAMENT_BRACKET) == 2
+         || VarGet(VAR_STADIUM_TOURNAMENT_BRACKET) == 6)
             gBattleTypeFlags |= BATTLE_TYPE_DOUBLE;
     }
 
@@ -3786,6 +3792,24 @@ static void BattleIntroPrintWildMonAttacked(void)
                 ApplyStadiumArenaFieldEffect(fieldEffect);
             }
 
+            if (!gBattleStruct->stadiumSquadBannerShown && !(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
+            {
+                gBattleStruct->stadiumSquadBannerShown = TRUE;
+                if (sparkType != TYPE_NONE || IsLineageVariantSpecies(species) || (Random() % 5 == 0))
+                {
+                    u8 s1 = Random() % 6;
+                    u8 s2 = (s1 + 1 + (Random() % 5)) % 6;
+                    u8 ivMin = 20;
+
+                    gBattleStruct->stadiumPerimSpark = TRUE;
+                    if (GetMonData(&gEnemyParty[0], MON_DATA_HP_IV + s1) < ivMin)
+                        SetMonData(&gEnemyParty[0], MON_DATA_HP_IV + s1, &ivMin);
+                    if (GetMonData(&gEnemyParty[0], MON_DATA_HP_IV + s2) < ivMin)
+                        SetMonData(&gEnemyParty[0], MON_DATA_HP_IV + s2, &ivMin);
+                    CalculateMonStats(&gEnemyParty[0]);
+                }
+            }
+
             if (IsLineageVariantSpecies(species))
             {
                 gBattleStruct->stadiumArenaMoodFrames = 32;
@@ -3801,6 +3825,14 @@ static void BattleIntroPrintWildMonAttacked(void)
                     PlaySE(SE_SHINY);
                     StartStadiumSpriteZoom(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT), 114, 16);
                     StartStadiumElementalFlash(sparkType, 12, 6);
+                }
+                else if (gBattleStruct->stadiumPerimSpark)
+                {
+                    PlaySE(SE_PIN);
+                    gBattleStruct->stadiumAnnouncerId = STADIUM_FIELD_PERIM_SPARK;
+                    PrepareStringBattle(STRINGID_STADIUM_FIELD_EFFECT, GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT));
+                    gBattleMainFunc = BattleIntroPrintPlayerSendsOut;
+                    return;
                 }
 
                 switch (mapId)

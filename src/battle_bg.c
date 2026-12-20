@@ -1006,6 +1006,20 @@ static void ApplyStadiumArenaPaletteTint(void)
         }
     }
 
+    if (coeff == 0)
+    {
+        if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+        {
+            tintColor = RGB(6, 10, 20);
+            coeff = 4;
+        }
+        else
+        {
+            tintColor = RGB(8, 12, 18);
+            coeff = 3;
+        }
+    }
+
     if (coeff != 0)
     {
         BlendPalette(BG_PLTT_ID(2), 48, coeff, tintColor);
@@ -1634,6 +1648,7 @@ bool8 LoadChosenBattleElement(u8 caseId)
         break;
     case 6:
         LoadBattleMenuWindowGfx();
+        ApplyStadiumArenaPaletteTint();
         break;
     default:
         ret = TRUE;

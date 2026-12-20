@@ -665,3 +665,13 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   - Moved `RANK No.X · TIER` to `y = 22` (`FONT_SMALL`, clear between `IDNo.` and `NAME`) and `CAP: Lv.X · TARGET (No.Y)` to `y = 131` (`FONT_SMALL`, cleanly below badge tiles at `winY = 112..127`).
 - **Literal `"Player defeated"` Fix (`src/battle_message.c`):**
   - Updated `sText_PlayerDefeatedLinkTrainerTrainer1` from `"Player defeated"` to `"{B_PLAYER_NAME} defeated"`.
+
+## PR #50 — Drome Opening Pacing, Truck Removal & Lobby BGM (`codex/drome-opening-pacing-bgm`)
+- **Root Cause (`src/overworld.c:1542`):** `CB2_NewGame()` called `StopMapMusic()` and still assigned `gFieldCallback = ExecuteTruckSequence;` (`src/field_special_scene.c:260`), even though `WarpToTruck()` (`src/new_game.c:131`) already spawns directly into `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY (6, 8)`. That single leftover callback caused:
+  1. The ~15s black-screen / frozen stall + moving-truck engine/stop/door SFX inside the Drome Lobby.
+  2. Silent Drome Lobby BGM during `HOST:` and the Draft Desk (since `ExecuteTruckSequence()` never calls `Overworld_PlaySpecialMapMusic()`).
+  3. Stray truck-door metatiles (`METATILE_InsideOfTruck_DoorClosedFloor_Top/Mid/Bottom`) stamped onto `(4, 1)`, `(4, 2)`, `(4, 3)` on the upper counter.
+- **Fix:**
+  - `src/overworld.c`: Changed `gFieldCallback = ExecuteTruckSequence;` to `gFieldCallback = FieldCB_WarpExitFadeFromBlack;` (starts `MUS_B_DOME_LOBBY` immediately via `Overworld_PlaySpecialMapMusic()`, fades in cleanly from black, zero truck SFX or metatile overwrites).
+  - `data/maps/SlateportCity_BattleTentLobby/scripts.inc`: Added `turnobject LOCALID_PLAYER, DIR_NORTH` at the start of `HubOpeningCutscene` so the player always faces up toward the Host/counters on arrival.
+  - Confirmed Draft Desk `TEXT_COLOR_TRANSPARENT` + non-overlapping `y` spacing (`1, 15, 26, 38, 49, 61, 72, 87, 100`) is already merged on `master` from PR #49 (`e70e1fc32`).

@@ -27,6 +27,7 @@ SlateportCity_BattleTentLobby_EventScript_GetChallengeStatus::
 
 SlateportCity_BattleTentLobby_EventScript_HubOpeningCutscene::
 	lockall
+	turnobject LOCALID_PLAYER, DIR_NORTH
 	setflag FLAG_STADIUM_HUB_OPENING_DONE
 	msgbox SlateportCity_BattleTentLobby_Text_WildCardWelcome, MSGBOX_DEFAULT
 	goto_if_unset FLAG_SYS_POKEMON_GET, SlateportCity_BattleTentLobby_EventScript_HubDraftFlow

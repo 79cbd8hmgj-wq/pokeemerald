@@ -4760,18 +4760,19 @@ static void UpgradeStadiumDraftStarterLoadout(u16 species)
 
 static void DrawStadiumDraftBoard(u8 windowId, u8 page, u8 cursor)
 {
+    static const u8 sDraftTextColors[3] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
     static const u8 sColX[3] = {8, 60, 112};
-    static const u8 sRowY[3] = {26, 47, 68};
+    static const u8 sRowY[3] = {26, 49, 72};
     u8 row;
     u8 col;
     u8 baseIdx = page * STADIUM_DRAFT_PER_PAGE;
     u8 globalIdx = baseIdx + cursor;
 
     FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
-    AddTextPrinterParameterized(windowId, FONT_NORMAL, sDraftHeaders[page], 10, 5, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 0], 6, 16, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 1], 6, 37, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftTiers[page * 3 + 2], 6, 58, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized3(windowId, FONT_NORMAL, 10, 1, sDraftTextColors, TEXT_SKIP_DRAW, sDraftHeaders[page]);
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, 6, 15, sDraftTextColors, TEXT_SKIP_DRAW, sDraftTiers[page * 3 + 0]);
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, 6, 38, sDraftTextColors, TEXT_SKIP_DRAW, sDraftTiers[page * 3 + 1]);
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, 6, 61, sDraftTextColors, TEXT_SKIP_DRAW, sDraftTiers[page * 3 + 2]);
 
     for (row = 0; row < 3; row++)
     {
@@ -4781,13 +4782,13 @@ static void DrawStadiumDraftBoard(u8 windowId, u8 page, u8 cursor)
             u16 species = GetStadiumDraftSpecies(baseIdx + localIdx);
 
             if (localIdx == cursor)
-                AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftCursor, sColX[col] - 7, sRowY[row], TEXT_SKIP_DRAW, NULL);
-            AddTextPrinterParameterized(windowId, FONT_SMALL, gSpeciesNames[species], sColX[col], sRowY[row], TEXT_SKIP_DRAW, NULL);
+                AddTextPrinterParameterized3(windowId, FONT_SMALL, sColX[col] - 7, sRowY[row], sDraftTextColors, TEXT_SKIP_DRAW, sDraftCursor);
+            AddTextPrinterParameterized3(windowId, FONT_SMALL, sColX[col], sRowY[row], sDraftTextColors, TEXT_SKIP_DRAW, gSpeciesNames[species]);
         }
     }
 
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftInfoText[globalIdx], 6, 84, TEXT_SKIP_DRAW, NULL);
-    AddTextPrinterParameterized(windowId, FONT_SMALL, sDraftHint, 6, 98, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, 6, 87, sDraftTextColors, TEXT_SKIP_DRAW, sDraftInfoText[globalIdx]);
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, 6, 100, sDraftTextColors, TEXT_SKIP_DRAW, sDraftHint);
     CopyWindowToVram(windowId, COPYWIN_GFX);
     UpdateStadiumDraftPreview(GetStadiumDraftSpecies(globalIdx));
 }

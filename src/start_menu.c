@@ -109,7 +109,7 @@ static bool8 StartMenuBattlePyramidRetireCallback(void);
 static bool8 StartMenuBattlePyramidBagCallback(void);
 static bool8 StartMenuDromeCallback(void);
 
-static const u8 sText_MenuDrome[] = _("DROME");
+static const u8 sText_MenuDrome[] = _("PORT");
 
 // Menu callbacks
 static bool8 SaveStartCallback(void);

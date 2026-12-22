@@ -1889,6 +1889,7 @@ void BattleMainCB2(void)
     RunTextPrinters();
     UpdatePaletteFade();
     RunTasks();
+    StadiumOnAirHud_Update();
 
     if (JOY_HELD(B_BUTTON) && gBattleTypeFlags & BATTLE_TYPE_RECORDED && RecordedBattle_CanStopPlayback())
     {
@@ -4381,6 +4382,58 @@ void BattleTurnPassed(void)
         gBattleStruct->arenaTurnCounter++;
     }
 
+    if (gBattleOutcome == 0 && (gBattleTypeFlags & BATTLE_TYPE_TRAINER))
+    {
+        u16 dromeBracket = VarGet(VAR_STADIUM_TOURNAMENT_BRACKET);
+        u8 completedTurn = gBattleResults.battleTurnCounter;
+
+        // Mid-Match Stage Twist on Turn 3 and Turn 6 (official Drome bouts only)
+        if (dromeBracket >= 1 && dromeBracket <= 4 && (completedTurn == 3 || completedTurn == 6))
+        {
+            StartStadiumElementalFlash(TYPE_ELECTRIC, 10, 6);
+            PlaySE(SE_APPLAUSE);
+            AddStadiumHype(15, GetBattlerAtPosition(B_POSITION_PLAYER_LEFT));
+            if (dromeBracket == 3 || dromeBracket == 4)
+            {
+                if (gBattleWeather & B_WEATHER_SUN)
+                    gBattleWeather = B_WEATHER_RAIN_TEMPORARY;
+                else if (gBattleWeather & B_WEATHER_RAIN)
+                    gBattleWeather = B_WEATHER_SANDSTORM_TEMPORARY;
+                else
+                    gBattleWeather = B_WEATHER_SUN_TEMPORARY;
+                gWishFutureKnock.weatherDuration = 5;
+            }
+        }
+
+        // Sudden Death starting Turn 9 (next turn counter >= 8 completed -> T9+):
+        // Deterministic 1/16 max HP chip clamped to 1 HP to kill stall with zero faint desync.
+        if (dromeBracket >= 1 && dromeBracket <= 6 && completedTurn >= 8)
+        {
+            gBattleStruct->stadiumImpactFrames = 8;
+            gBattleStruct->stadiumImpactStrength = 2;
+            gBattleStruct->stadiumImpactDarken = FALSE;
+            StartStadiumElementalFlash(TYPE_FIRE, 6, 4);
+            for (i = 0; i < gBattlersCount; i++)
+            {
+                if (!(gAbsentBattlerFlags & gBitTable[i]) && gBattleMons[i].hp > 1)
+                {
+                    struct Pokemon *mon = (GetBattlerSide(i) == B_SIDE_PLAYER)
+                        ? &gPlayerParty[gBattlerPartyIndexes[i]]
+                        : &gEnemyParty[gBattlerPartyIndexes[i]];
+                    u16 chip = gBattleMons[i].maxHP / 16;
+                    if (chip == 0)
+                        chip = 1;
+                    if (gBattleMons[i].hp > chip)
+                        gBattleMons[i].hp -= chip;
+                    else
+                        gBattleMons[i].hp = 1;
+                    SetMonData(mon, MON_DATA_HP, &gBattleMons[i].hp);
+                    UpdateHealthboxAttribute(gHealthboxSpriteIds[i], mon, HEALTHBOX_ALL);
+                }
+            }
+        }
+    }
+
     for (i = 0; i < gBattlersCount; i++)
     {
         gChosenActionByBattler[i] = B_ACTION_NONE;
@@ -5622,6 +5675,7 @@ static void ReturnFromBattleToOverworld(void)
         return;
 
     gSpecialVar_Result = gBattleOutcome;
+    StadiumOnAirHud_Hide();
     gMain.inBattle = FALSE;
     gMain.callback1 = gPreBattleCallback1;
 

@@ -12710,19 +12710,19 @@ static const struct TrainerMonNoItemDefaultMoves sParty_StadiumLineage2[] = {
 };
 
 static const struct TrainerMonItemDefaultMoves sParty_StadiumChampion1[] = {
-    { .iv = 220, .lvl = 55, .species = SPECIES_AERODACTYL, .heldItem = ITEM_NONE },
-    { .iv = 220, .lvl = 56, .species = SPECIES_GARDEVOIR, .heldItem = ITEM_NONE },
+    { .iv = 220, .lvl = 55, .species = SPECIES_AERODACTYL, .heldItem = ITEM_CHOICE_BAND },
+    { .iv = 220, .lvl = 56, .species = SPECIES_GARDEVOIR, .heldItem = ITEM_LUM_BERRY },
     { .iv = 220, .lvl = 56, .species = SPECIES_FROSTLAX, .heldItem = ITEM_SITRUS_BERRY },
-    { .iv = 230, .lvl = 57, .species = SPECIES_TOXIPERT, .heldItem = ITEM_NONE },
-    { .iv = 230, .lvl = 57, .species = SPECIES_MINDGAR, .heldItem = ITEM_NONE },
+    { .iv = 230, .lvl = 57, .species = SPECIES_TOXIPERT, .heldItem = ITEM_QUICK_CLAW },
+    { .iv = 230, .lvl = 57, .species = SPECIES_MINDGAR, .heldItem = ITEM_SCOPE_LENS },
     { .iv = 255, .lvl = 58, .species = SPECIES_DRAGONITE, .heldItem = ITEM_LEFTOVERS },
 };
 
 static const struct TrainerMonItemDefaultMoves sParty_StadiumChampion2[] = {
-    { .iv = 240, .lvl = 56, .species = SPECIES_METAGROSS, .heldItem = ITEM_NONE },
-    { .iv = 240, .lvl = 57, .species = SPECIES_SALAMENCE, .heldItem = ITEM_NONE },
+    { .iv = 240, .lvl = 56, .species = SPECIES_METAGROSS, .heldItem = ITEM_CHOICE_BAND },
+    { .iv = 240, .lvl = 57, .species = SPECIES_SALAMENCE, .heldItem = ITEM_LUM_BERRY },
     { .iv = 240, .lvl = 57, .species = SPECIES_VENOMSCEPT, .heldItem = ITEM_SITRUS_BERRY },
-    { .iv = 240, .lvl = 57, .species = SPECIES_GARDFLARE, .heldItem = ITEM_NONE },
+    { .iv = 240, .lvl = 57, .species = SPECIES_GARDFLARE, .heldItem = ITEM_SCOPE_LENS },
     { .iv = 255, .lvl = 58, .species = SPECIES_PHANTGROSS, .heldItem = ITEM_LEFTOVERS },
     { .iv = 255, .lvl = 58, .species = SPECIES_MILOTIC, .heldItem = ITEM_SITRUS_BERRY },
 };
@@ -12754,9 +12754,9 @@ static const struct TrainerMonNoItemDefaultMoves sParty_StadiumFallarbor1[] = {
 
 static const struct TrainerMonItemDefaultMoves sParty_StadiumFallarbor2[] = {
     { .iv = 240, .lvl = 55, .species = SPECIES_VENOMSCEPT, .heldItem = ITEM_SITRUS_BERRY },
-    { .iv = 240, .lvl = 56, .species = SPECIES_VOLTBRO, .heldItem = ITEM_NONE },
+    { .iv = 240, .lvl = 56, .species = SPECIES_VOLTBRO, .heldItem = ITEM_LUM_BERRY },
     { .iv = 240, .lvl = 56, .species = SPECIES_FROSTLAX, .heldItem = ITEM_LEFTOVERS },
-    { .iv = 240, .lvl = 57, .species = SPECIES_TOXIPERT, .heldItem = ITEM_NONE },
-    { .iv = 255, .lvl = 57, .species = SPECIES_DUSKFLY, .heldItem = ITEM_NONE },
+    { .iv = 240, .lvl = 57, .species = SPECIES_TOXIPERT, .heldItem = ITEM_QUICK_CLAW },
+    { .iv = 255, .lvl = 57, .species = SPECIES_DUSKFLY, .heldItem = ITEM_FOCUS_BAND },
     { .iv = 255, .lvl = 58, .species = SPECIES_PHANTGROSS, .heldItem = ITEM_SITRUS_BERRY },
 };

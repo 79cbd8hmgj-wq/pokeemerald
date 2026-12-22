@@ -815,17 +815,34 @@ u8 AddStadiumHype(u8 amount, u8 battlerId)
         gBattleStruct->stadiumHypeFeverUsed = TRUE;
         gBattleStruct->stadiumHypeTier = 3;
         gBattleStruct->stadiumHype = 40;
+        gBattleStruct->stadiumImpactFrames = 12;
+        gBattleStruct->stadiumImpactStrength = 3;
+        gBattleStruct->stadiumImpactDarken = FALSE;
+        StartStadiumElementalFlash(TYPE_ELECTRIC, 12, 8);
         StartStadiumLetterbox(22, 16);
         StartStadiumScanlineAccent(1, 20);
-        PlaySE(SE_EXP_MAX);
+        PlaySE(SE_APPLAUSE);
         if (battlerId < gBattlersCount && GetBattlerSide(battlerId) == B_SIDE_PLAYER)
         {
+            u16 rallyHeal;
+
             if (gBattleMons[battlerId].statStages[STAT_ATK] < 12)
                 gBattleMons[battlerId].statStages[STAT_ATK]++;
             if (gBattleMons[battlerId].statStages[STAT_SPATK] < 12)
                 gBattleMons[battlerId].statStages[STAT_SPATK]++;
             if (bracket == 4 && gBattleMons[battlerId].statStages[STAT_SPEED] < 12)
                 gBattleMons[battlerId].statStages[STAT_SPEED]++;
+            rallyHeal = gBattleMons[battlerId].maxHP / 8;
+            if (rallyHeal == 0)
+                rallyHeal = 1;
+            if (gBattleMons[battlerId].hp > 0 && gBattleMons[battlerId].hp < gBattleMons[battlerId].maxHP)
+            {
+                u16 newHp = gBattleMons[battlerId].hp + rallyHeal;
+                if (newHp > gBattleMons[battlerId].maxHP)
+                    newHp = gBattleMons[battlerId].maxHP;
+                gBattleMons[battlerId].hp = newHp;
+                SetMonData(&gPlayerParty[gBattlerPartyIndexes[battlerId]], MON_DATA_HP, &gBattleMons[battlerId].hp);
+            }
         }
         return STADIUM_ANNOUNCER_HYPE_FEVER;
     }

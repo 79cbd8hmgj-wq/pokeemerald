@@ -692,3 +692,37 @@ Open the resulting ROM in an emulator such as mGBA, with a **copy** of a prior s
   - **Scout Capture Bounty:** Checked **before** `GiveMonToPlayer()` registers the Pokédex entry: pays **`200 + (level * 20)`** (**`2x`** if new species, capped at **`5000`**), plays `SE_APPLAUSE`, and prints `"SCOUT BONUS! Broadcast paid {B_BUFF2}!"`.
 - **Exhibition Sparring (`src/battle_util.c`, `src/battle_main.c`, `SlateportCity_BattleTentLobby/scripts.inc`, `SlateportCity_BattleTentBattleRoom/scripts.inc`):**
   - Scoped `IsOfficialDromeTournamentBattle()` strictly to brackets `1..4` so **Exhibition `1v1 Blitz` (`5`) / `2v2 Doubles Spar` (`6`)** allow Bag items, scale dynamically to `playerMaxLv` (floor Lv. 8, cap Lv. 100), guard Doubles with `HasEnoughMonsForDoubleBattle`, and run lose-safely on the BattleRoom stage returning healed to `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6`.
+
+## PR #52 — "Inside the Show" Arena Combat & Arcade Overhaul (`codex/inside-the-show-overhaul`)
+- **Dramatic Show-Style Battle Transitions (`src/battle_setup.c`):**
+  - Bracket-scoped reveals in `GetTrainerBattleTransition()`:
+    - Rookie Cup (`1`): `B_TRANSITION_FRONTIER_LOGO_WIGGLE`
+    - Mid-Tier Cup (`2`, 2v2 Doubles): `B_TRANSITION_FRONTIER_CIRCLES_CROSS`
+    - Lineage Cup (`3`, Climate Stage): `B_TRANSITION_FRONTIER_SQUARES_SPIRAL`
+    - Champion Cup (`4`, Overdrive): `B_TRANSITION_FRONTIER_LOGO_WAVE`
+    - Exhibition 1v1 Blitz (`5`): `B_TRANSITION_SLICE`
+    - Exhibition 2v2 Doubles (`6`): `B_TRANSITION_SHRED_SPLIT`
+    - Gym Leaders (`TRAINER_CLASS_LEADER`): `B_TRANSITION_RECTANGULAR_SPIRAL`
+    - Champion / Wallace (`TRAINER_CLASS_CHAMPION`): `B_TRANSITION_CHAMPION`
+  - Fallback trainer IDs updated to match (`TRAINER_STADIUM_MIDTIER` added, `LAB_AIDE` → `SLICE`, `SPARRING` → `SHRED_SPLIT`).
+- **One-Screen Pre-Match "Matchup Card" (`src/field_specials.c`, `data/specials.inc`, `data/maps/SlateportCity_BattleTentBattleRoom/scripts.inc`):**
+  - Added `ShowStadiumMatchupCard` (`gSpecialVar_0x8004` = `trainerId`, `gSpecialVar_0x8005` = round code `1=QF, 2=SF, 3=MAIN, 4=EXH`).
+  - Window `bg=0, tilemapLeft=2, tilemapTop=1, width=26, height=17, paletteNum=15, baseBlock=8` using `TEXT_COLOR_TRANSPARENT` and non-overlapping `y` rows (`2, 18, 32, 48, 62/76/90, 114`).
+  - Shows round title + opponent name, format + active parity level, stage twist, **full species lineup preview** (all 4 `partyFlags` variants, up to 6 mons in 2 columns), and `A: LOCK IN   B: SWAP SQUAD` (clean exit back to `MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6` with party healed and zero softlocks).
+- **Live In-Battle "On-Air" HUD Strip (`src/battle_interface.c`, `include/battle_interface.h`, `src/battle_main.c`):**
+  - Persistent dynamic window on **`BG2`** (`charBaseIndex=1, mapBaseIndex=30, priority=1`):
+    - Geometry: `tilemapLeft=2, tilemapTop=0, width=26, height=2` (top rafters/sky strip above healthboxes & sprites)
+    - VRAM: **`baseBlock = 0x01A0`** (`0x01A0..0x01D3`, 52 tiles in `charBase 1`; clear of `B_WIN_VS_*` `0x0020..0x009F`, `B_WIN_LEVEL_UP_BOX` `0x0100..0x016D`, `B_WIN_LEVEL_UP_BANNER` `0x016E..0x0191`)
+    - Palette: **`BG_PLTT_ID(5)`** (reuses `ApplyStadiumBroadcastUIPalette()`: slate-navy fill `14`, white `12/15`, gold `1/2`, cyan `3/4`)
+  - Shows Mode/Round (`QF`/`SF`/`FIN`/`SPAR`/`ARENA`), live **Hype %** (flashes gold `SHOWTIME!` at 100% / Fever tier), Turn (`T1`..`T8`, flashing `SD!` at Turn 9+), and Weather/Format (`RAIN`/`SUN`/`SAND`/`HAIL`/`2v2`).
+  - Auto-hides cleanly during `gDoingBattleAnim`, non-zero `BG2` scroll, battle outcome, and `ReturnFromBattleToOverworld()`.
+- **Arcade-Show Combat Physics, Parity & AI (`src/battle_anim.c`, `src/battle_main.c`, `src/data/trainers.h`, `src/data/trainer_parties.h`):**
+  - **Flat-Level Parity:** Retains the safer opponent-scaling model in `src/battle_main.c` (scales opponent party up to `playerMaxLv` without mutating `gPlayerParty`, avoiding faint/EXP/evolution/SaveBlock bugs).
+  - **True Showtime Fever Swing:** When Hype hits `100%` (capped once per match via `stadiumHypeFeverUsed`), triggers `StartStadiumElementalFlash(TYPE_ELECTRIC, 12, 8)` + impact shake (`12` frames, strength `3`) + letterbox/scanline + `SE_APPLAUSE` + `+1 Atk & SpA` (`+1 Speed` on Champion bracket) + **`1/8 max HP` rally heal** synced to `gPlayerParty`.
+  - **Mid-Match Arena Shifts (Turn 3 / 6):** Scoped strictly to official Drome bouts (`bracket 1..4`) — triggers electric flash + `SE_APPLAUSE` + `+15` Hype spark, and rotates weather (`SUN → RAIN → SAND → SUN`, 5 turns) on Climate (`3`) and Champion (`4`) stages.
+  - **Sudden Death (Turn 9+):** Scoped strictly to Drome/Exhibition bouts (`bracket 1..6`, never wild Perim catches) — deals deterministic **`1/16 max HP`** chip damage per turn (clamped to `1 HP` min with `SetMonData` + `UpdateHealthboxAttribute` on the correct `gPlayerParty`/`gEnemyParty` slot so stall dies with zero faint desync).
+  - **Competitive AI & Held Items:** Upgraded all 12 Drome bracket/exhibition trainers (`SPARRING`, `FALLARBOR_2`, `MIDTIER`/`MAY`, `ROOKIE_1/2`, `LINEAGE_1/2`, `CHAMPION_1/2`, `VERDANTURF_1/2`, `FALLARBOR_1`) to `AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_TRY_TO_FAINT | AI_SCRIPT_CHECK_VIABILITY | AI_SCRIPT_SETUP_FIRST_TURN | AI_SCRIPT_HP_AWARE` (plus `AI_SCRIPT_DOUBLE_BATTLE` on Doubles-eligible brackets) and `BRENDAN_PLACEHOLDER`/`LAB_AIDE` to add `TRY_TO_FAINT | CHECK_VIABILITY`. Equipped `CHAMPION_1/2` and `FALLARBOR_2` with `ITEM_CHOICE_BAND`, `ITEM_LUM_BERRY`, `ITEM_QUICK_CLAW`, `ITEM_SCOPE_LENS`, `ITEM_FOCUS_BAND`, `ITEM_SITRUS_BERRY`, and `ITEM_LEFTOVERS`.
+- **Start Menu & Show Dialogue (`src/start_menu.c`, `src/strings.c`, `src/battle_message.c`):**
+  - Updated Start Menu labels: `POKéDEX`→`SCANNER`, `POKéMON`→`ROSTER`, `BAG`→`GEAR`, `POKéNAV`→`COMMS`, `DROME`→`PORT` (`SAVE` and `OPTION` unchanged).
+  - Refreshed announcer, Hype, and Stage Twist banners for punchy Saturday-morning battle-show energy (every added visible line `<= 38` chars, zero forbidden charmap characters).
+

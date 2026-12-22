@@ -19,12 +19,18 @@
 #include "international_string_util.h"
 #include "safari_zone.h"
 #include "battle_anim.h"
+#include "battle_setup.h"
+#include "battle_util.h"
+#include "event_data.h"
 #include "data.h"
 #include "pokemon_summary_screen.h"
 #include "strings.h"
 #include "constants/battle_anim.h"
+#include "constants/opponents.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
+#include "constants/vars.h"
+#include "constants/weather.h"
 
 struct TestingBar
 {
@@ -2621,4 +2627,205 @@ static void SafariTextIntoHealthboxObject(void *dest, u8 *windowTileData, u32 wi
 {
     CpuCopy32(windowTileData, dest, windowWidth * TILE_SIZE_4BPP);
     CpuCopy32(windowTileData + 256, dest + 256, windowWidth * TILE_SIZE_4BPP);
+}
+
+/* On-Air Broadcast HUD Bug (BG2, palette 5, baseBlock 0x01A0..0x01D3 in charBase 1) */
+EWRAM_DATA static u8 sOnAirWindowId = WINDOW_NONE;
+EWRAM_DATA static u32 sOnAirLastSig = 0xFFFFFFFF;
+EWRAM_DATA static u8 sOnAirFlashTick = 0;
+
+static const struct WindowTemplate sOnAirWindowTemplate =
+{
+    .bg = 2,
+    .tilemapLeft = 2,
+    .tilemapTop = 0,
+    .width = 26,
+    .height = 2,
+    .paletteNum = 5,
+    .baseBlock = 0x01A0,
+};
+
+static bool8 ShouldShowStadiumOnAirHud(void)
+{
+    u16 bracket;
+
+    if (gBattleStruct == NULL || gBattleOutcome != 0)
+        return FALSE;
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
+        return FALSE;
+    if (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_FRONTIER))
+        return FALSE;
+    if (gBattle_BG2_X != 0 || gBattle_BG2_Y != 0)
+        return FALSE;
+    if (gDoingBattleAnim)
+        return FALSE;
+
+    bracket = VarGet(VAR_STADIUM_TOURNAMENT_BRACKET);
+    if (bracket >= 1 && bracket <= 6)
+        return TRUE;
+    return IsStadiumBossBattle();
+}
+
+static const u8 *GetStadiumOnAirRoundLabel(void)
+{
+    static const u8 sLblSpar[] = _("SPAR");
+    static const u8 sLblQf[] = _("QF");
+    static const u8 sLblSf[] = _("SF");
+    static const u8 sLblFin[] = _("FIN");
+    static const u8 sLblArena[] = _("ARENA");
+    u16 bracket = VarGet(VAR_STADIUM_TOURNAMENT_BRACKET);
+
+    if (bracket == 5 || bracket == 6)
+        return sLblSpar;
+    if (bracket >= 1 && bracket <= 4)
+    {
+        switch (gTrainerBattleOpponent_A)
+        {
+        case TRAINER_STADIUM_SPARRING:
+        case TRAINER_STADIUM_FALLARBOR_2:
+            return sLblQf;
+        case TRAINER_STADIUM_ROOKIE_1:
+            return (bracket == 2) ? sLblQf : sLblSf;
+        case TRAINER_STADIUM_ROOKIE_2:
+            return (bracket == 1) ? sLblFin : sLblSf;
+        case TRAINER_STADIUM_MIDTIER:
+            return (bracket == 2) ? sLblFin : sLblQf;
+        case TRAINER_STADIUM_LINEAGE_1:
+        case TRAINER_STADIUM_CHAMPION_1:
+            return sLblSf;
+        case TRAINER_STADIUM_LINEAGE_2:
+        case TRAINER_STADIUM_CHAMPION_2:
+            return sLblFin;
+        default:
+            return sLblArena;
+        }
+    }
+    return sLblArena;
+}
+
+void StadiumOnAirHud_Hide(void)
+{
+    if (sOnAirWindowId != WINDOW_NONE)
+    {
+        FillWindowPixelBuffer(sOnAirWindowId, PIXEL_FILL(0));
+        ClearWindowTilemap(sOnAirWindowId);
+        CopyWindowToVram(sOnAirWindowId, COPYWIN_FULL);
+        RemoveWindow(sOnAirWindowId);
+        sOnAirWindowId = WINDOW_NONE;
+        sOnAirLastSig = 0xFFFFFFFF;
+    }
+}
+
+void StadiumOnAirHud_Update(void)
+{
+    static const u8 sColCyan[3] = {14, 3, 4};
+    static const u8 sColWhite[3] = {14, 12, 15};
+    static const u8 sColGold[3] = {14, 1, 2};
+    static const u8 sTxtHype[] = _("HYPE ");
+    static const u8 sTxtPct[] = _("%");
+    static const u8 sTxtShowtime[] = _("SHOWTIME!");
+    static const u8 sTxtTurn[] = _("T");
+    static const u8 sTxtSuddenDeath[] = _("SD!");
+    static const u8 sTxtRain[] = _("RAIN");
+    static const u8 sTxtSun[] = _("SUN");
+    static const u8 sTxtSand[] = _("SAND");
+    static const u8 sTxtHail[] = _("HAIL");
+    static const u8 sTxtDoubles[] = _("2v2");
+    u8 hype;
+    u8 turn;
+    u8 weatherCode;
+    bool8 showtime;
+    bool8 flashOn;
+    u32 sig;
+    u8 buf[16];
+    const u8 *twistTag = NULL;
+
+    if (!ShouldShowStadiumOnAirHud())
+    {
+        StadiumOnAirHud_Hide();
+        return;
+    }
+
+    sOnAirFlashTick++;
+    flashOn = ((sOnAirFlashTick >> 4) & 1) != 0;
+    hype = gBattleStruct->stadiumHype;
+    turn = (u8)(gBattleResults.battleTurnCounter + 1);
+    showtime = (hype >= 100 || gBattleStruct->stadiumHypeTier >= 3);
+
+    weatherCode = 0;
+    if (gBattleWeather & B_WEATHER_RAIN)
+        weatherCode = 1;
+    else if (gBattleWeather & B_WEATHER_SUN)
+        weatherCode = 2;
+    else if (gBattleWeather & B_WEATHER_SANDSTORM)
+        weatherCode = 3;
+    else if (gBattleWeather & B_WEATHER_HAIL)
+        weatherCode = 4;
+
+    sig = ((u32)hype)
+        | ((u32)turn << 8)
+        | ((u32)weatherCode << 16)
+        | ((u32)gBattleTypeFlags & BATTLE_TYPE_DOUBLE ? (1 << 20) : 0)
+        | ((u32)(showtime ? 1 : 0) << 21)
+        | ((u32)(showtime && flashOn ? 1 : 0) << 22)
+        | ((u32)VarGet(VAR_STADIUM_TOURNAMENT_BRACKET) << 24);
+
+    if (sOnAirWindowId == WINDOW_NONE)
+    {
+        sOnAirWindowId = AddWindow(&sOnAirWindowTemplate);
+        if (sOnAirWindowId == WINDOW_NONE)
+            return;
+        sOnAirLastSig = 0xFFFFFFFF;
+    }
+
+    if (sig == sOnAirLastSig)
+        return;
+    sOnAirLastSig = sig;
+
+    FillWindowPixelBuffer(sOnAirWindowId, PIXEL_FILL(14));
+
+    // Left: Mode / Round tag (cyan)
+    AddTextPrinterParameterized3(sOnAirWindowId, FONT_SMALL, 4, 2, sColCyan, TEXT_SKIP_DRAW, GetStadiumOnAirRoundLabel());
+
+    // Center: Hype % or flashing SHOWTIME!
+    if (showtime)
+    {
+        AddTextPrinterParameterized3(sOnAirWindowId, FONT_SMALL, 60, 2, flashOn ? sColGold : sColWhite, TEXT_SKIP_DRAW, sTxtShowtime);
+    }
+    else
+    {
+        StringCopy(buf, sTxtHype);
+        ConvertIntToDecimalStringN(buf + 5, hype, STR_CONV_MODE_LEFT_ALIGN, 3);
+        StringAppend(buf, sTxtPct);
+        AddTextPrinterParameterized3(sOnAirWindowId, FONT_SMALL, 60, 2, (hype >= 75) ? sColGold : sColWhite, TEXT_SKIP_DRAW, buf);
+    }
+
+    // Right: Turn / SD! + Weather / 2v2 tag
+    if (turn >= 9)
+    {
+        AddTextPrinterParameterized3(sOnAirWindowId, FONT_SMALL, 134, 2, flashOn ? sColGold : sColCyan, TEXT_SKIP_DRAW, sTxtSuddenDeath);
+    }
+    else
+    {
+        StringCopy(buf, sTxtTurn);
+        ConvertIntToDecimalStringN(buf + 1, turn, STR_CONV_MODE_LEFT_ALIGN, 2);
+        AddTextPrinterParameterized3(sOnAirWindowId, FONT_SMALL, 134, 2, sColWhite, TEXT_SKIP_DRAW, buf);
+    }
+
+    if (weatherCode == 1)
+        twistTag = sTxtRain;
+    else if (weatherCode == 2)
+        twistTag = sTxtSun;
+    else if (weatherCode == 3)
+        twistTag = sTxtSand;
+    else if (weatherCode == 4)
+        twistTag = sTxtHail;
+    else if (gBattleTypeFlags & BATTLE_TYPE_DOUBLE)
+        twistTag = sTxtDoubles;
+
+    if (twistTag != NULL)
+        AddTextPrinterParameterized3(sOnAirWindowId, FONT_SMALL, 166, 2, sColCyan, TEXT_SKIP_DRAW, twistTag);
+
+    PutWindowTilemap(sOnAirWindowId);
+    CopyWindowToVram(sOnAirWindowId, COPYWIN_FULL);
 }

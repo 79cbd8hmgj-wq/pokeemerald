@@ -118,17 +118,28 @@ SlateportCity_BattleTentBattleRoom_EventScript_StagedTournament::
 	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 
 SlateportCity_BattleTentBattleRoom_EventScript_BracketRookie::
-	msgbox SlateportCity_BattleTentBattleRoom_Text_RuleRookie, MSGBOX_DEFAULT
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_SPARRING
+	setvar VAR_0x8005, 1
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	special HealPlayerParty
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R2Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_ROOKIE_1
+	setvar VAR_0x8005, 2
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_1, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	special HealPlayerParty
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R3Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_ROOKIE_2
+	setvar VAR_0x8005, 3
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_2, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	setflag FLAG_STADIUM_CUP_ROOKIE_CLEARED
@@ -136,34 +147,56 @@ SlateportCity_BattleTentBattleRoom_EventScript_BracketRookie::
 	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
 
 SlateportCity_BattleTentBattleRoom_EventScript_BracketMidtier::
-	msgbox SlateportCity_BattleTentBattleRoom_Text_RuleMidtier, MSGBOX_DEFAULT
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_ROOKIE_1
+	setvar VAR_0x8005, 1
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_1, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	special HealPlayerParty
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R2Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_ROOKIE_2
+	setvar VAR_0x8005, 2
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	trainerbattle_no_intro TRAINER_STADIUM_ROOKIE_2, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	special HealPlayerParty
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R3Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_MIDTIER
+	setvar VAR_0x8005, 3
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	trainerbattle_no_intro TRAINER_STADIUM_MIDTIER, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	giveitem ITEM_HYPER_POTION, 1
 	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
 
 SlateportCity_BattleTentBattleRoom_EventScript_BracketLineage::
-	msgbox SlateportCity_BattleTentBattleRoom_Text_RuleLineage, MSGBOX_DEFAULT
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_MIDTIER
+	setvar VAR_0x8005, 1
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_MIDTIER, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	special HealPlayerParty
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R2Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_LINEAGE_1
+	setvar VAR_0x8005, 2
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_1, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	special HealPlayerParty
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R3Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_LINEAGE_2
+	setvar VAR_0x8005, 3
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	trainerbattle_no_intro TRAINER_STADIUM_LINEAGE_2, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	setflag FLAG_STADIUM_CUP_LINEAGE_CLEARED
@@ -171,17 +204,28 @@ SlateportCity_BattleTentBattleRoom_EventScript_BracketLineage::
 	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
 
 SlateportCity_BattleTentBattleRoom_EventScript_BracketChampion::
-	msgbox SlateportCity_BattleTentBattleRoom_Text_RuleChampion, MSGBOX_DEFAULT
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R1Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_FALLARBOR_2
+	setvar VAR_0x8005, 1
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_FALLARBOR_2, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	special HealPlayerParty
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R2Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_CHAMPION_1
+	setvar VAR_0x8005, 2
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_1, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	special HealPlayerParty
-	msgbox SlateportCity_BattleTentBattleRoom_Text_R3Intro, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_CHAMPION_2
+	setvar VAR_0x8005, 3
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	trainerbattle_no_intro TRAINER_STADIUM_CHAMPION_2, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
 	setflag FLAG_STADIUM_CUP_CHAMPION_CLEARED
@@ -207,47 +251,63 @@ SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss::
 	waitstate
 	end
 
+SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap::
+	special HealPlayerParty
+	msgbox SlateportCity_BattleTentBattleRoom_Text_SwapSquad, MSGBOX_DEFAULT
+	setvar VAR_STADIUM_TOURNAMENT_BRACKET, 0
+	warp MAP_SLATEPORT_CITY_BATTLE_TENT_LOBBY, 6, 6
+	waitstate
+	end
+
 SlateportCity_BattleTentBattleRoom_Text_R1Intro:
-	.string "LIVE! ROUND 1: QUARTERFINAL!\n"
-	.string "Crowd is roaring! Begin!$"
+	.string "ON AIR! EP.1 QUARTERFINAL!\n"
+	.string "Cameras rolling! GO!$"
 
 SlateportCity_BattleTentBattleRoom_Text_R2Intro:
-	.string "Party healed! ROUND 2: SEMIFINAL!\n"
-	.string "Keep the Hype climbing!$"
+	.string "Squad patched up! EP.2 SEMIFINAL!\n"
+	.string "Turn the volume UP!$"
 
 SlateportCity_BattleTentBattleRoom_Text_R3Intro:
-	.string "Party healed! ROUND 3: FINAL!\n"
-	.string "Headliner steps onto the stage!$"
+	.string "MAIN EVENT! Full HP! Lights hot!\n"
+	.string "Steal the show right now!$"
 
 SlateportCity_BattleTentBattleRoom_Text_RoundWin:
-	.string "What a commanding stage win!$"
+	.string "BOOM! Total showstopper!$"
 
 SlateportCity_BattleTentBattleRoom_Text_BracketClear:
-	.string "BRACKET CHAMPION! Returning to\n"
-	.string "the Drome Hub!$"
+	.string "EPISODE CLEARED! Huge ratings!\n"
+	.string "Back to the Drome Lobby!$"
 
 SlateportCity_BattleTentBattleRoom_Text_BracketLoss:
-	.string "Tough run! Team healed.\n"
-	.string "Back to the Drome Hub!$"
+	.string "Cut to break! Squad healed up.\n"
+	.string "Run it back from the Lobby!$"
+
+SlateportCity_BattleTentBattleRoom_Text_SwapSquad:
+	.string "Backstage swap! Healing squad.\n"
+	.string "See you at the Lobby!$"
 
 SlateportCity_BattleTentBattleRoom_Text_RuleRookie:
-	.string "RULE: HYPE SURGE! No Bag items.\n"
-	.string "Crowd hype charges faster!$"
+	.string "HYPE SURGE! No Bag items.\n"
+	.string "Crowd meter climbs way faster!$"
 
 SlateportCity_BattleTentBattleRoom_Text_RuleMidtier:
-	.string "RULE: DOUBLES 2v2! No Bag items.\n"
-	.string "Boosted broadcast payouts!$"
+	.string "DOUBLES 2v2! No Bag items.\n"
+	.string "Double trouble, huge payouts!$"
 
 SlateportCity_BattleTentBattleRoom_Text_RuleLineage:
-	.string "RULE: CLIMATE STAGE! No Bag items.\n"
-	.string "Rotating weather each round!$"
+	.string "CLIMATE STAGE! No Bag items.\n"
+	.string "Stage weather flips mid-match!$"
 
 SlateportCity_BattleTentBattleRoom_Text_RuleChampion:
-	.string "RULE: OVERDRIVE! No Bag items.\n"
-	.string "Weather active · 2x Fever bonus!$"
+	.string "OVERDRIVE! No Bag items.\n"
+	.string "Wild weather, 2x Fever bonus!$"
 
 SlateportCity_BattleTentBattleRoom_EventScript_ExhibitionBlitz::
-	msgbox SlateportCity_BattleTentBattleRoom_Text_ExhibitionBlitz, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_SPARRING
+	setvar VAR_0x8005, 4
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
@@ -255,7 +315,11 @@ SlateportCity_BattleTentBattleRoom_EventScript_ExhibitionBlitz::
 	goto SlateportCity_BattleTentBattleRoom_EventScript_StageExitWin
 
 SlateportCity_BattleTentBattleRoom_EventScript_ExhibitionDoubles::
-	msgbox SlateportCity_BattleTentBattleRoom_Text_ExhibitionDoubles, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_STADIUM_SPARRING
+	setvar VAR_0x8005, 4
+	special ShowStadiumMatchupCard
+	waitstate
+	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitSwap
 	special HealPlayerParty
 	trainerbattle_no_intro TRAINER_STADIUM_SPARRING, SlateportCity_BattleTentBattleRoom_Text_RoundWin
 	goto_if_eq VAR_RESULT, 0, SlateportCity_BattleTentBattleRoom_EventScript_StageExitLoss
@@ -264,8 +328,8 @@ SlateportCity_BattleTentBattleRoom_EventScript_ExhibitionDoubles::
 
 SlateportCity_BattleTentBattleRoom_Text_ExhibitionBlitz:
 	.string "EXHIBITION: 1v1 BLITZ SPAR!\n"
-	.string "Scaled foe · Bag items allowed!$"
+	.string "Scaled foe, Bag items OK!$"
 
 SlateportCity_BattleTentBattleRoom_Text_ExhibitionDoubles:
 	.string "EXHIBITION: 2v2 DOUBLES SPAR!\n"
-	.string "Scaled foe · Bag items allowed!$"
+	.string "Scaled foe, Bag items OK!$"

@@ -906,17 +906,39 @@ static u8 GetTrainerBattleTransition(void)
     if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE)
         return B_TRANSITION_CHAMPION;
 
+    {
+        u16 bracket = VarGet(VAR_STADIUM_TOURNAMENT_BRACKET);
+        switch (bracket)
+        {
+        case 1: // Rookie Cup
+            return B_TRANSITION_FRONTIER_LOGO_WIGGLE;
+        case 2: // Mid-Tier Cup (2v2 Doubles)
+            return B_TRANSITION_FRONTIER_CIRCLES_CROSS;
+        case 3: // Lineage Cup (Climate Stage)
+            return B_TRANSITION_FRONTIER_SQUARES_SPIRAL;
+        case 4: // Champion Cup (Overdrive)
+            return B_TRANSITION_FRONTIER_LOGO_WAVE;
+        case 5: // Exhibition 1v1 Blitz Spar
+            return B_TRANSITION_SLICE;
+        case 6: // Exhibition 2v2 Doubles Spar
+            return B_TRANSITION_SHRED_SPLIT;
+        }
+    }
+
     switch (gTrainerBattleOpponent_A)
     {
     case TRAINER_STADIUM_LAB_AIDE:
-        return B_TRANSITION_FRONTIER_LOGO_WIGGLE;
+        return B_TRANSITION_SLICE;
     case TRAINER_STADIUM_VERDANTURF_1:
     case TRAINER_STADIUM_VERDANTURF_2:
         return B_TRANSITION_FRONTIER_CIRCLES_MEET;
     case TRAINER_STADIUM_SPARRING:
+        return B_TRANSITION_SHRED_SPLIT;
     case TRAINER_STADIUM_ROOKIE_1:
     case TRAINER_STADIUM_ROOKIE_2:
         return B_TRANSITION_FRONTIER_LOGO_WIGGLE;
+    case TRAINER_STADIUM_MIDTIER:
+        return B_TRANSITION_FRONTIER_CIRCLES_CROSS;
     case TRAINER_STADIUM_LINEAGE_1:
     case TRAINER_STADIUM_LINEAGE_2:
         return B_TRANSITION_FRONTIER_SQUARES_SPIRAL;
@@ -927,6 +949,9 @@ static u8 GetTrainerBattleTransition(void)
     case TRAINER_STADIUM_CHAMPION_2:
         return B_TRANSITION_FRONTIER_LOGO_WAVE;
     }
+
+    if (gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_LEADER)
+        return B_TRANSITION_RECTANGULAR_SPIRAL;
 
     if (gTrainers[gTrainerBattleOpponent_A].trainerClass == TRAINER_CLASS_ELITE_FOUR)
     {

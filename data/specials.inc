@@ -553,3 +553,4 @@ gSpecials::
 	def_special GetStadiumCircuitStageSpecial
 	def_special BufferStadiumCircuitTicker
 	def_special ShowStadiumCharterMenu
+	def_special ShowStadiumMatchupCard

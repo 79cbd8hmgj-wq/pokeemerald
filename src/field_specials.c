@@ -70,6 +70,7 @@
 #include "constants/metatile_labels.h"
 #include "palette.h"
 #include "trainer_pokemon_sprites.h"
+#include "constants/trainers.h"
 
 #define TAG_ITEM_ICON 5500
 
@@ -5187,5 +5188,260 @@ void ShowStadiumCharterMenu(void)
     gTasks[taskId].data[1] = 0;
     gTasks[taskId].data[2] = 0;
     gSpecialVar_Result = 0; // Setup succeeded; selection is returned after waitstate.
+    LockPlayerFieldControls();
+}
+
+static u16 GetStadiumTrainerMonSpecies(const struct Trainer *trainer, u8 idx)
+{
+    if (trainer == NULL || idx >= trainer->partySize)
+        return SPECIES_NONE;
+
+    switch (trainer->partyFlags)
+    {
+    case 0:
+        return trainer->party.NoItemDefaultMoves[idx].species;
+    case F_TRAINER_PARTY_CUSTOM_MOVESET:
+        return trainer->party.NoItemCustomMoves[idx].species;
+    case F_TRAINER_PARTY_HELD_ITEM:
+        return trainer->party.ItemDefaultMoves[idx].species;
+    case F_TRAINER_PARTY_CUSTOM_MOVESET | F_TRAINER_PARTY_HELD_ITEM:
+        return trainer->party.ItemCustomMoves[idx].species;
+    default:
+        return SPECIES_NONE;
+    }
+}
+
+static u8 GetStadiumTrainerMaxLevel(const struct Trainer *trainer)
+{
+    u8 i;
+    u8 maxLv = 0;
+
+    if (trainer == NULL)
+        return 0;
+
+    for (i = 0; i < trainer->partySize; i++)
+    {
+        u8 lv = 0;
+        switch (trainer->partyFlags)
+        {
+        case 0:
+            lv = trainer->party.NoItemDefaultMoves[i].lvl;
+            break;
+        case F_TRAINER_PARTY_CUSTOM_MOVESET:
+            lv = trainer->party.NoItemCustomMoves[i].lvl;
+            break;
+        case F_TRAINER_PARTY_HELD_ITEM:
+            lv = trainer->party.ItemDefaultMoves[i].lvl;
+            break;
+        case F_TRAINER_PARTY_CUSTOM_MOVESET | F_TRAINER_PARTY_HELD_ITEM:
+            lv = trainer->party.ItemCustomMoves[i].lvl;
+            break;
+        }
+        if (lv > maxLv)
+            maxLv = lv;
+    }
+    return maxLv;
+}
+
+static void DrawStadiumMatchupCard(u8 windowId, u16 trainerId, u8 roundCode)
+{
+    static const u8 sMatchupTextColors[3] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
+    static const u8 sRoundQf[] = _("EP.1 - QF");
+    static const u8 sRoundSf[] = _("EP.2 - SF");
+    static const u8 sRoundMain[] = _("MAIN EVENT");
+    static const u8 sRoundExh[] = _("EXHIBITION");
+    static const u8 sVs[] = _(" VS ");
+    static const u8 sLineupHeader[] = _("FOE LINEUP:");
+    static const u8 sPrompt[] = _("A: LOCK IN   B: SWAP SQUAD");
+    static const u8 sFmtRookie[] = _("3v3  LV SCALED  NO BAG");
+    static const u8 sFmtDoubles[] = _("2v2 DOUBLES  SCALED  NO BAG");
+    static const u8 sFmtLineage[] = _("4v4  LV SCALED  NO BAG");
+    static const u8 sFmtChampion[] = _("6v6  LV SCALED  NO BAG");
+    static const u8 sFmtExhBlitz[] = _("1v1 BLITZ  BAG OK  SCALED");
+    static const u8 sFmtExhDoubles[] = _("2v2 DOUBLES  BAG OK  SCALED");
+    static const u8 sTwistRookie[] = _("TWIST: HYPE SURGE");
+    static const u8 sTwistMidtier[] = _("TWIST: 2v2 SPOTLIGHT");
+    static const u8 sTwistLineage[] = _("TWIST: CLIMATE STAGE");
+    static const u8 sTwistChampion[] = _("TWIST: OVERDRIVE 2X");
+    static const u8 sTwistExh[] = _("TWIST: OPEN SPAR");
+    static const u8 sLvTag[] = _("  LV");
+    static const u8 sColX[2] = {10, 108};
+    static const u8 sRowY[3] = {62, 76, 90};
+    const struct Trainer *trainer = &gTrainers[trainerId];
+    u16 bracket = VarGet(VAR_STADIUM_TOURNAMENT_BRACKET);
+    const u8 *roundStr;
+    const u8 *fmtStr;
+    const u8 *twistStr;
+    u8 playerMaxLv = 0;
+    u8 foeMaxLv;
+    u8 i;
+    u8 count;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        u16 sp = GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG);
+        if (sp != SPECIES_NONE && sp != SPECIES_EGG)
+        {
+            u8 lv = GetMonData(&gPlayerParty[i], MON_DATA_LEVEL);
+            if (lv > playerMaxLv)
+                playerMaxLv = lv;
+        }
+    }
+    foeMaxLv = GetStadiumTrainerMaxLevel(trainer);
+    if (foeMaxLv > playerMaxLv)
+        playerMaxLv = foeMaxLv;
+    if ((bracket == 5 || bracket == 6) && playerMaxLv < 8)
+        playerMaxLv = 8;
+
+    switch (roundCode)
+    {
+    case 1:
+        roundStr = sRoundQf;
+        break;
+    case 2:
+        roundStr = sRoundSf;
+        break;
+    case 3:
+        roundStr = sRoundMain;
+        break;
+    default:
+        roundStr = sRoundExh;
+        break;
+    }
+
+    switch (bracket)
+    {
+    case 1:
+        fmtStr = sFmtRookie;
+        twistStr = sTwistRookie;
+        break;
+    case 2:
+        fmtStr = sFmtDoubles;
+        twistStr = sTwistMidtier;
+        break;
+    case 3:
+        fmtStr = sFmtLineage;
+        twistStr = sTwistLineage;
+        break;
+    case 4:
+        fmtStr = sFmtChampion;
+        twistStr = sTwistChampion;
+        break;
+    case 5:
+        fmtStr = sFmtExhBlitz;
+        twistStr = sTwistExh;
+        break;
+    default:
+        fmtStr = sFmtExhDoubles;
+        twistStr = sTwistExh;
+        break;
+    }
+
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+
+    // Header: Round + Opponent Name
+    StringCopy(gStringVar1, roundStr);
+    StringAppend(gStringVar1, sVs);
+    StringAppend(gStringVar1, trainer->trainerName);
+    AddTextPrinterParameterized3(windowId, FONT_NORMAL, 8, 2, sMatchupTextColors, TEXT_SKIP_DRAW, gStringVar1);
+
+    // Format + Active Level Cap
+    StringCopy(gStringVar2, fmtStr);
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, 8, 18, sMatchupTextColors, TEXT_SKIP_DRAW, gStringVar2);
+
+    // Stage Twist + Parity Cap
+    StringCopy(gStringVar3, twistStr);
+    StringAppend(gStringVar3, sLvTag);
+    ConvertIntToDecimalStringN(gStringVar1, playerMaxLv, STR_CONV_MODE_LEFT_ALIGN, 3);
+    StringAppend(gStringVar3, gStringVar1);
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, 8, 32, sMatchupTextColors, TEXT_SKIP_DRAW, gStringVar3);
+
+    // Full Species Lineup Preview (2 columns x up to 3 rows)
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, 8, 48, sMatchupTextColors, TEXT_SKIP_DRAW, sLineupHeader);
+    count = trainer->partySize;
+    if (count > PARTY_SIZE)
+        count = PARTY_SIZE;
+    for (i = 0; i < count; i++)
+    {
+        u16 species = GetStadiumTrainerMonSpecies(trainer, i);
+        u8 col = i % 2;
+        u8 row = i / 2;
+
+        if (species != SPECIES_NONE && row < 3)
+            AddTextPrinterParameterized3(windowId, FONT_SMALL, sColX[col], sRowY[row], sMatchupTextColors, TEXT_SKIP_DRAW, gSpeciesNames[species]);
+    }
+
+    // Bottom prompt
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, 12, 114, sMatchupTextColors, TEXT_SKIP_DRAW, sPrompt);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+}
+
+static void Task_StadiumMatchupCard(u8 taskId)
+{
+    u8 windowId = gTasks[taskId].data[0];
+
+    if (JOY_NEW(A_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        gSpecialVar_Result = 1;
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+        DestroyTask(taskId);
+        ScriptContext_Enable();
+    }
+    else if (JOY_NEW(B_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        gSpecialVar_Result = 0;
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+        DestroyTask(taskId);
+        ScriptContext_Enable();
+    }
+}
+
+void ShowStadiumMatchupCard(void)
+{
+    static const struct WindowTemplate sMatchupWin =
+    {
+        .bg = 0,
+        .tilemapLeft = 2,
+        .tilemapTop = 1,
+        .width = 26,
+        .height = 17,
+        .paletteNum = 15,
+        .baseBlock = 8,
+    };
+    u16 trainerId = gSpecialVar_0x8004;
+    u8 roundCode = (u8)gSpecialVar_0x8005;
+    u8 windowId;
+    u8 taskId;
+
+    if (trainerId >= TRAINERS_COUNT)
+    {
+        gSpecialVar_Result = 1;
+        return;
+    }
+
+    HideMapNamePopUpWindow();
+    windowId = AddWindow(&sMatchupWin);
+    if (windowId == WINDOW_NONE)
+    {
+        gSpecialVar_Result = 1;
+        return;
+    }
+
+    LoadMessageBoxAndBorderGfx();
+    DrawStdWindowFrame(windowId, FALSE);
+    DrawStadiumMatchupCard(windowId, trainerId, roundCode);
+    taskId = CreateTask(Task_StadiumMatchupCard, 80);
+    if (taskId == TASK_NONE)
+    {
+        gSpecialVar_Result = 1;
+        ClearStdWindowAndFrameToTransparent(windowId, TRUE);
+        RemoveWindow(windowId);
+        return;
+    }
+    gTasks[taskId].data[0] = windowId;
     LockPlayerFieldControls();
 }
